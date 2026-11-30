@@ -22,6 +22,7 @@ import {
   type LoanFormValues,
 } from "./schema";
 import { useLoanPickerOptions } from "./hooks/useLoanPickerOptions";
+import { formErrorMessage } from "@/lib/formError";
 
 // Phase 8 Plan 03 — the /loans/new create-loan form (LOAN-02). The ONLY way to
 // create a loan, and the forward-compat target for the Phase 11 scan deep link
@@ -149,8 +150,10 @@ export function LoanFormPage() {
       // From ?itemId → back to the item detail (where the new loan shows in the
       // panel); otherwise to the active-loans tab.
       navigate(fromItem ? `/items/${itemIdFilter}` : "/loans?tab=active");
-    } catch {
-      setError("root", { message: t`Couldn't create this loan.` });
+    } catch (err) {
+      setError("root", {
+        message: formErrorMessage(err, t`Couldn't create this loan.`),
+      });
     }
   }
 

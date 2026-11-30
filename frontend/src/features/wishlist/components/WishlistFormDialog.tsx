@@ -19,6 +19,7 @@ import type {
   WishlistUpdate,
 } from "@/lib/api/wishlist";
 import { useWishlistMutations } from "../hooks/useWishlistMutations";
+import { formErrorMessage } from "@/lib/formError";
 
 // Phase 14 Plan 03 — wishlist create/edit dialog (WISH-02). RHF + zod over the
 // retro form atoms inside a RetroDialog (the CategoryFormDialog field idiom in a
@@ -174,7 +175,9 @@ export function WishlistFormDialog({
         setError("root", { message: t`That status change isn't allowed.` });
       } else {
         retroToast.error(t`Couldn't save this wishlist item.`);
-        setError("root", { message: t`Couldn't save this wishlist item.` });
+        setError("root", {
+          message: formErrorMessage(err, t`Couldn't save this wishlist item.`),
+        });
       }
     }
   }

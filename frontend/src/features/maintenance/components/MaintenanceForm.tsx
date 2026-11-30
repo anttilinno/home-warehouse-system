@@ -17,6 +17,7 @@ import {
 } from "../schema";
 import { useMaintenanceMutations } from "../hooks/useMaintenanceMutations";
 import type { MaintenanceSchedule } from "@/lib/types";
+import { formErrorMessage } from "@/lib/formError";
 
 // Phase 10b Plan 04 — the schedule create/edit form (UI-SPEC §4). A BLUE
 // RetroDialog NESTED over the Maintenance drawer (NOT a route): the schedule is
@@ -102,8 +103,10 @@ export function MaintenanceForm({
         retroToast.success(t`DONE · Schedule saved.`);
       }
       onClose();
-    } catch {
-      setError("root", { message: t`Couldn't save this schedule.` });
+    } catch (err) {
+      setError("root", {
+        message: formErrorMessage(err, t`Couldn't save this schedule.`),
+      });
     }
   }
 

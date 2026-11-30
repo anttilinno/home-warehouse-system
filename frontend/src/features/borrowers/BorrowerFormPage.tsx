@@ -26,6 +26,7 @@ import {
   useBorrowerMutations,
   type UpdateBorrowerArg,
 } from "./hooks/useBorrowerMutations";
+import { formErrorMessage } from "@/lib/formError";
 
 // Phase 9 Plan 03 — the borrower create/edit form (BORR-02 create, BORR-04
 // edit). MIRRORS LoanFormPage / InventoryFormPage: one blue Window
@@ -144,8 +145,10 @@ export function BorrowerFormPage() {
         const created = await createBorrower(body);
         navigate(`/borrowers/${created.id}`);
       }
-    } catch {
-      setError("root", { message: t`Couldn't save this borrower.` });
+    } catch (err) {
+      setError("root", {
+        message: formErrorMessage(err, t`Couldn't save this borrower.`),
+      });
     }
   }
 
