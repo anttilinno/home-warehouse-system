@@ -50,12 +50,26 @@ type PendingChangeCreator interface {
 // loan, label, maintenance, wishlist. These are the first-class, member-mutable
 // resources routed through approval.
 //
-// Some member-mutable endpoints are DELIBERATELY EXCLUDED from approval (photos,
-// attachments, repair logs/photos/attachments, movements, favorites, activity).
-// They are sub-resources or audit/view-state records applied atomically with — or
-// derived from — their parent entity, which is itself gated. See
-// docs/APPROVAL_PIPELINE.md ("Entity coverage and deliberate exclusions") for the
-// full rationale. The set below MUST stay in sync with
+// r.URL.Path is the full path (routes are mounted at the root, no /api prefix —
+// the Vite proxy strips it), so a member write on a gated entity is handled by
+// its shape, because pendingchange.applyChange only understands plain CRUD:
+//
+//   - POST   /workspaces/{ws}/{entity}         → queued as create
+//   - PATCH|PUT|DELETE /workspaces/{ws}/{entity}/{uuid} → queued as update/delete
+//     (DELETE on inventory/loans is passed through un-queued: no DELETE route
+//     exists for anyone, so the router answers it — approving it would hard-delete)
+//   - /workspaces/{ws}/{entity}/{id}/{sub}/…  where {sub} is one of photos,
+//     attachments, repairs, labels, move → passed through UN-GATED
+//   - any other shape (archive, restore, return, extend, complete, status,
+//     quantity, mark-used, unknown) → 403: it would otherwise be queued as a
+//     bogus create/update/delete of the parent entity
+//
+// The pass-through sub-resources are DELIBERATELY EXCLUDED from approval (photos,
+// attachments, repair logs, movements, item label links; favorites and activity
+// are not gated entity paths at all). They are sub-resources or audit/view-state
+// records applied atomically with — or derived from — their parent entity, which
+// is itself gated. See docs/APPROVAL_PIPELINE.md ("Entity coverage and deliberate
+// exclusions") for the full rationale. The entity set MUST stay in sync with
 // pendingchange.Service.isValidEntityType.
 //
 // See docs/APPROVAL_PIPELINE.md for complete documentation.
@@ -86,15 +100,35 @@ func ApprovalMiddleware(pendingChangeCreator PendingChangeCreator) func(http.Han
 			}
 
 			// Extract entity type from URL path
-			entityType := extractEntityType(r)
+			parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+			entityType := extractEntityType(parts)
 			if entityType == "" {
 				// Not a supported entity endpoint, let it proceed
 				next.ServeHTTP(w, r)
 				return
 			}
 
-			// Extract entity ID for update/delete operations
-			entityID := extractEntityID(r, action)
+			var entityID *uuid.UUID
+			switch {
+			case len(parts) >= 5 && passThroughSubResources[parts[4]]:
+				next.ServeHTTP(w, r)
+				return
+			case len(parts) == 4 && action == actionDelete && undeletableEntities[entityType]:
+				next.ServeHTTP(w, r)
+				return
+			case len(parts) == 3 && action == actionCreate:
+				// plain create, no entity id
+			case len(parts) == 4 && action != actionCreate:
+				id, err := uuid.Parse(parts[3])
+				if err != nil {
+					http.Error(w, msgAdminRequired, http.StatusForbidden)
+					return
+				}
+				entityID = &id
+			default:
+				http.Error(w, msgAdminRequired, http.StatusForbidden)
+				return
+			}
 
 			// Extract and buffer the request payload
 			payload, err := extractPayload(r)
@@ -140,16 +174,45 @@ func ApprovalMiddleware(pendingChangeCreator PendingChangeCreator) func(http.Han
 	}
 }
 
+// msgAdminRequired is the 403 body for member writes the approval pipeline cannot
+// represent (archive, restore, return, …).
+const msgAdminRequired = `{"error":"forbidden","message":"this action requires an admin or owner"}`
+
+// passThroughSubResources are the parts[4] segments of member writes that proceed
+// un-gated (see ApprovalMiddleware).
+var passThroughSubResources = map[string]bool{
+	"photos":      true,
+	"attachments": true,
+	"repairs":     true,
+	"labels":      true,
+	"move":        true,
+}
+
+// undeletableEntities have no DELETE route for anyone, so a member DELETE must not
+// be queued (approving it would hard-delete through no reviewed path).
+var undeletableEntities = map[string]bool{
+	entityInventory: true,
+	entityLoan:      true,
+}
+
+const (
+	actionCreate    = "create"
+	actionUpdate    = "update"
+	actionDelete    = "delete"
+	entityInventory = "inventory"
+	entityLoan      = "loan"
+)
+
 // extractAction determines the action type (create, update, delete) from the HTTP method.
 // Returns an empty string for GET requests and other non-CRUD methods.
 func extractAction(method string) string {
 	switch method {
 	case http.MethodPost:
-		return "create"
+		return actionCreate
 	case http.MethodPut, http.MethodPatch:
-		return "update"
+		return actionUpdate
 	case http.MethodDelete:
-		return "delete"
+		return actionDelete
 	default:
 		return "" // GET, OPTIONS, etc. are not CRUD operations
 	}
@@ -174,13 +237,9 @@ func extractAction(method string) string {
 // proceeds without going through approval — this is the mechanism by which the
 // deliberately-excluded sub-resources (photos, attachments, repairs, movements,
 // favorites, activity) bypass the pipeline. See docs/APPROVAL_PIPELINE.md.
-func extractEntityType(r *http.Request) string {
-	path := r.URL.Path
-
-	// Extract the entity type from the path
-	// Pattern: /workspaces/{workspace_id}/{entity_type}[/{entity_id}][/sub-resource]
-	parts := strings.Split(strings.Trim(path, "/"), "/")
-
+// parts is the slash-split, trimmed URL path.
+func extractEntityType(parts []string) string {
+	// Pattern: workspaces/{workspace_id}/{entity_type}[/{entity_id}][/sub-resource]
 	// Need at least: ["workspaces", "{workspace_id}", "{entity_type}"]
 	if len(parts) < 3 {
 		return ""
@@ -214,33 +273,6 @@ func extractEntityType(r *http.Request) string {
 	default:
 		return "" // Unsupported entity type
 	}
-}
-
-// extractEntityID extracts the entity ID from the URL path for update/delete
-// operations. Returns nil for create operations or if no valid UUID is found.
-//
-// This parses r.URL.Path directly (like extractEntityType) rather than reading
-// chi.URLParam: this middleware runs on the /workspaces/{workspace_id} chi
-// group, BEFORE the per-resource Huma router has matched the {id} segment, so
-// chi.URLParam(r, "id") is empty here. The entity id is the 4th path segment:
-// /workspaces/{workspace_id}/{entity_type}/{entity_id}[/sub-resource].
-func extractEntityID(r *http.Request, action string) *uuid.UUID {
-	// Only update and delete operations need entity_id
-	if action != "update" && action != "delete" {
-		return nil
-	}
-
-	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	if len(parts) < 4 {
-		return nil
-	}
-
-	id, err := uuid.Parse(parts[3])
-	if err != nil {
-		return nil
-	}
-
-	return &id
 }
 
 // extractPayload reads and buffers the request body, validating it as JSON.

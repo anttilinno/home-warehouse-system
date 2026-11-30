@@ -94,7 +94,7 @@ func (m *MockInventoryRepository) FindByID(ctx context.Context, id, workspaceID 
 	return args.Get(0).(*inventory.Inventory), args.Error(1)
 }
 
-func (m *MockInventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*inventory.Inventory, int, error) {
+func (m *MockInventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*inventory.Inventory, int, error) {
 	args := m.Called(ctx, workspaceID, pagination)
 	return args.Get(0).([]*inventory.Inventory), args.Int(1), args.Error(2)
 }

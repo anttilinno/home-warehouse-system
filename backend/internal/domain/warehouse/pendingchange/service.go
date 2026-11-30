@@ -62,10 +62,8 @@ func (noopTransactor) WithTx(ctx context.Context, fn func(context.Context) error
 // create/update path) and reuses each domain's validation, uniqueness checks,
 // and short-code generation.
 //
-// inventory and loan have no service-level Delete (the inventory/loan domains
-// expose archive/return semantics instead), so their delete path goes through the
-// repository directly. Delete carries no payload, so this does not affect payload
-// fidelity.
+// inventory and loan cannot be deleted through approval: no DELETE route exists
+// for them (the domains expose archive/return semantics instead).
 type Service struct {
 	repo           Repository
 	memberRepo     member.Repository
@@ -75,10 +73,8 @@ type Service struct {
 	locationSvc    location.ServiceInterface
 	containerSvc   container.ServiceInterface
 	inventorySvc   inventory.ServiceInterface
-	inventoryRepo  inventory.Repository
 	borrowerSvc    borrower.ServiceInterface
 	loanSvc        loan.ServiceInterface
-	loanRepo       loan.Repository
 	labelSvc       label.ServiceInterface
 	maintenanceSvc maintenance.ServiceInterface
 	wishlistSvc    wishlist.ServiceInterface
@@ -89,9 +85,7 @@ type Service struct {
 
 // NewService creates a new pending change service with all required dependencies.
 // The service requires the domain services for every supported entity type so
-// approved changes are applied through the canonical create/update paths. The
-// inventory and loan repositories are required for their delete paths (those
-// domains expose no service-level Delete).
+// approved changes are applied through the canonical create/update paths.
 //
 // tx is the transaction port (see Transactor). If nil, approvals fall back to the
 // previous non-transactional behaviour — callers that need atomic, idempotent
@@ -105,10 +99,8 @@ func NewService(
 	locationSvc location.ServiceInterface,
 	containerSvc container.ServiceInterface,
 	inventorySvc inventory.ServiceInterface,
-	inventoryRepo inventory.Repository,
 	borrowerSvc borrower.ServiceInterface,
 	loanSvc loan.ServiceInterface,
-	loanRepo loan.Repository,
 	labelSvc label.ServiceInterface,
 	maintenanceSvc maintenance.ServiceInterface,
 	wishlistSvc wishlist.ServiceInterface,
@@ -127,10 +119,8 @@ func NewService(
 		locationSvc:    locationSvc,
 		containerSvc:   containerSvc,
 		inventorySvc:   inventorySvc,
-		inventoryRepo:  inventoryRepo,
 		borrowerSvc:    borrowerSvc,
 		loanSvc:        loanSvc,
-		loanRepo:       loanRepo,
 		labelSvc:       labelSvc,
 		maintenanceSvc: maintenanceSvc,
 		wishlistSvc:    wishlistSvc,
@@ -149,6 +139,12 @@ func (s *Service) SetPushSender(sender *webpush.Sender) {
 // The change is validated, stored in the database, and an SSE event is published to notify admins.
 //
 // Returns the created PendingChange entity or an error if validation/storage fails.
+// Entity types with no DELETE route (see CreatePendingChange).
+const (
+	entityInventory = "inventory"
+	entityLoan      = "loan"
+)
+
 func (s *Service) CreatePendingChange(
 	ctx context.Context,
 	workspaceID uuid.UUID,
@@ -161,6 +157,11 @@ func (s *Service) CreatePendingChange(
 	// Validate that the entity type is supported
 	if !s.isValidEntityType(entityType) {
 		return nil, ErrInvalidEntityType
+	}
+	// No DELETE route exists for inventory or loans, so a member must not be
+	// able to queue one (the middleware passes such requests to the router).
+	if action == ActionDelete && (entityType == entityInventory || entityType == entityLoan) {
+		return nil, ErrActionNotSupported
 	}
 
 	// Create the pending change entity
@@ -314,6 +315,13 @@ func (s *Service) publishEntityEvent(change *PendingChange, reviewerID, appliedI
 		return
 	}
 
+	// ponytail: name comes from the payload, so it is set for creates and renames
+	// only; an update that leaves the name alone, or a delete, logs no name.
+	var named struct {
+		Name string `json:"name"`
+	}
+	_ = json.Unmarshal(change.Payload(), &named)
+
 	s.broadcaster.Publish(change.WorkspaceID(), events.Event{
 		Type:       change.EntityType() + "." + suffix,
 		EntityID:   appliedID.String(),
@@ -321,6 +329,7 @@ func (s *Service) publishEntityEvent(change *PendingChange, reviewerID, appliedI
 		UserID:     reviewerID, // the actor at apply time
 		Data: map[string]any{
 			"id":           appliedID.String(),
+			"name":         named.Name,
 			"user_name":    reviewerName,
 			"requester_id": change.RequesterID().String(),
 			"via_approval": true,
@@ -624,11 +633,17 @@ func (s *Service) applyItemChange(ctx context.Context, change *PendingChange) (u
 		if change.EntityID() == nil {
 			return uuid.Nil, errors.New(msgEntityIDRequiredForUpdateAction)
 		}
-		var input item.UpdateInput
-		if err := json.Unmarshal(change.Payload(), &input); err != nil {
+		// The payload is the member's raw PATCH body: merge it over the current
+		// item exactly as the direct PATCH handler does.
+		var patch item.ItemPatch
+		if err := json.Unmarshal(change.Payload(), &patch); err != nil {
 			return uuid.Nil, fmt.Errorf(msgFailedToUnmarshalUpdatePayload, err)
 		}
-		if _, err := s.itemSvc.Update(ctx, *change.EntityID(), change.WorkspaceID(), input); err != nil {
+		current, err := s.itemSvc.GetByID(ctx, *change.EntityID(), change.WorkspaceID())
+		if err != nil {
+			return uuid.Nil, fmt.Errorf("failed to get item: %w", err)
+		}
+		if _, err := s.itemSvc.Update(ctx, *change.EntityID(), change.WorkspaceID(), patch.Merge(current)); err != nil {
 			return uuid.Nil, fmt.Errorf("failed to update item: %w", err)
 		}
 		return *change.EntityID(), nil
@@ -735,15 +750,24 @@ func (s *Service) applyLocationChange(ctx context.Context, change *PendingChange
 			return uuid.Nil, errors.New(msgEntityIDRequiredForUpdateAction)
 		}
 		var p struct {
-			Name           string     `json:"name"`
+			Name           *string    `json:"name"`
 			ParentLocation *uuid.UUID `json:"parent_location"`
 			Description    *string    `json:"description"`
 		}
 		if err := json.Unmarshal(change.Payload(), &p); err != nil {
 			return uuid.Nil, fmt.Errorf(msgFailedToUnmarshalUpdatePayload, err)
 		}
+		// Absent name keeps the current one, as the direct PATCH handler does.
+		current, err := s.locationSvc.GetByID(ctx, *change.EntityID(), change.WorkspaceID())
+		if err != nil {
+			return uuid.Nil, fmt.Errorf("failed to get location: %w", err)
+		}
+		name := current.Name()
+		if p.Name != nil {
+			name = *p.Name
+		}
 		if _, err := s.locationSvc.Update(ctx, *change.EntityID(), change.WorkspaceID(), location.UpdateInput{
-			Name:           p.Name,
+			Name:           name,
 			ParentLocation: p.ParentLocation,
 			Description:    p.Description,
 		}); err != nil {
@@ -797,17 +821,30 @@ func (s *Service) applyContainerChange(ctx context.Context, change *PendingChang
 			return uuid.Nil, errors.New(msgEntityIDRequiredForUpdateAction)
 		}
 		var p struct {
-			Name        string    `json:"name"`
-			LocationID  uuid.UUID `json:"location_id"`
-			Description *string   `json:"description"`
-			Capacity    *string   `json:"capacity"`
+			Name        *string    `json:"name"`
+			LocationID  *uuid.UUID `json:"location_id"`
+			Description *string    `json:"description"`
+			Capacity    *string    `json:"capacity"`
 		}
 		if err := json.Unmarshal(change.Payload(), &p); err != nil {
 			return uuid.Nil, fmt.Errorf(msgFailedToUnmarshalUpdatePayload, err)
 		}
+		// Absent name/location_id keep the current values, as the direct PATCH
+		// handler does.
+		current, err := s.containerSvc.GetByID(ctx, *change.EntityID(), change.WorkspaceID())
+		if err != nil {
+			return uuid.Nil, fmt.Errorf("failed to get container: %w", err)
+		}
+		name, locationID := current.Name(), current.LocationID()
+		if p.Name != nil {
+			name = *p.Name
+		}
+		if p.LocationID != nil {
+			locationID = *p.LocationID
+		}
 		if _, err := s.containerSvc.Update(ctx, *change.EntityID(), change.WorkspaceID(), container.UpdateInput{
-			Name:        p.Name,
-			LocationID:  p.LocationID,
+			Name:        name,
+			LocationID:  locationID,
 			Description: p.Description,
 			Capacity:    p.Capacity,
 		}); err != nil {
@@ -830,8 +867,7 @@ func (s *Service) applyContainerChange(ctx context.Context, change *PendingChang
 }
 
 // applyInventoryChange applies changes to inventory through inventory.Service
-// (create/update). Delete goes through the repository because the inventory
-// domain exposes no service-level Delete.
+// (create/update). Delete is not supported (see CreatePendingChange).
 func (s *Service) applyInventoryChange(ctx context.Context, change *PendingChange) (uuid.UUID, error) {
 	switch change.Action() {
 	case ActionCreate:
@@ -907,15 +943,6 @@ func (s *Service) applyInventoryChange(ctx context.Context, change *PendingChang
 		}
 		return *change.EntityID(), nil
 
-	case ActionDelete:
-		if change.EntityID() == nil {
-			return uuid.Nil, errors.New(msgEntityIDRequiredForDeleteAction)
-		}
-		if err := s.inventoryRepo.Delete(ctx, *change.EntityID(), change.WorkspaceID()); err != nil {
-			return uuid.Nil, fmt.Errorf("failed to delete inventory: %w", err)
-		}
-		return *change.EntityID(), nil
-
 	default:
 		return uuid.Nil, fmt.Errorf(msgUnsupportedAction, change.Action())
 	}
@@ -974,16 +1001,13 @@ func (s *Service) applyBorrowerChange(ctx context.Context, change *PendingChange
 }
 
 // applyLoanChange applies changes to loans through loan.Service (create/update).
-// Delete goes through the repository because the loan domain exposes return
-// semantics rather than a service-level Delete.
+// Delete is not supported (see CreatePendingChange).
 func (s *Service) applyLoanChange(ctx context.Context, change *PendingChange) (uuid.UUID, error) {
 	switch change.Action() {
 	case ActionCreate:
 		return s.applyLoanCreate(ctx, change)
 	case ActionUpdate:
 		return s.applyLoanUpdate(ctx, change)
-	case ActionDelete:
-		return s.applyLoanDelete(ctx, change)
 	default:
 		return uuid.Nil, fmt.Errorf(msgUnsupportedAction, change.Action())
 	}
@@ -1063,16 +1087,6 @@ func (s *Service) applyLoanUpdate(ctx context.Context, change *PendingChange) (u
 	return *change.EntityID(), nil
 }
 
-func (s *Service) applyLoanDelete(ctx context.Context, change *PendingChange) (uuid.UUID, error) {
-	if change.EntityID() == nil {
-		return uuid.Nil, errors.New(msgEntityIDRequiredForDeleteAction)
-	}
-	if err := s.loanRepo.Delete(ctx, *change.EntityID()); err != nil {
-		return uuid.Nil, fmt.Errorf("failed to delete loan: %w", err)
-	}
-	return *change.EntityID(), nil
-}
-
 // applyLabelChange applies changes to labels through label.Service.
 func (s *Service) applyLabelChange(ctx context.Context, change *PendingChange) (uuid.UUID, error) {
 	switch change.Action() {
@@ -1101,15 +1115,24 @@ func (s *Service) applyLabelChange(ctx context.Context, change *PendingChange) (
 			return uuid.Nil, errors.New(msgEntityIDRequiredForUpdateAction)
 		}
 		var p struct {
-			Name        string  `json:"name"`
+			Name        *string `json:"name"`
 			Color       *string `json:"color"`
 			Description *string `json:"description"`
 		}
 		if err := json.Unmarshal(change.Payload(), &p); err != nil {
 			return uuid.Nil, fmt.Errorf(msgFailedToUnmarshalUpdatePayload, err)
 		}
+		// Absent name keeps the current one, as the direct PATCH handler does.
+		current, err := s.labelSvc.GetByID(ctx, *change.EntityID(), change.WorkspaceID())
+		if err != nil {
+			return uuid.Nil, fmt.Errorf("failed to get label: %w", err)
+		}
+		name := current.Name()
+		if p.Name != nil {
+			name = *p.Name
+		}
 		if _, err := s.labelSvc.Update(ctx, *change.EntityID(), change.WorkspaceID(), label.UpdateInput{
-			Name:        p.Name,
+			Name:        name,
 			Color:       p.Color,
 			Description: p.Description,
 		}); err != nil {

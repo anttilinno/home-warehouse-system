@@ -209,6 +209,29 @@ describe("useInventoryFormMutations", () => {
     });
   });
 
+  it.each([
+    "item_id",
+    "location_id",
+    "container_id",
+  ])("blocks create when %s is an unsynced offline temp id", async (field) => {
+    setWsId("ws-A");
+    const { wrapper } = makeHarness();
+    let posted = false;
+    server.use(
+      http.post("/api/workspaces/:wsId/inventory", () => {
+        posted = true;
+        return HttpResponse.json({ id: "inv-1" });
+      }),
+    );
+    const { result } = renderHook(() => useInventoryFormMutations(), {
+      wrapper,
+    });
+    await expect(
+      result.current.createEntry(resolve({ [field]: "offline-abc" })),
+    ).rejects.toThrow(/unsynced/);
+    expect(posted).toBe(false);
+  });
+
   it("surfaces an error when create fails", async () => {
     setWsId("ws-A");
     const { wrapper } = makeHarness();

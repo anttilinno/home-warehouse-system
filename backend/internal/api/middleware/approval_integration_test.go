@@ -16,15 +16,15 @@ import (
 
 // Simple test implementation without external dependencies
 type testPendingChangeCreator struct {
-	createCalled      bool
+	createCalled       bool
 	createdWorkspaceID uuid.UUID
 	createdRequesterID uuid.UUID
-	createdEntityType string
-	createdEntityID   *uuid.UUID
-	createdAction     string
-	createdPayload    json.RawMessage
-	returnChangeID    uuid.UUID
-	returnError       error
+	createdEntityType  string
+	createdEntityID    *uuid.UUID
+	createdAction      string
+	createdPayload     json.RawMessage
+	returnChangeID     uuid.UUID
+	returnError        error
 }
 
 func (m *testPendingChangeCreator) CreatePendingChange(
@@ -301,8 +301,8 @@ func TestApprovalMiddleware_Integration(t *testing.T) {
 
 func TestExtractEntityType(t *testing.T) {
 	tests := []struct {
-		path           string
-		expectedEntity string
+		path            string
+		expectedEntity  string
 		shouldIntercept bool
 	}{
 		{"/workspaces/550e8400-e29b-41d4-a716-446655440000/items", "item", true},
@@ -365,6 +365,73 @@ func TestExtractEntityType(t *testing.T) {
 			} else {
 				assert.False(t, mock.createCalled, "expected no interception for path: "+tt.path)
 				assert.Equal(t, http.StatusOK, rr.Code)
+			}
+		})
+	}
+}
+
+// TestApprovalMiddleware_RouteShapes pins which member writes are queued, passed
+// through un-gated, or refused: only plain CRUD shapes are representable as a
+// pending change (applyChange knows create/update/delete of the entity itself).
+func TestApprovalMiddleware_RouteShapes(t *testing.T) {
+	const ws = "/workspaces/550e8400-e29b-41d4-a716-446655440000"
+	id := uuid.New().String()
+	tests := []struct {
+		name        string
+		role        string
+		method      string
+		path        string
+		contentType string
+		body        string
+		wantCode    int
+		wantQueued  bool
+		wantAction  string
+	}{
+		{"member create item", "member", http.MethodPost, ws + "/items", "application/json", `{"name":"x"}`, http.StatusAccepted, true, "create"},
+		{"member patch item", "member", http.MethodPatch, ws + "/items/" + id, "application/json", `{"needs_review":false}`, http.StatusAccepted, true, "update"},
+		{"member multipart photo upload", "member", http.MethodPost, ws + "/items/" + id + "/photos", "multipart/form-data; boundary=x", "--x--", http.StatusOK, false, ""},
+		{"member detach item label", "member", http.MethodDelete, ws + "/items/" + id + "/labels/" + uuid.New().String(), "", "", http.StatusOK, false, ""},
+		{"member archive item", "member", http.MethodPost, ws + "/items/" + id + "/archive", "", "", http.StatusForbidden, false, ""},
+		{"member return loan", "member", http.MethodPost, ws + "/loans/" + id + "/return", "", "", http.StatusForbidden, false, ""},
+		{"member move inventory", "member", http.MethodPost, ws + "/inventory/" + id + "/move", "application/json", `{}`, http.StatusOK, false, ""},
+		{"member delete inventory not queued", "member", http.MethodDelete, ws + "/inventory/" + id, "", "", http.StatusOK, false, ""},
+		{"member delete loan not queued", "member", http.MethodDelete, ws + "/loans/" + id, "", "", http.StatusOK, false, ""},
+		{"member patch non-uuid id", "member", http.MethodPatch, ws + "/items/nope", "application/json", `{}`, http.StatusForbidden, false, ""},
+		{"admin archive item", "admin", http.MethodPost, ws + "/items/" + id + "/archive", "", "", http.StatusOK, false, ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mock := &testPendingChangeCreator{returnChangeID: uuid.New()}
+			handlerCalled := false
+			r := chi.NewRouter()
+			r.Use(func(next http.Handler) http.Handler {
+				return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					ctx := context.WithValue(r.Context(), WorkspaceContextKey, uuid.New())
+					ctx = context.WithValue(ctx, UserContextKey, &AuthUser{ID: uuid.New()})
+					ctx = context.WithValue(ctx, RoleContextKey, tt.role)
+					next.ServeHTTP(w, r.WithContext(ctx))
+				})
+			})
+			r.Use(ApprovalMiddleware(mock))
+			r.Mount("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				handlerCalled = true
+				w.WriteHeader(http.StatusOK)
+			}))
+
+			req := httptest.NewRequest(tt.method, tt.path, bytes.NewBufferString(tt.body))
+			if tt.contentType != "" {
+				req.Header.Set("Content-Type", tt.contentType)
+			}
+			rr := httptest.NewRecorder()
+			r.ServeHTTP(rr, req)
+
+			assert.Equal(t, tt.wantCode, rr.Code)
+			assert.Equal(t, tt.wantQueued, mock.createCalled)
+			assert.Equal(t, tt.wantCode == http.StatusOK, handlerCalled)
+			if tt.wantQueued {
+				assert.Equal(t, tt.wantAction, mock.createdAction)
+				assert.Equal(t, "item", mock.createdEntityType)
 			}
 		})
 	}

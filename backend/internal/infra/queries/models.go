@@ -1164,6 +1164,16 @@ type WarehouseLocation struct {
 	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
 }
 
+// Link table: a location <-> a row in warehouse.files. Mirrors warehouse.attachments (composite workspace-scoped file FK); the bytes live under the files storage_key.
+type WarehouseLocationPhoto struct {
+	ID          uuid.UUID `json:"id"`
+	WorkspaceID uuid.UUID `json:"workspace_id"`
+	LocationID  uuid.UUID `json:"location_id"`
+	FileID      uuid.UUID `json:"file_id"`
+	Caption     *string   `json:"caption"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
 // Recurring maintenance cadences per inventory entry. Completion writes a repair_logs row and advances next_due.
 type WarehouseMaintenanceSchedule struct {
 	ID          uuid.UUID `json:"id"`

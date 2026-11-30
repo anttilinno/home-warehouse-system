@@ -148,7 +148,9 @@ describe("useContainerMutations", () => {
     // Optimistic insert is synchronous in onMutate.
     await waitFor(() => {
       const cached = client.getQueryData<Container[]>(["containers", "ws-1"]);
-      expect(cached?.some((c) => c.name === "Crate")).toBe(true);
+      const temp = cached?.find((c) => c.name === "Crate");
+      // Tagged temp id so the inventory dependent-write guard can see it.
+      expect(temp?.id).toMatch(/^offline-/);
     });
     await waitFor(() => expect(result.current.create.isSuccess).toBe(true));
   });

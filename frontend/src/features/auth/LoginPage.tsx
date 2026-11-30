@@ -2,13 +2,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { queryClient } from "@/lib/queryClient";
 import { post, setRefreshToken } from "@/lib/api";
 import type { AuthTokenResponse } from "@/lib/types";
 import { BrandMark } from "@/components/BrandMark";
 import { BevelButton, RetroInput, Window } from "@/components/retro";
+import { goNext } from "./next";
 import { SocialLoginButtons } from "./SocialLoginButtons";
 
 const loginSchema = z.object({
@@ -23,6 +24,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 // the cookie set + refresh token stored.
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t } = useLingui();
   const [authError, setAuthError] = useState(false);
   const {
@@ -40,7 +42,7 @@ export function LoginPage() {
       // survived a reload-with-dead-session — nothing was lost, it was just
       // waiting for a live session to replay against.
       queryClient.resumePausedMutations();
-      navigate("/");
+      goNext(searchParams.get("next"), navigate);
     } catch {
       setAuthError(true);
     }

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { inventoryApi, type InventoryListParams } from "@/lib/api/inventory";
+import { settingsApi } from "@/lib/api/settings";
 import type { InventoryListResponse } from "@/lib/types";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 
@@ -60,7 +61,19 @@ export function useInventoryQuery(): UseQueryResult<InventoryListResponse> &
     () => readInventoryUrlState(searchParams),
     [searchParams],
   );
-  const params = useMemo(() => toListParams(state), [state]);
+  // The global show_archived preference (shared ["me"] query), as useItemsQuery.
+  const me = useQuery({
+    queryKey: ["me"],
+    queryFn: () => settingsApi.getMe(),
+  });
+  const showArchived = me.data?.show_archived ?? false;
+  const params = useMemo(
+    () => ({
+      ...toListParams(state),
+      archived: showArchived ? true : undefined,
+    }),
+    [state, showArchived],
+  );
 
   const query = useQuery({
     queryKey: ["inventory", wsId, params],

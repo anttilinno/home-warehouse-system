@@ -62,7 +62,6 @@ var (
 	ErrInvalidFileType     = errors.New("invalid file type: only JPEG, PNG, and WebP are allowed")
 	ErrFileTooLarge        = errors.New("file too large: maximum size is 10MB")
 	ErrItemNotFound        = errors.New("item not found")
-	ErrUnauthorized        = errors.New("unauthorized")
 	ErrInvalidDisplayOrder = errors.New("invalid display order")
 )
 
@@ -344,7 +343,7 @@ func (s *Service) SetPrimaryPhoto(ctx context.Context, photoID, workspaceID uuid
 		return err
 	}
 	if photo.WorkspaceID != workspaceID {
-		return ErrUnauthorized
+		return ErrPhotoNotFound // 404, not 403: don't reveal it exists elsewhere
 	}
 
 	// Set as primary (this will unset all other primary photos for the item)
@@ -363,7 +362,7 @@ func (s *Service) UpdateCaption(ctx context.Context, photoID, workspaceID uuid.U
 		return err
 	}
 	if photo.WorkspaceID != workspaceID {
-		return ErrUnauthorized
+		return ErrPhotoNotFound // 404, not 403: don't reveal it exists elsewhere
 	}
 
 	// Update caption
@@ -419,7 +418,7 @@ func (s *Service) DeletePhoto(ctx context.Context, id, workspaceID uuid.UUID) er
 		return err
 	}
 	if photo.WorkspaceID != workspaceID {
-		return ErrUnauthorized
+		return ErrPhotoNotFound // 404, not 403: don't reveal it exists elsewhere
 	}
 
 	// Delete from database first

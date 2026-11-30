@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -16,10 +16,10 @@ import { LoginPage } from "./LoginPage";
 
 const LOGIN = "/api/auth/login";
 
-function renderLogin() {
+function renderLogin(entry = "/login") {
   return render(
     <I18nProvider i18n={i18n}>
-      <MemoryRouter initialEntries={["/login"]}>
+      <MemoryRouter initialEntries={[entry]}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<div>dashboard sentinel</div>} />
@@ -32,7 +32,15 @@ function renderLogin() {
 afterEach(() => {
   server.resetHandlers();
   setRefreshToken(null);
+  vi.unstubAllGlobals();
 });
+
+async function submitValid() {
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText(/email/i), "ada@example.com");
+  await user.type(screen.getByLabelText(/password/i), "supersecret");
+  await user.click(screen.getByRole("button", { name: /^log in$/i }));
+}
 
 describe("LoginPage", () => {
   it("logs in a valid user → navigate to /", async () => {
@@ -104,5 +112,54 @@ describe("LoginPage", () => {
     const band = await screen.findByRole("alert");
     expect(band).toHaveTextContent(/wrong email or password/i);
     expect(screen.queryByText("dashboard sentinel")).not.toBeInTheDocument();
+  });
+
+  describe("?next=", () => {
+    const okLogin = () =>
+      server.use(
+        http.post(LOGIN, () =>
+          HttpResponse.json({ token: "t", refresh_token: "r" }),
+        ),
+      );
+
+    it("a backend shortlink (/r/…) gets a real page load", async () => {
+      okLogin();
+      const assign = vi.fn();
+      vi.stubGlobal("location", { ...globalThis.location, assign });
+      renderLogin("/login?next=/r/abc");
+      await submitValid();
+      await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/r/abc"));
+    });
+
+    it("a same-origin SPA path is navigated to", async () => {
+      okLogin();
+      render(
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter initialEntries={["/login?next=%2Fitems%2F42%3Fws%3Dx"]}>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/items/:id" element={<div>item sentinel</div>} />
+            </Routes>
+          </MemoryRouter>
+        </I18nProvider>,
+      );
+      await submitValid();
+      expect(await screen.findByText("item sentinel")).toBeInTheDocument();
+    });
+
+    it.each([
+      "//evil.com",
+      "/%5Cevil.com", // "/\evil.com" — browsers read it as //evil.com
+      "/%09/evil.com", // tab stripped by the URL parser → //evil.com
+      "https://evil.com",
+    ])("an off-origin next (%s) falls back to /", async (next) => {
+      okLogin();
+      const assign = vi.fn();
+      vi.stubGlobal("location", { ...globalThis.location, assign });
+      renderLogin(`/login?next=${next}`);
+      await submitValid();
+      expect(await screen.findByText("dashboard sentinel")).toBeInTheDocument();
+      expect(assign).not.toHaveBeenCalled();
+    });
   });
 });

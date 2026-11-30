@@ -320,14 +320,14 @@ func TestInventoryRepository_List(t *testing.T) {
 
 		// Test page 1 with limit 2
 		pagination := shared.Pagination{Page: 1, PageSize: 2}
-		inventories, total, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination)
+		inventories, total, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination, false)
 		require.NoError(t, err)
 		assert.Equal(t, 3, total)     // Total should be 3
 		assert.Len(t, inventories, 2) // Page 1 should have 2 items
 
 		// Test page 2 with limit 2
 		pagination = shared.Pagination{Page: 2, PageSize: 2}
-		inventories, total, err = invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination)
+		inventories, total, err = invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination, false)
 		require.NoError(t, err)
 		assert.Equal(t, 3, total)     // Total should still be 3
 		assert.Len(t, inventories, 1) // Page 2 should have 1 item
@@ -342,7 +342,7 @@ func TestInventoryRepository_List(t *testing.T) {
 
 		// Request with page size larger than total
 		pagination := shared.Pagination{Page: 1, PageSize: 50}
-		inventories, total, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination)
+		inventories, total, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination, false)
 		require.NoError(t, err)
 		assert.Greater(t, total, 0)                 // Should have at least the one we just created
 		assert.LessOrEqual(t, len(inventories), 50) // Should not exceed page size
@@ -350,7 +350,7 @@ func TestInventoryRepository_List(t *testing.T) {
 
 	t.Run("returns empty list for page beyond total pages", func(t *testing.T) {
 		pagination := shared.Pagination{Page: 999, PageSize: 10}
-		inventories, total, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination)
+		inventories, total, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination, false)
 		require.NoError(t, err)
 		assert.GreaterOrEqual(t, total, 0) // Total is based on count, not affected by page
 		assert.Empty(t, inventories)       // Should have no items on page 999
@@ -382,14 +382,14 @@ func TestInventoryRepository_List(t *testing.T) {
 
 		// List for workspace1 should only show workspace1 inventory
 		pagination := shared.Pagination{Page: 1, PageSize: 50}
-		inventories, _, err := invRepo.List(ctx, workspace1, pagination)
+		inventories, _, err := invRepo.List(ctx, workspace1, pagination, false)
 		require.NoError(t, err)
 		for _, inv := range inventories {
 			assert.Equal(t, workspace1, inv.WorkspaceID())
 		}
 
 		// List for workspace2 should only show workspace2 inventory
-		inventories, _, err = invRepo.List(ctx, workspace2, pagination)
+		inventories, _, err = invRepo.List(ctx, workspace2, pagination, false)
 		require.NoError(t, err)
 		for _, inv := range inventories {
 			assert.Equal(t, workspace2, inv.WorkspaceID())
@@ -406,14 +406,14 @@ func TestInventoryRepository_List(t *testing.T) {
 
 		// Get count before archiving
 		pagination := shared.Pagination{Page: 1, PageSize: 50}
-		_, totalBefore, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination)
+		_, totalBefore, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination, false)
 		require.NoError(t, err)
 
 		// Archive the inventory
 		require.NoError(t, invRepo.Delete(ctx, inv.ID(), testfixtures.TestWorkspaceID))
 
 		// Get count after archiving
-		_, totalAfter, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination)
+		_, totalAfter, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination, false)
 		require.NoError(t, err)
 
 		// Total should be less after archiving (assuming Delete archives)
@@ -434,7 +434,7 @@ func TestInventoryRepository_List(t *testing.T) {
 
 		// List should return newest first
 		pagination := shared.Pagination{Page: 1, PageSize: 10}
-		inventories, _, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination)
+		inventories, _, err := invRepo.List(ctx, testfixtures.TestWorkspaceID, pagination, false)
 		require.NoError(t, err)
 		require.GreaterOrEqual(t, len(inventories), 2)
 

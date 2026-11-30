@@ -26,7 +26,7 @@ type ServiceInterface interface {
 	Move(ctx context.Context, id, workspaceID, locationID uuid.UUID, containerID *uuid.UUID) (*Inventory, error)
 	Archive(ctx context.Context, id, workspaceID uuid.UUID) error
 	Restore(ctx context.Context, id, workspaceID uuid.UUID) error
-	List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*Inventory, int, error)
+	List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*Inventory, int, error)
 	ListByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error)
 	ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*Inventory, error)
 	ListByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*Inventory, error)
@@ -322,8 +322,8 @@ func (s *Service) Restore(ctx context.Context, id, workspaceID uuid.UUID) error 
 	return s.repo.Save(ctx, inv)
 }
 
-func (s *Service) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*Inventory, int, error) {
-	return s.repo.List(ctx, workspaceID, pagination)
+func (s *Service) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*Inventory, int, error) {
+	return s.repo.List(ctx, workspaceID, pagination, includeArchived)
 }
 
 func (s *Service) ListByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error) {

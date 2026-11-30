@@ -5,6 +5,7 @@ package postgres
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -531,4 +532,28 @@ func TestItemRepository_ShortCodeExists(t *testing.T) {
 // Helper function to create a category for a specific workspace
 func NewTestCategoryForWorkspace(workspaceID uuid.UUID, name string) (*category.Category, error) {
 	return category.NewCategory(workspaceID, name, nil, nil)
+}
+
+// TestItemRepository_Save_ShortCodeRace pins the INSERT-side mapping: a short code
+// already in the global registry (the loser of a concurrent create) surfaces as
+// item.ErrShortCodeTaken, not a raw 23505.
+func TestItemRepository_Save_ShortCodeRace(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test")
+	}
+
+	pool := testdb.SetupTestDB(t)
+	repo := NewItemRepository(pool)
+	ctx := context.Background()
+	code := strings.ToUpper(strings.ReplaceAll(uuid.NewString(), "-", "")[:8])
+
+	first, err := item.NewItem(testfixtures.TestWorkspaceID, "First", "SKU-RACE-1", 0)
+	require.NoError(t, err)
+	first.SetShortCode(code)
+	require.NoError(t, repo.Save(ctx, first))
+
+	second, err := item.NewItem(testfixtures.TestWorkspaceID, "Second", "SKU-RACE-2", 0)
+	require.NoError(t, err)
+	second.SetShortCode(code)
+	assert.ErrorIs(t, repo.Save(ctx, second), item.ErrShortCodeTaken)
 }

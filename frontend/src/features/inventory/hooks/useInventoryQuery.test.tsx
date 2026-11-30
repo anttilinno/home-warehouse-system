@@ -111,4 +111,27 @@ describe("useInventoryQuery", () => {
     expect(requestedPage).toBe("2");
     expect(result.current.state.page).toBe(2);
   });
+
+  it("sends archived=true when the show_archived preference is on", async () => {
+    setWsId("ws-A");
+    let listUrl: URL | null = null;
+    server.use(
+      http.get("/api/users/me", () =>
+        HttpResponse.json({ id: "user-1", show_archived: true }),
+      ),
+      http.get("/api/workspaces/:wsId/inventory", ({ request }) => {
+        listUrl = new URL(request.url);
+        return HttpResponse.json({
+          items: [],
+          total: 0,
+          page: 1,
+          total_pages: 0,
+        });
+      }),
+    );
+    renderHook(() => useInventoryQuery(), { wrapper: makeWrapper() });
+    await waitFor(() =>
+      expect(listUrl?.searchParams.get("archived")).toBe("true"),
+    );
+  });
 });

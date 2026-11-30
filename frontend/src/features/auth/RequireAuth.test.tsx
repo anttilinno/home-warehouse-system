@@ -3,7 +3,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { I18nProvider } from "@lingui/react";
 import { i18n } from "@/lib/i18n";
 import { server } from "@/test/msw/server";
@@ -15,7 +15,12 @@ import { RequireAuth } from "./RequireAuth";
 
 const WS_PATH = "/api/users/me/workspaces";
 
-function renderGuard() {
+function LoginProbe() {
+  const { search } = useLocation();
+  return <div data-search={search}>login sentinel</div>;
+}
+
+function renderGuard(entry = "/") {
   // A fresh client per render so query cache never leaks between cases; retry
   // off mirrors the guard's own retry:false probe.
   const client = new QueryClient({
@@ -24,17 +29,17 @@ function renderGuard() {
   return render(
     <I18nProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={["/"]}>
+        <MemoryRouter initialEntries={[entry]}>
           <Routes>
             <Route
-              path="/"
+              path="/*"
               element={
                 <RequireAuth>
                   <div>protected content</div>
                 </RequireAuth>
               }
             />
-            <Route path="/login" element={<div>login sentinel</div>} />
+            <Route path="/login" element={<LoginProbe />} />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
@@ -60,6 +65,18 @@ describe("RequireAuth", () => {
     renderGuard();
     expect(await screen.findByText("login sentinel")).toBeInTheDocument();
     expect(screen.queryByText("protected content")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["/", ""],
+    ["/items/42?ws=w", "?next=%2Fitems%2F42%3Fws%3Dw"],
+  ])("redirect from %s carries next only for a deep link", async (from, search) => {
+    server.use(
+      http.get(WS_PATH, () => new HttpResponse(null, { status: 401 })),
+    );
+    renderGuard(from);
+    const login = await screen.findByText("login sentinel");
+    expect(login).toHaveAttribute("data-search", search);
   });
 
   it("redirects to /login on 403 (never reaches retry surface)", async () => {

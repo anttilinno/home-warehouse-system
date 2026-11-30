@@ -122,9 +122,11 @@ describe("ItemFormPage — create", () => {
   it("threads ?brand= into the create POST body (SCAN-10 USE ALL)", async () => {
     const user = userEvent.setup();
     let sentBody: Record<string, unknown> | undefined;
+    let idemKey: string | null = null;
     server.use(
       http.post("/api/workspaces/:wsId/items", async ({ request }) => {
         sentBody = (await request.json()) as Record<string, unknown>;
+        idemKey = request.headers.get("Idempotency-Key");
         return HttpResponse.json(NEW_ITEM);
       }),
     );
@@ -138,6 +140,9 @@ describe("ItemFormPage — create", () => {
     // Name is the guaranteed USE-ALL contract; brand rides along in the create
     // body (the backend item entity owns `brand` — types.ts:120).
     expect(sentBody).toMatchObject({ name: "Cordless Drill", brand: "Makita" });
+    // Goes through the shared offline create: short_code + Idempotency-Key.
+    expect(sentBody?.short_code).toMatch(/^[A-Za-z0-9]{8}$/);
+    expect(idemKey).toBeTruthy();
   });
 
   it("SCAN-10: numeric ?barcode= mounts the UPC suggestion banner; USE ALL prefills name + threads brand into the create POST", async () => {

@@ -1,6 +1,9 @@
 # osv-scanner ignore list. Every entry needs a REACHABILITY argument, not just a
 # severity — and an expiry, so nothing sits here unexamined forever.
 #
+# Re-verified 2026-11-30: still no fixed versions, still unreachable (no
+# Grayscale call; bcrypt is the only x/crypto import).
+#
 # Both current entries are advisories with NO fixed version: upgrading cannot
 # clear them, so the only options are ignore-with-justification or drop the
 # dependency. govulncheck (the security-backend job that DOES do call analysis)
@@ -8,7 +11,7 @@
 
 [[IgnoredVulns]]
 id = "GO-2026-5932"
-ignoreUntil = 2026-10-29
+ignoreUntil = 2027-02-28
 # golang.org/x/crypto/openpgp is deprecated wholesale — unmaintained and unsafe
 # by design, so the advisory has no fixed version and never will. It applies to
 # the openpgp/* symbols only. This module imports exactly one x/crypto
@@ -21,7 +24,7 @@ reason = "openpgp/* not imported; only x/crypto/bcrypt is used. No fixed version
 
 [[IgnoredVulns]]
 id = "GHSA-q7pp-wcgr-pffx"
-ignoreUntil = 2026-10-29
+ignoreUntil = 2027-02-28
 # github.com/disintegration/imaging <=1.6.2, i.e. every released version — the
 # project is dormant, so there is no upgrade. LOW severity: a panic from an
 # integer index out of range during a Grayscale call on a crafted TIFF, and the

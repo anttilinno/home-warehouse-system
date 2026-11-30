@@ -151,14 +151,23 @@ func claimPath(code string) string {
 // These were v2.1 Next.js paths ("/{locale}/dashboard/...") until the v3 SPA
 // replaced them — every scanned label 302'd into a 404. v3 has no locale path
 // segment at all (lingui switches locale in-app), so none is emitted.
+//
+// Every path carries ?ws=<owning workspace>: the resolver matches across all
+// the user's workspaces, so the frontend must switch to the match's workspace
+// or a code from workspace B 404s while A is active.
 func entityPath(m Match) string {
+	q := url.Values{"ws": {m.WorkspaceID.String()}}
 	switch m.Type {
 	case TypeItem:
-		return "/items/" + m.ID.String()
+		return "/items/" + m.ID.String() + "?" + q.Encode()
 	case TypeContainer:
-		return "/taxonomy?tab=containers&focus=" + m.ID.String()
+		q.Set("tab", "containers")
+		q.Set("focus", m.ID.String())
+		return "/taxonomy?" + q.Encode()
 	case TypeLocation:
-		return "/taxonomy?tab=locations&focus=" + m.ID.String()
+		q.Set("tab", "locations")
+		q.Set("focus", m.ID.String())
+		return "/taxonomy?" + q.Encode()
 	default:
 		// Unknown type should never happen (repo emits only the three tags);
 		// fall back to the claim wizard rather than a broken link.

@@ -3,7 +3,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   Window,
   BevelButton,
@@ -11,7 +11,6 @@ import {
   RetroCombobox,
   RetroTextarea,
   RetroConfirmDialog,
-  retroToast,
 } from "@/components/retro";
 import type { UpcSuggestion } from "@/components/scan";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
@@ -116,7 +115,6 @@ export function ItemFormPage() {
     enabled: isEdit && Boolean(wsId) && Boolean(id),
   });
 
-  const queryClient = useQueryClient();
   // createItem wraps create.mutateAsync with the offline wsId/idemKey/
   // short_code variables (Phase 3) — callers still just pass ItemFormValues.
   const { createItem, update } = useItemFormMutations();
@@ -203,32 +201,11 @@ export function ItemFormPage() {
         const dirty = dirtyFields as DirtyMap;
         await updateItem({ id, values, dirty });
         navigate(`/items/${id}`);
-      } else if (scanBrand) {
-        // SCAN-10 USE-ALL brand passthrough. The form has no brand input
-        // (binding override 5 — do NOT invent one), and the shared create
-        // mutation's body builder owns a fixed key set, so a brand-bearing
-        // create is issued directly here with the brand merged into the POST
-        // body (scanBrand comes from the UpcSuggestionBanner USE ALL action or
-        // a legacy ?brand= param). Toast + cache-invalidation mirror the
-        // mutation's onSuccess so behaviour matches the field-only create path.
-        const created = await itemsApi.create(wsId as string, {
-          sku: values.sku,
-          name: values.name,
-          brand: scanBrand,
-          ...(values.description ? { description: values.description } : {}),
-          ...(values.barcode ? { barcode: values.barcode } : {}),
-          ...(values.minStock === undefined
-            ? {}
-            : { min_stock_level: values.minStock }),
-        });
-        queryClient.invalidateQueries({ queryKey: ["items", wsId as string] });
-        retroToast.success(t`Item saved.`);
-        navigate(`/items/${created.id}`);
       } else {
         // `null` = queued offline, so there is no server id to route to. The
         // optimistic row is already in the list cache (the create's onMutate),
         // so the list is the honest destination.
-        const created = await createItem(values);
+        const created = await createItem(values, scanBrand || undefined);
         navigate(created ? `/items/${created.id}` : "/items");
       }
     } catch (err) {

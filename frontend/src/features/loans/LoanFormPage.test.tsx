@@ -235,6 +235,38 @@ describe("LoanFormPage", () => {
     await waitFor(() => expect(lastPath).toBe("/loans"));
   });
 
+  it("shows the backend's 4xx detail in the form alert, not the generic message", async () => {
+    const user = userEvent.setup();
+    server.use(
+      ...sourceHandlers(),
+      http.post("/api/workspaces/:wsId/loans", () =>
+        HttpResponse.json(
+          { detail: "inventory already has an active loan" },
+          { status: 400 },
+        ),
+      ),
+    );
+    renderForm(["/loans/new"]);
+    await waitFor(() =>
+      expect(
+        within(screen.getByLabelText(/inventory entry/i)).getAllByText(
+          /cordless drill/i,
+        ).length,
+      ).toBeGreaterThan(0),
+    );
+    await user.selectOptions(
+      screen.getByLabelText(/inventory entry/i),
+      "inv-1",
+    );
+    await user.selectOptions(screen.getByLabelText(/borrower/i), "bor-1");
+    await user.type(screen.getByLabelText(/due date/i), futureDate());
+    await user.click(screen.getByRole("button", { name: /create loan/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "inventory already has an active loan",
+    );
+  });
+
   it("?itemId=X filters the inventory picker to that item's entries + FROM ITEM badge", async () => {
     server.use(...sourceHandlers());
     // it-2 has exactly one matching entry (inv-3) → auto-select.

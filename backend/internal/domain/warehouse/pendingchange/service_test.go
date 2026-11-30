@@ -201,7 +201,11 @@ func (m *MockItemService) Delete(ctx context.Context, id, workspaceID uuid.UUID)
 	return m.Called(ctx, id, workspaceID).Error(0)
 }
 func (m *MockItemService) GetByID(ctx context.Context, id, workspaceID uuid.UUID) (*item.Item, error) {
-	return nil, nil
+	args := m.Called(ctx, id, workspaceID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*item.Item), args.Error(1)
 }
 func (m *MockItemService) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*item.Item, int, error) {
 	return nil, 0, nil
@@ -294,7 +298,11 @@ func (m *MockLocationService) Delete(ctx context.Context, id, workspaceID uuid.U
 	return m.Called(ctx, id, workspaceID).Error(0)
 }
 func (m *MockLocationService) GetByID(ctx context.Context, id, workspaceID uuid.UUID) (*location.Location, error) {
-	return nil, nil
+	args := m.Called(ctx, id, workspaceID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*location.Location), args.Error(1)
 }
 func (m *MockLocationService) ListByWorkspace(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) (*shared.PagedResult[*location.Location], error) {
 	return nil, nil
@@ -332,7 +340,11 @@ func (m *MockContainerService) Delete(ctx context.Context, id, workspaceID uuid.
 	return m.Called(ctx, id, workspaceID).Error(0)
 }
 func (m *MockContainerService) GetByID(ctx context.Context, id, workspaceID uuid.UUID) (*container.Container, error) {
-	return nil, nil
+	args := m.Called(ctx, id, workspaceID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*container.Container), args.Error(1)
 }
 func (m *MockContainerService) ListByWorkspace(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) (*shared.PagedResult[*container.Container], error) {
 	return nil, nil
@@ -381,7 +393,7 @@ func (m *MockInventoryService) Archive(ctx context.Context, id, workspaceID uuid
 func (m *MockInventoryService) Restore(ctx context.Context, id, workspaceID uuid.UUID) error {
 	return nil
 }
-func (m *MockInventoryService) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*inventory.Inventory, int, error) {
+func (m *MockInventoryService) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*inventory.Inventory, int, error) {
 	return nil, 0, nil
 }
 func (m *MockInventoryService) ListByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*inventory.Inventory, error) {
@@ -502,7 +514,11 @@ func (m *MockLabelService) Delete(ctx context.Context, id, workspaceID uuid.UUID
 	return m.Called(ctx, id, workspaceID).Error(0)
 }
 func (m *MockLabelService) GetByID(ctx context.Context, id, workspaceID uuid.UUID) (*label.Label, error) {
-	return nil, nil
+	args := m.Called(ctx, id, workspaceID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*label.Label), args.Error(1)
 }
 func (m *MockLabelService) ListByWorkspace(ctx context.Context, workspaceID uuid.UUID) ([]*label.Label, error) {
 	return nil, nil
@@ -571,88 +587,6 @@ func (m *MockWishlistService) List(ctx context.Context, workspaceID uuid.UUID, s
 	return nil, 0, nil
 }
 
-// Repository mocks used only for the inventory/loan delete paths.
-
-type MockInventoryRepository struct{ mock.Mock }
-
-func (m *MockInventoryRepository) Save(ctx context.Context, inv *inventory.Inventory) error {
-	return m.Called(ctx, inv).Error(0)
-}
-func (m *MockInventoryRepository) FindByID(ctx context.Context, id, workspaceID uuid.UUID) (*inventory.Inventory, error) {
-	args := m.Called(ctx, id, workspaceID)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).(*inventory.Inventory), args.Error(1)
-}
-func (m *MockInventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*inventory.Inventory, int, error) {
-	return nil, 0, nil
-}
-func (m *MockInventoryRepository) FindByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*inventory.Inventory, error) {
-	return nil, nil
-}
-func (m *MockInventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*inventory.Inventory, error) {
-	return nil, nil
-}
-func (m *MockInventoryRepository) FindByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*inventory.Inventory, error) {
-	return nil, nil
-}
-func (m *MockInventoryRepository) FindAvailable(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*inventory.Inventory, error) {
-	return nil, nil
-}
-func (m *MockInventoryRepository) FindExpiring(ctx context.Context, workspaceID uuid.UUID, withinDays int) ([]inventory.ExpiringInventory, error) {
-	return nil, nil
-}
-func (m *MockInventoryRepository) GetTotalQuantity(ctx context.Context, workspaceID, itemID uuid.UUID) (int, error) {
-	return 0, nil
-}
-func (m *MockInventoryRepository) Delete(ctx context.Context, id, workspaceID uuid.UUID) error {
-	return m.Called(ctx, id).Error(0)
-}
-
-type MockLoanRepository struct{ mock.Mock }
-
-func (m *MockLoanRepository) Save(ctx context.Context, l *loan.Loan) error {
-	return m.Called(ctx, l).Error(0)
-}
-func (m *MockLoanRepository) FindByID(ctx context.Context, id, workspaceID uuid.UUID) (*loan.Loan, error) {
-	args := m.Called(ctx, id, workspaceID)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
-	return args.Get(0).(*loan.Loan), args.Error(1)
-}
-func (m *MockLoanRepository) FindByWorkspace(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*loan.Loan, int, error) {
-	return nil, 0, nil
-}
-func (m *MockLoanRepository) FindByBorrower(ctx context.Context, workspaceID, borrowerID uuid.UUID, pagination shared.Pagination) ([]*loan.Loan, error) {
-	return nil, nil
-}
-func (m *MockLoanRepository) FindByInventory(ctx context.Context, workspaceID, inventoryID uuid.UUID) ([]*loan.Loan, error) {
-	return nil, nil
-}
-func (m *MockLoanRepository) FindActiveLoans(ctx context.Context, workspaceID uuid.UUID) ([]*loan.Loan, error) {
-	return nil, nil
-}
-func (m *MockLoanRepository) FindOverdueLoans(ctx context.Context, workspaceID uuid.UUID) ([]*loan.Loan, error) {
-	return nil, nil
-}
-func (m *MockLoanRepository) FindActiveLoanForInventory(ctx context.Context, inventoryID uuid.UUID) (*loan.Loan, error) {
-	return nil, nil
-}
-func (m *MockLoanRepository) GetTotalLoanedQuantity(ctx context.Context, inventoryID uuid.UUID) (int, error) {
-	return 0, nil
-}
-func (m *MockLoanRepository) FindByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*loan.Loan, error) {
-	return nil, nil
-}
-func (m *MockLoanRepository) Update(ctx context.Context, loanID, workspaceID uuid.UUID, setDueDate bool, dueDate *time.Time, setNotes bool, notes *string) (*loan.Loan, error) {
-	return nil, nil
-}
-func (m *MockLoanRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	return m.Called(ctx, id).Error(0)
-}
-
 // ---------------------------------------------------------------------------
 // Test harness
 // ---------------------------------------------------------------------------
@@ -666,10 +600,8 @@ type testMocks struct {
 	locationSvc    *MockLocationService
 	containerSvc   *MockContainerService
 	inventorySvc   *MockInventoryService
-	inventoryRepo  *MockInventoryRepository
 	borrowerSvc    *MockBorrowerService
 	loanSvc        *MockLoanService
-	loanRepo       *MockLoanRepository
 	labelSvc       *MockLabelService
 	maintenanceSvc *MockMaintenanceService
 	wishlistSvc    *MockWishlistService
@@ -687,10 +619,8 @@ func newMocks() *testMocks {
 		locationSvc:    new(MockLocationService),
 		containerSvc:   new(MockContainerService),
 		inventorySvc:   new(MockInventoryService),
-		inventoryRepo:  new(MockInventoryRepository),
 		borrowerSvc:    new(MockBorrowerService),
 		loanSvc:        new(MockLoanService),
-		loanRepo:       new(MockLoanRepository),
 		labelSvc:       new(MockLabelService),
 		maintenanceSvc: new(MockMaintenanceService),
 		wishlistSvc:    new(MockWishlistService),
@@ -707,10 +637,8 @@ func (tm *testMocks) service() *Service {
 		tm.locationSvc,
 		tm.containerSvc,
 		tm.inventorySvc,
-		tm.inventoryRepo,
 		tm.borrowerSvc,
 		tm.loanSvc,
-		tm.loanRepo,
 		tm.labelSvc,
 		tm.maintenanceSvc,
 		tm.wishlistSvc,
@@ -768,6 +696,16 @@ func TestCreatePendingChange(t *testing.T) {
 		tm := newMocks()
 		_, err := tm.service().CreatePendingChange(ctx, workspaceID, requesterID, "photo", nil, ActionCreate, json.RawMessage(`{}`))
 		assert.ErrorIs(t, err, ErrInvalidEntityType)
+	})
+
+	t.Run("rejects inventory and loan delete (no DELETE route exists)", func(t *testing.T) {
+		tm := newMocks()
+		id := uuid.New()
+		for _, et := range []string{"inventory", "loan"} {
+			_, err := tm.service().CreatePendingChange(ctx, workspaceID, requesterID, et, &id, ActionDelete, json.RawMessage(`{}`))
+			assert.ErrorIs(t, err, ErrActionNotSupported, et)
+		}
+		tm.repo.AssertNotCalled(t, "Save", mock.Anything, mock.Anything)
 	})
 
 	t.Run("propagates repository save error", func(t *testing.T) {
@@ -919,6 +857,7 @@ func TestApproveChangePublishesEntityEvent(t *testing.T) {
 			assert.Equal(t, "item", entityEvent.EntityType)
 			assert.Equal(t, createdItem.ID().String(), entityEvent.EntityID)
 			assert.Equal(t, reviewerID, entityEvent.UserID)
+			assert.Equal(t, "Test Item", entityEvent.Data["name"], "activity log reads the entity name from Data")
 		}
 	})
 
@@ -1128,11 +1067,20 @@ func TestApplyItemChange(t *testing.T) {
 			return tm.itemSvc
 		},
 	})
+	// A member's partial PATCH ("mark reviewed") is merged over the current item,
+	// so unmentioned fields survive and the required name is carried over.
 	runApply(t, applyCase{
-		name: "update", entityType: "item", action: ActionUpdate, withEntity: true,
-		payload: `{"name":"New Name"}`,
+		name: "partial update merges over current", entityType: "item", action: ActionUpdate, withEntity: true,
+		payload: `{"needs_review":false}`,
 		expect: func(tm *testMocks, ctx context.Context, ws, eid uuid.UUID) interface{ AssertExpectations(mock.TestingT) bool } {
-			tm.itemSvc.On("Update", ctx, eid, ws, mock.AnythingOfType("item.UpdateInput")).Return(created, nil)
+			current, _ := item.NewItem(ws, "X", "SKU", 0)
+			serial := "S"
+			_ = current.Update(item.UpdateInput{Name: "X", SerialNumber: &serial})
+			tm.itemSvc.On("GetByID", ctx, eid, ws).Return(current, nil)
+			tm.itemSvc.On("Update", ctx, eid, ws, mock.MatchedBy(func(in item.UpdateInput) bool {
+				return in.Name == "X" && in.SerialNumber != nil && *in.SerialNumber == "S" &&
+					in.NeedsReview != nil && !*in.NeedsReview
+			})).Return(created, nil)
 			return tm.itemSvc
 		},
 	})
@@ -1184,6 +1132,7 @@ func TestApplyLocationChange(t *testing.T) {
 	runApply(t, applyCase{
 		entityType: "location", action: ActionUpdate, withEntity: true, payload: `{"name":"Renamed"}`,
 		expect: func(tm *testMocks, ctx context.Context, ws, eid uuid.UUID) interface{ AssertExpectations(mock.TestingT) bool } {
+			tm.locationSvc.On("GetByID", ctx, eid, ws).Return(&location.Location{}, nil)
 			tm.locationSvc.On("Update", ctx, eid, ws, mock.AnythingOfType("location.UpdateInput")).Return(&location.Location{}, nil)
 			return tm.locationSvc
 		},
@@ -1208,10 +1157,15 @@ func TestApplyContainerChange(t *testing.T) {
 			return tm.containerSvc
 		},
 	})
+	// Absent name/location_id fall back to the current container's values.
 	runApply(t, applyCase{
-		entityType: "container", action: ActionUpdate, withEntity: true, payload: `{"name":"Box B","location_id":"` + locID.String() + `"}`,
+		entityType: "container", action: ActionUpdate, withEntity: true, payload: `{"capacity":"10L"}`,
 		expect: func(tm *testMocks, ctx context.Context, ws, eid uuid.UUID) interface{ AssertExpectations(mock.TestingT) bool } {
-			tm.containerSvc.On("Update", ctx, eid, ws, mock.AnythingOfType("container.UpdateInput")).Return(&container.Container{}, nil)
+			current, _ := container.NewContainer(ws, locID, "Box A", nil, nil, "BOXA")
+			tm.containerSvc.On("GetByID", ctx, eid, ws).Return(current, nil)
+			tm.containerSvc.On("Update", ctx, eid, ws, mock.MatchedBy(func(in container.UpdateInput) bool {
+				return in.Name == "Box A" && in.LocationID == locID && in.Capacity != nil && *in.Capacity == "10L"
+			})).Return(&container.Container{}, nil)
 			return tm.containerSvc
 		},
 	})
@@ -1243,14 +1197,6 @@ func TestApplyInventoryChange(t *testing.T) {
 		expect: func(tm *testMocks, ctx context.Context, ws, eid uuid.UUID) interface{ AssertExpectations(mock.TestingT) bool } {
 			tm.inventorySvc.On("Update", ctx, eid, ws, mock.AnythingOfType("inventory.UpdateInput")).Return(&inventory.Inventory{}, nil)
 			return tm.inventorySvc
-		},
-	})
-	// inventory delete goes through the repository (no service-level Delete).
-	runApply(t, applyCase{
-		entityType: "inventory", action: ActionDelete, withEntity: true, payload: `{}`,
-		expect: func(tm *testMocks, ctx context.Context, ws, eid uuid.UUID) interface{ AssertExpectations(mock.TestingT) bool } {
-			tm.inventoryRepo.On("Delete", ctx, eid).Return(nil)
-			return tm.inventoryRepo
 		},
 	})
 }
@@ -1302,14 +1248,6 @@ func TestApplyLoanChange(t *testing.T) {
 			return tm.loanSvc
 		},
 	})
-	// loan delete goes through the repository (no service-level Delete).
-	runApply(t, applyCase{
-		entityType: "loan", action: ActionDelete, withEntity: true, payload: `{}`,
-		expect: func(tm *testMocks, ctx context.Context, ws, eid uuid.UUID) interface{ AssertExpectations(mock.TestingT) bool } {
-			tm.loanRepo.On("Delete", ctx, eid).Return(nil)
-			return tm.loanRepo
-		},
-	})
 }
 
 func TestApplyLabelChange(t *testing.T) {
@@ -1325,6 +1263,7 @@ func TestApplyLabelChange(t *testing.T) {
 	runApply(t, applyCase{
 		entityType: "label", action: ActionUpdate, withEntity: true, payload: `{"name":"Renamed"}`,
 		expect: func(tm *testMocks, ctx context.Context, ws, eid uuid.UUID) interface{ AssertExpectations(mock.TestingT) bool } {
+			tm.labelSvc.On("GetByID", ctx, eid, ws).Return(&label.Label{}, nil)
 			tm.labelSvc.On("Update", ctx, eid, ws, mock.AnythingOfType("label.UpdateInput")).Return(&label.Label{}, nil)
 			return tm.labelSvc
 		},

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Trans } from "@lingui/react/macro";
 import { BevelButton } from "@/components/retro";
+import { rememberNext } from "./next";
 
 // OAuth + Authelia SSO button group (05-UI-SPEC §1 OAuth group; sketch 007).
 //
@@ -92,6 +93,8 @@ function SsoLogo() {
 function navigate(href: string): void {
   // Full-page redirect — OAuth/SSO cannot use the api client (needs a top-level
   // navigation, not an XHR). Assigning `.href` is the testable seam.
+  // The callback page lands on ?next= once the exchange succeeds.
+  rememberNext();
   globalThis.location.href = href;
 }
 

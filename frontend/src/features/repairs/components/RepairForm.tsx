@@ -17,6 +17,7 @@ import {
 } from "../schema";
 import { useRepairMutations } from "../hooks/useRepairMutations";
 import type { Repair } from "@/lib/types";
+import { formErrorMessage } from "@/lib/formError";
 
 // Phase 10b Plan 02 — the repair create/edit form (UI-SPEC §2). A BLUE
 // RetroDialog NESTED over the Repairs drawer (NOT a route — OQ1): the repair is
@@ -115,8 +116,10 @@ export function RepairForm({
         });
       }
       onClose();
-    } catch {
-      setError("root", { message: t`Couldn't save this repair.` });
+    } catch (err) {
+      setError("root", {
+        message: formErrorMessage(err, t`Couldn't save this repair.`),
+      });
     }
   }
 

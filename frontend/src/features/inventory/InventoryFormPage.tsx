@@ -33,6 +33,7 @@ import {
 import { usePickerOptions } from "./hooks/usePickerOptions";
 import { InventoryWhereFields } from "./components/InventoryWhereFields";
 import { InventoryDateFields } from "./components/InventoryDateFields";
+import { formErrorMessage } from "@/lib/formError";
 
 // Phase 7b Plan 03 — create/edit inventory entry form (INV-02, INV-03).
 //
@@ -183,8 +184,10 @@ export function InventoryFormPage() {
       // Navigate to the owning item detail so the new/edited entry is visible
       // in the INV-08 panel (UI-SPEC §2).
       navigate(`/items/${values.item_id}`);
-    } catch {
-      setError("root", { message: t`Couldn't save this entry.` });
+    } catch (err) {
+      setError("root", {
+        message: formErrorMessage(err, t`Couldn't save this entry.`),
+      });
     }
   }
 

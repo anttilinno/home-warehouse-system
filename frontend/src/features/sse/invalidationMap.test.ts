@@ -24,6 +24,9 @@ describe("KNOWN_EVENT_TYPES", () => {
     "maintenance.completed",
     "wishlist.created",
     "wishlist.updated",
+    "import.progress",
+    "photo.thumbnail_ready",
+    "photo.thumbnail_failed",
   ])("listens for %s", (eventType) => {
     expect(KNOWN_EVENT_TYPES).toContain(eventType);
   });
@@ -41,12 +44,29 @@ describe("INVALIDATION_MAP", () => {
     expect(prefixesFor(entityType)).toEqual([expectedPrefix]);
   });
 
+  it.each([
+    ["label", [["labels"]]],
+    ["repairlog", [["repairs"]]],
+    ["repair_photo", [["repairs"]]],
+    ["repairattachment", [["repairs"]]],
+    ["item_photo", [["items"]]],
+    ["attachment", [["items"]]],
+    ["pendingchange", [["pending-changes"], ["my-changes"]]],
+    ["import_job", [["import-jobs"]]],
+  ])("invalidates %s → %j", (entityType, expected) => {
+    expect(prefixesFor(entityType)).toEqual(expected);
+  });
+
   // A row whose entity never appears in KNOWN_EVENT_TYPES can never fire: the
   // dispatcher only runs from a registered listener.
+  // Event names whose prefix differs from their entity_type.
+  const eventPrefix: Record<string, string> = { import_job: "import" };
   it("every mapped entity has at least one event listener", () => {
     const orphans = Object.keys(INVALIDATION_MAP).filter(
       (entity) =>
-        !KNOWN_EVENT_TYPES.some((type) => type.startsWith(`${entity}.`)),
+        !KNOWN_EVENT_TYPES.some((type) =>
+          type.startsWith(`${eventPrefix[entity] ?? entity}.`),
+        ),
     );
     expect(orphans).toEqual([]);
   });

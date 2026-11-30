@@ -22,6 +22,16 @@ export const INVALIDATION_MAP: Record<string, readonly (readonly unknown[])[]> =
     borrower: [["borrowers"]],
     maintenance: [["maintenance"]],
     wishlist: [["wishlist"]],
+    label: [["labels"]],
+    repairlog: [["repairs"]],
+    repair_photo: [["repairs"]],
+    repairattachment: [["repairs"]],
+    // photo.thumbnail_* events also carry entity_type "item_photo".
+    item_photo: [["items"]],
+    attachment: [["items"]],
+    pendingchange: [["pending-changes"], ["my-changes"]],
+    // Published as event type "import.progress" (worker/import_worker.go).
+    import_job: [["import-jobs"]],
     // Phases 7-10 APPEND rows here (and document in sse-invalidation-contract.md).
   };
 
@@ -63,6 +73,7 @@ export const KNOWN_EVENT_TYPES: readonly string[] = [
   "item_photo.reordered",
   "item_photos.bulk_deleted",
   "item_photos.bulk_updated",
+  "import.progress",
   "label.created",
   "label.updated",
   "label.deleted",
@@ -80,6 +91,8 @@ export const KNOWN_EVENT_TYPES: readonly string[] = [
   "pendingchange.created",
   "pendingchange.approved",
   "pendingchange.rejected",
+  "photo.thumbnail_ready",
+  "photo.thumbnail_failed",
   "repairattachment.created",
   "repairattachment.deleted",
   "repairlog.created",

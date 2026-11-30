@@ -2,7 +2,7 @@
 air = "latest"
 bun = "latest"
 dbmate = "latest"
-go = "1.25"
+go = "1.26"
 # The pre-push hook runs govulncheck when it is present. Declared here so it
 # arrives with the rest of the toolchain instead of being silently skipped —
 # `go install` alone drops it in GOBIN, which is not on PATH, so the hook never

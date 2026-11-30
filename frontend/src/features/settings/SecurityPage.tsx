@@ -225,6 +225,7 @@ type PasswordForm = z.infer<typeof passwordSchema>;
 
 function PasswordCard({ hasPassword }: Readonly<{ hasPassword: boolean }>) {
   const { t } = useLingui();
+  const queryClient = useQueryClient();
   // Inline band shown when the backend rejects the current password (400).
   const [wrongCurrent, setWrongCurrent] = useState(false);
 
@@ -249,6 +250,8 @@ function PasswordCard({ hasPassword }: Readonly<{ hasPassword: boolean }>) {
       await patch("/users/me/password", body);
       retroToast.success(t`Password updated.`);
       reset();
+      // A set-password flips has_password; refetch so the card switches modes.
+      queryClient.invalidateQueries({ queryKey: ["me"] });
     } catch (err) {
       if (err instanceof HttpError && err.status === 400) {
         setWrongCurrent(true);

@@ -246,6 +246,34 @@ describe("SecurityPage — Password card (AUTH-08)", () => {
     expect(body).toEqual({ new_password: "newpass12" });
     expect(body).not.toHaveProperty("current_password");
   });
+
+  it("after set-password, refetches me so the card switches to change mode", async () => {
+    let hasPassword = false;
+    server.use(
+      http.get(ME_PATH, () =>
+        HttpResponse.json({ ...ME_WITH_PW, has_password: hasPassword }),
+      ),
+      http.patch(PASSWORD_PATH, () => {
+        hasPassword = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderPage();
+    await screen.findByText(/haven't set a password yet/i);
+    await userEvent.type(screen.getByLabelText(/^new password$/i), "newpass12");
+    await userEvent.type(
+      screen.getByLabelText(/confirm new password/i),
+      "newpass12",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /set password/i }),
+    );
+
+    expect(
+      await screen.findByLabelText(/current password/i),
+    ).toBeInTheDocument();
+  });
 });
 
 describe("SecurityPage — Danger Zone (AUTH-09)", () => {

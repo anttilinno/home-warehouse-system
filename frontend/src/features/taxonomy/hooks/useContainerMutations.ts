@@ -15,6 +15,7 @@ import { newIdemKey } from "@/lib/offline/idempotency";
 import { generateShortCode } from "@/lib/offline/shortCode";
 import type { ContainerCreateVars } from "@/lib/offline/mutationDefaults";
 import { awaitOrQueue } from "@/lib/offline/awaitOrQueue";
+import { newOfflineTempId } from "@/lib/offline/tempId";
 
 // Phase 10 Plan 03 — the container write surface (TAX-05 create/edit, TAX-06
 // DELETE). MIRRORS useCategoryMutations for shape, with two container-specific
@@ -85,7 +86,8 @@ export function useContainerMutations() {
       const snapshots = qc.getQueriesData({ queryKey: prefix });
       const now = new Date().toISOString();
       const tempContainer: Container = {
-        id: crypto.randomUUID(),
+        // Tagged temp id so dependent writes (a stock entry here) are blocked.
+        id: newOfflineTempId(),
         workspace_id: vars.wsId,
         name: vars.body.name,
         location_id: vars.body.location_id,

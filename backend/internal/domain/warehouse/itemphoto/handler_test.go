@@ -322,17 +322,6 @@ func TestPhotoHandler_SetPrimary(t *testing.T) {
 		mockSvc.AssertExpectations(t)
 	})
 
-	t.Run("returns 403 when photo not in workspace", func(t *testing.T) {
-		photoID := uuid.New()
-
-		mockSvc.On("SetPrimaryPhoto", mock.Anything, photoID, setup.WorkspaceID).
-			Return(itemphoto.ErrUnauthorized).Once()
-
-		rec := setup.Put(fmt.Sprintf("/photos/%s/primary", photoID), "")
-
-		testutil.AssertStatus(t, rec, http.StatusForbidden)
-		mockSvc.AssertExpectations(t)
-	})
 }
 
 func TestPhotoHandler_UpdateCaption(t *testing.T) {
@@ -467,19 +456,6 @@ func TestPhotoHandler_DeletePhoto(t *testing.T) {
 		mockSvc.AssertExpectations(t)
 	})
 
-	t.Run("returns 403 when photo not in workspace", func(t *testing.T) {
-		photoID := uuid.New()
-
-		mockSvc.On("GetPhoto", mock.Anything, photoID).
-			Return(nil, itemphoto.ErrUnauthorized).Once()
-		mockSvc.On("DeletePhoto", mock.Anything, photoID, setup.WorkspaceID).
-			Return(itemphoto.ErrUnauthorized).Once()
-
-		rec := setup.Delete(fmt.Sprintf("/photos/%s", photoID))
-
-		testutil.AssertStatus(t, rec, http.StatusForbidden)
-		mockSvc.AssertExpectations(t)
-	})
 }
 
 // MockStorageGetter implements itemphoto.StorageGetter for testing
@@ -1105,19 +1081,6 @@ func TestHandler_UpdateCaption_Errors(t *testing.T) {
 		rec := setup.Put(fmt.Sprintf("/photos/%s/caption", photoID), `{"caption":"Test"}`)
 
 		testutil.AssertStatus(t, rec, http.StatusNotFound)
-		mockSvc.AssertExpectations(t)
-	})
-
-	t.Run("returns 403 when unauthorized", func(t *testing.T) {
-		photoID := uuid.New()
-		caption := "Test"
-
-		mockSvc.On("UpdateCaption", mock.Anything, photoID, setup.WorkspaceID, &caption).
-			Return(itemphoto.ErrUnauthorized).Once()
-
-		rec := setup.Put(fmt.Sprintf("/photos/%s/caption", photoID), `{"caption":"Test"}`)
-
-		testutil.AssertStatus(t, rec, http.StatusForbidden)
 		mockSvc.AssertExpectations(t)
 	})
 

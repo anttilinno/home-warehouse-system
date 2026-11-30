@@ -25,6 +25,7 @@ function renderCallback(initialEntry: string, strict = false) {
           <Route path="/auth/callback" element={<CallbackPage />} />
           <Route path="/login" element={<div>login sentinel</div>} />
           <Route path="/" element={<div>dashboard sentinel</div>} />
+          <Route path="/items/:id" element={<div>item sentinel</div>} />
         </Routes>
       </MemoryRouter>
     </I18nProvider>
@@ -57,6 +58,31 @@ describe("CallbackPage", () => {
     expect(await screen.findByText("dashboard sentinel")).toBeInTheDocument();
     // The single-use code must have been exchanged exactly once.
     expect(calls).toBe(1);
+  });
+
+  describe("?next= stashed by the login page", () => {
+    const okExchange = () =>
+      server.use(
+        http.post(EXCHANGE, () =>
+          HttpResponse.json({ access_token: "a", refresh_token: "r" }),
+        ),
+      );
+    afterEach(() => sessionStorage.clear());
+
+    it("lands on the stashed path and consumes it", async () => {
+      okExchange();
+      sessionStorage.setItem("auth:next", "/items/42?ws=w");
+      renderCallback("/auth/callback?code=ok");
+      expect(await screen.findByText("item sentinel")).toBeInTheDocument();
+      expect(sessionStorage.getItem("auth:next")).toBeNull();
+    });
+
+    it("an off-origin stash falls back to /", async () => {
+      okExchange();
+      sessionStorage.setItem("auth:next", "/\\evil.com");
+      renderCallback("/auth/callback?code=ok");
+      expect(await screen.findByText("dashboard sentinel")).toBeInTheDocument();
+    });
   });
 
   it("stores the refresh token and redirects to / on success", async () => {

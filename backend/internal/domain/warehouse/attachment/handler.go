@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"mime"
 	"mime/multipart"
 	"net/http"
@@ -373,7 +374,8 @@ func (h *UploadHandler) HandleUpload(w http.ResponseWriter, r *http.Request) {
 	// Persist the real bytes; File.StorageKey is the real path Save returns.
 	storedFile, err := h.svc.UploadFileBytes(ctx, workspaceID, itemID, header, file, &authUser.ID)
 	if err != nil {
-		http.Error(w, fmt.Sprintf("failed to store file: %v", err), http.StatusInternalServerError)
+		log.Printf("attachment upload: store file failed for item %s: %v", itemID, err)
+		http.Error(w, "failed to store file", http.StatusInternalServerError)
 		return
 	}
 
@@ -388,7 +390,8 @@ func (h *UploadHandler) HandleUpload(w http.ResponseWriter, r *http.Request) {
 		ExternalDocID:  nil,
 	})
 	if err != nil {
-		http.Error(w, fmt.Sprintf("failed to create attachment: %v", err), http.StatusInternalServerError)
+		log.Printf("attachment upload: create attachment failed for item %s: %v", itemID, err)
+		http.Error(w, "failed to create attachment", http.StatusInternalServerError)
 		return
 	}
 

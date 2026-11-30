@@ -14,6 +14,7 @@ import { newIdemKey } from "@/lib/offline/idempotency";
 import { generateShortCode } from "@/lib/offline/shortCode";
 import type { LocationCreateVars } from "@/lib/offline/mutationDefaults";
 import { awaitOrQueue } from "@/lib/offline/awaitOrQueue";
+import { newOfflineTempId } from "@/lib/offline/tempId";
 import { formErrorMessage } from "@/lib/formError";
 import {
   isShortCodeConflict,
@@ -85,7 +86,8 @@ export function useLocationMutations() {
       const snapshots = qc.getQueriesData({ queryKey: prefix });
       const now = new Date().toISOString();
       const tempLocation: Location = {
-        id: crypto.randomUUID(),
+        // Tagged temp id so dependent writes (a stock entry here) are blocked.
+        id: newOfflineTempId(),
         workspace_id: vars.wsId,
         name: vars.body.name,
         parent_location: vars.body.parent_location,

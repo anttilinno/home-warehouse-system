@@ -2,9 +2,11 @@ package postgres
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/antti/home-warehouse/go-backend/internal/shared"
@@ -91,4 +93,16 @@ func TestWrapNotFound_WithPointerNotFound(t *testing.T) {
 
 	assert.ErrorIs(t, err, shared.ErrNotFound)
 	assert.Nil(t, result)
+}
+
+func TestMapShortCodeTaken(t *testing.T) {
+	taken := errors.New("short code already exists")
+
+	raced := fmt.Errorf("insert: %w", &pgconn.PgError{Code: "23505", ConstraintName: "short_codes_pkey"})
+	assert.Equal(t, taken, MapShortCodeTaken(raced, taken))
+
+	otherUnique := &pgconn.PgError{Code: "23505", ConstraintName: "uq_items_workspace_sku"}
+	assert.Equal(t, error(otherUnique), MapShortCodeTaken(otherUnique, taken))
+
+	assert.NoError(t, MapShortCodeTaken(nil, taken))
 }

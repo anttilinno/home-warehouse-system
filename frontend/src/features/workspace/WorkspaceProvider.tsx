@@ -48,24 +48,27 @@ export function WorkspaceProvider({
     retry: false,
   });
 
-  // Initialise from localStorage; the heal effect corrects it once the list
-  // resolves (null/absent → first workspace).
-  const [currentWorkspaceId, setId] = useState<string | null>(() =>
-    localStorage.getItem(WS_KEY),
+  // Initialise from ?ws= (the backend shortlink redirect appends the scanned
+  // entity's workspace), else localStorage; the heal effect validates it once
+  // the list resolves. ?ws= is read only at mount, so a later setWorkspace wins.
+  const [currentWorkspaceId, setId] = useState<string | null>(
+    () =>
+      new URLSearchParams(globalThis.location.search).get("ws") ??
+      localStorage.getItem(WS_KEY),
   );
 
-  // Heal: once workspaces resolve, if the current id is null or not in the list,
-  // fall back to the first workspace and rewrite localStorage.
+  // Heal: once workspaces resolve, persist a valid id (this is what makes ?ws=
+  // stick). An id not in the list (foreign ?ws=, deleted workspace) falls back
+  // to the stored id if valid, else the first workspace.
   useEffect(() => {
     if (!workspaces?.length) return;
-    const valid =
-      currentWorkspaceId != null &&
-      workspaces.some((w) => w.id === currentWorkspaceId);
-    if (!valid) {
-      const id = workspaces[0].id;
-      localStorage.setItem(WS_KEY, id);
-      setId(id);
-    }
+    const inList = (id: string | null) => workspaces.some((w) => w.id === id);
+    const stored = localStorage.getItem(WS_KEY);
+    const id =
+      [currentWorkspaceId, stored].find((x): x is string => inList(x)) ??
+      workspaces[0].id;
+    if (stored !== id) localStorage.setItem(WS_KEY, id);
+    if (currentWorkspaceId !== id) setId(id);
   }, [workspaces, currentWorkspaceId]);
 
   const setWorkspace = useCallback(

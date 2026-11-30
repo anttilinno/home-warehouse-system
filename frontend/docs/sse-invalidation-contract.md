@@ -82,6 +82,14 @@ does nothing until a phase registers it.
 | `borrower` | `["borrowers"]` | Phase 6 (06-01) |
 | `maintenance` | `["maintenance"]` | activity-log tap follow-up |
 | `wishlist` | `["wishlist"]` | activity-log tap follow-up |
+| `label` | `["labels"]` | SSE coverage gap fix |
+| `repairlog` | `["repairs"]` | SSE coverage gap fix |
+| `repair_photo` | `["repairs"]` | SSE coverage gap fix |
+| `repairattachment` | `["repairs"]` | SSE coverage gap fix |
+| `item_photo` (incl. `photo.thumbnail_ready` / `photo.thumbnail_failed`) | `["items"]` | SSE coverage gap fix |
+| `attachment` | `["items"]` | SSE coverage gap fix |
+| `pendingchange` | `["pending-changes"]`, `["my-changes"]` | SSE coverage gap fix |
+| `import_job` (event `import.progress`) | `["import-jobs"]` | SSE coverage gap fix |
 
 > `maintenance` and `wishlist` handlers had been publishing `*.created` /
 > `*.updated` all along, but those names were absent from `KNOWN_EVENT_TYPES`, so

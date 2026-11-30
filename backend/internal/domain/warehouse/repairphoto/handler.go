@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"mime"
 	"net/http"
 	"path/filepath"
@@ -286,7 +287,8 @@ func (h *UploadHandler) HandleUpload(w http.ResponseWriter, r *http.Request) {
 		case ErrInvalidFileType:
 			http.Error(w, "invalid file type: only JPEG, PNG, and WebP are allowed", http.StatusBadRequest)
 		default:
-			http.Error(w, fmt.Sprintf("failed to upload photo: %v", err), http.StatusInternalServerError)
+			log.Printf("repair photo upload failed for repair log %s: %v", repairLogID, err)
+			http.Error(w, "failed to upload photo", http.StatusInternalServerError)
 		}
 		return
 	}
