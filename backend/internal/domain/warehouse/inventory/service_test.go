@@ -88,8 +88,8 @@ func (m *MockRepository) Delete(ctx context.Context, id, workspaceID uuid.UUID) 
 	return args.Error(0)
 }
 
-func (m *MockRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*Inventory, int, error) {
-	args := m.Called(ctx, workspaceID, pagination)
+func (m *MockRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*Inventory, int, error) {
+	args := m.Called(ctx, workspaceID, pagination, includeArchived)
 	if args.Get(0) == nil {
 		return nil, args.Int(1), args.Error(2)
 	}
@@ -1614,6 +1614,20 @@ func TestService_Restore(t *testing.T) {
 			mockRepo.AssertExpectations(t)
 		})
 	}
+}
+
+func TestService_List_PassesIncludeArchived(t *testing.T) {
+	ctx := context.Background()
+	workspaceID := uuid.New()
+	pagination := shared.Pagination{Page: 1, PageSize: 50}
+
+	mockRepo := new(MockRepository)
+	mockRepo.On("List", ctx, workspaceID, pagination, true).Return([]*Inventory{}, 0, nil)
+
+	_, _, err := newTestService(mockRepo).List(ctx, workspaceID, pagination, true)
+
+	assert.NoError(t, err)
+	mockRepo.AssertExpectations(t)
 }
 
 func TestService_ListByItem(t *testing.T) {

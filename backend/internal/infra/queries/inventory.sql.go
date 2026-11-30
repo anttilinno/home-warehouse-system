@@ -30,11 +30,19 @@ func (q *Queries) ArchiveInventory(ctx context.Context, arg ArchiveInventoryPara
 
 const countInventory = `-- name: CountInventory :one
 SELECT COUNT(*) FROM warehouse.inventory
-WHERE workspace_id = $1 AND is_archived = false
+WHERE workspace_id = $1
+  AND ($2::bool IS NULL
+       OR $2::bool = true
+       OR is_archived = false)
 `
 
-func (q *Queries) CountInventory(ctx context.Context, workspaceID uuid.UUID) (int64, error) {
-	row := q.db.QueryRow(ctx, countInventory, workspaceID)
+type CountInventoryParams struct {
+	WorkspaceID uuid.UUID `json:"workspace_id"`
+	Archived    *bool     `json:"archived"`
+}
+
+func (q *Queries) CountInventory(ctx context.Context, arg CountInventoryParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countInventory, arg.WorkspaceID, arg.Archived)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -371,7 +379,10 @@ func (q *Queries) GetTotalQuantityByItem(ctx context.Context, arg GetTotalQuanti
 
 const listInventory = `-- name: ListInventory :many
 SELECT id, workspace_id, item_id, location_id, container_id, quantity, condition, status, date_acquired, purchase_price, currency_code, warranty_expires, expiration_date, notes, last_used_at, is_archived, created_at, updated_at FROM warehouse.inventory
-WHERE workspace_id = $1 AND is_archived = false
+WHERE workspace_id = $1
+  AND ($4::bool IS NULL
+       OR $4::bool = true
+       OR is_archived = false)
 ORDER BY created_at DESC
 LIMIT $2 OFFSET $3
 `
@@ -380,10 +391,16 @@ type ListInventoryParams struct {
 	WorkspaceID uuid.UUID `json:"workspace_id"`
 	Limit       int32     `json:"limit"`
 	Offset      int32     `json:"offset"`
+	Archived    *bool     `json:"archived"`
 }
 
 func (q *Queries) ListInventory(ctx context.Context, arg ListInventoryParams) ([]WarehouseInventory, error) {
-	rows, err := q.db.Query(ctx, listInventory, arg.WorkspaceID, arg.Limit, arg.Offset)
+	rows, err := q.db.Query(ctx, listInventory,
+		arg.WorkspaceID,
+		arg.Limit,
+		arg.Offset,
+		arg.Archived,
+	)
 	if err != nil {
 		return nil, err
 	}

@@ -175,7 +175,7 @@ func (m *MockInventoryRepository) Delete(ctx context.Context, id, workspaceID uu
 	return args.Error(0)
 }
 
-func (m *MockInventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*inventory.Inventory, int, error) {
+func (m *MockInventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*inventory.Inventory, int, error) {
 	args := m.Called(ctx, workspaceID, pagination)
 	if args.Get(0) == nil {
 		return nil, args.Int(1), args.Error(2)

@@ -115,8 +115,8 @@ func (m *MockService) ListExpiring(ctx context.Context, workspaceID uuid.UUID, w
 	return args.Get(0).([]inventory.ExpiringInventory), args.Error(1)
 }
 
-func (m *MockService) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*inventory.Inventory, int, error) {
-	args := m.Called(ctx, workspaceID, pagination)
+func (m *MockService) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*inventory.Inventory, int, error) {
+	args := m.Called(ctx, workspaceID, pagination, includeArchived)
 	return args.Get(0).([]*inventory.Inventory), args.Int(1), args.Error(2)
 }
 
@@ -550,7 +550,7 @@ func TestInventoryHandler_List(t *testing.T) {
 
 		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.MatchedBy(func(p shared.Pagination) bool {
 			return p.Page == 1 && p.PageSize == 50
-		})).Return([]*inventory.Inventory{inv1, inv2}, 2, nil).Once()
+		}), false).Return([]*inventory.Inventory{inv1, inv2}, 2, nil).Once()
 
 		rec := setup.Get("/inventory")
 
@@ -566,7 +566,7 @@ func TestInventoryHandler_List(t *testing.T) {
 
 		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.MatchedBy(func(p shared.Pagination) bool {
 			return p.Page == 2 && p.PageSize == 10
-		})).Return([]*inventory.Inventory{inv1}, 25, nil).Once()
+		}), false).Return([]*inventory.Inventory{inv1}, 25, nil).Once()
 
 		rec := setup.Get("/inventory?page=2&limit=10")
 
@@ -575,7 +575,7 @@ func TestInventoryHandler_List(t *testing.T) {
 	})
 
 	t.Run("returns empty list when no inventory found", func(t *testing.T) {
-		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything).
+		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, false).
 			Return([]*inventory.Inventory{}, 0, nil).Once()
 
 		rec := setup.Get("/inventory")
@@ -587,7 +587,7 @@ func TestInventoryHandler_List(t *testing.T) {
 	t.Run("handles page beyond total pages", func(t *testing.T) {
 		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.MatchedBy(func(p shared.Pagination) bool {
 			return p.Page == 999
-		})).Return([]*inventory.Inventory{}, 10, nil).Once()
+		}), false).Return([]*inventory.Inventory{}, 10, nil).Once()
 
 		rec := setup.Get("/inventory?page=999")
 
@@ -616,8 +616,18 @@ func TestInventoryHandler_List(t *testing.T) {
 		testutil.AssertStatus(t, rec, http.StatusUnprocessableEntity)
 	})
 
+	t.Run("archived=true includes archived inventory", func(t *testing.T) {
+		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, true).
+			Return([]*inventory.Inventory{}, 0, nil).Once()
+
+		rec := setup.Get("/inventory?archived=true")
+
+		testutil.AssertStatus(t, rec, http.StatusOK)
+		mockSvc.AssertExpectations(t)
+	})
+
 	t.Run("returns 500 on service error", func(t *testing.T) {
-		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything).
+		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, false).
 			Return([]*inventory.Inventory{}, 0, fmt.Errorf("database error")).Once()
 
 		rec := setup.Get("/inventory")

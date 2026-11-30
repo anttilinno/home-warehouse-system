@@ -137,9 +137,15 @@ func (r *InventoryRepository) FindByID(ctx context.Context, id, workspaceID uuid
 	return r.rowToInventory(row), nil
 }
 
-func (r *InventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination) ([]*inventory.Inventory, int, error) {
+func (r *InventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*inventory.Inventory, int, error) {
+	// Mirrors items: false → active only, true → include archived.
+	archived := &includeArchived
+
 	// Get total count
-	total, err := r.q(ctx).CountInventory(ctx, workspaceID)
+	total, err := r.q(ctx).CountInventory(ctx, queries.CountInventoryParams{
+		WorkspaceID: workspaceID,
+		Archived:    archived,
+	})
 	if err != nil {
 		return nil, 0, err
 	}
@@ -149,6 +155,7 @@ func (r *InventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, p
 		WorkspaceID: workspaceID,
 		Limit:       int32(pagination.Limit()),
 		Offset:      int32(pagination.Offset()),
+		Archived:    archived,
 	})
 	if err != nil {
 		return nil, 0, err

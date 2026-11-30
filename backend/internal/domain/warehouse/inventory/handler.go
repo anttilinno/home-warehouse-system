@@ -105,7 +105,7 @@ func listInventory(svc ServiceInterface) func(context.Context, *ListInventoryInp
 		}
 
 		pagination := shared.Pagination{Page: input.Page, PageSize: input.Limit}
-		inventories, total, err := svc.List(ctx, workspaceID, pagination)
+		inventories, total, err := svc.List(ctx, workspaceID, pagination, input.Archived)
 		if err != nil {
 			return nil, huma.Error500InternalServerError(msgFailedToListInventory)
 		}
@@ -490,6 +490,7 @@ type ListInventoryInput struct {
 	Page        int    `query:"page" default:"1" minimum:"1"`
 	Limit       int    `query:"limit" default:"50" minimum:"1" maximum:"100"`
 	ContainerID string `query:"container_id,omitempty" doc:"Optional: narrow results to inventory in a specific container (UUID)"`
+	Archived    bool   `query:"archived" default:"false" doc:"When true, include archived inventory in the list"`
 }
 
 type GetInventoryInput struct {
