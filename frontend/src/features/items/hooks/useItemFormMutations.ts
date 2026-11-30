@@ -161,11 +161,20 @@ export function useItemFormMutations() {
   // idempotency key, and the client-generated short_code (final at creation,
   // printed on the label — never remapped) are minted here. Resolves `null`
   // when the write was queued offline rather than sent (awaitOrQueue).
-  function createItem(values: ItemFormValues): Promise<Item | null> {
+  // `brand` is the SCAN-10 USE-ALL passthrough: the form has no brand input,
+  // so the scan suggestion's brand rides in here instead.
+  function createItem(
+    values: ItemFormValues,
+    brand?: string,
+  ): Promise<Item | null> {
     return awaitOrQueue(create, {
       wsId: wsId as string,
       idemKey: newIdemKey(),
-      body: { ...buildCreateBody(values), short_code: generateShortCode() },
+      body: {
+        ...buildCreateBody(values),
+        ...(brand ? { brand } : {}),
+        short_code: generateShortCode(),
+      },
     });
   }
 

@@ -181,10 +181,15 @@ export function useInventoryFormMutations() {
     // offline carries a temp item_id with no server row, so it can never sync —
     // the backend would 404. Block it at the single write chokepoint rather than
     // at each caller (ADD button / ?item= prefill / direct URL all land here).
-    if (isOfflineTempId(values.item_id)) {
+    // Same for an offline-created location/container.
+    if (
+      isOfflineTempId(values.item_id) ||
+      isOfflineTempId(values.location_id) ||
+      isOfflineTempId(values.container_id)
+    ) {
       // ponytail: nearly-never-seen defensive toast, en-only — no i18n extract.
-      retroToast.error("Finish syncing this item before adding stock to it.");
-      return Promise.reject(new Error("dependent write against unsynced item"));
+      retroToast.error("Finish syncing before adding stock here.");
+      return Promise.reject(new Error("dependent write against unsynced row"));
     }
     return awaitOrQueue(create, {
       wsId: wsId as string,

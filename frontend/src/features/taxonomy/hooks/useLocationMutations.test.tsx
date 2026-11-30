@@ -138,7 +138,9 @@ describe("useLocationMutations", () => {
     // Optimistic insert is synchronous in onMutate.
     await waitFor(() => {
       const cached = client.getQueryData<Location[]>(["locations", "ws-1"]);
-      expect(cached?.some((l) => l.name === "Basement")).toBe(true);
+      const temp = cached?.find((l) => l.name === "Basement");
+      // Tagged temp id so the inventory dependent-write guard can see it.
+      expect(temp?.id).toMatch(/^offline-/);
     });
     await waitFor(() => expect(result.current.create.isSuccess).toBe(true));
   });

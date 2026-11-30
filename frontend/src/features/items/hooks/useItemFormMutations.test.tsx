@@ -171,6 +171,30 @@ describe("useItemFormMutations", () => {
     );
   });
 
+  it("create merges a scan brand into the shared body (category_id, short_code, Idempotency-Key kept)", async () => {
+    setWsId("ws-A");
+    const { wrapper } = makeHarness();
+    let sentBody: Record<string, unknown> | undefined;
+    let idemKey: string | null = null;
+    server.use(
+      http.post("/api/workspaces/:wsId/items", async ({ request }) => {
+        sentBody = (await request.json()) as Record<string, unknown>;
+        idemKey = request.headers.get("Idempotency-Key");
+        return HttpResponse.json({ id: "it-1", workspace_id: "ws-A" });
+      }),
+    );
+    const { result } = renderHook(() => useItemFormMutations(), { wrapper });
+    await act(async () => {
+      await result.current.createItem(
+        resolve({ name: "Drill", category: "cat-1" }),
+        "Makita",
+      );
+    });
+    expect(sentBody).toMatchObject({ brand: "Makita", category_id: "cat-1" });
+    expect(sentBody?.short_code).toMatch(/^[A-Za-z0-9]{8}$/);
+    expect(idemKey).toBeTruthy();
+  });
+
   it("create invalidates the ['items', wsId] prefix", async () => {
     setWsId("ws-A");
     const { client, wrapper } = makeHarness();
