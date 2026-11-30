@@ -14,7 +14,11 @@ export function RequireAuth({ children }: Readonly<{ children: ReactNode }>) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   // Deep links survive login: LoginPage sends the user back to ?next=.
-  const loginUrl = `/login?next=${encodeURIComponent(pathname + search)}`;
+  // "/" is LoginPage's default destination, so it gets no ?next= (a bare
+  // /login is what the auth e2e specs pin).
+  const target = pathname + search;
+  const loginUrl =
+    target === "/" ? "/login" : `/login?next=${encodeURIComponent(target)}`;
   // Activate the user's persisted interface language once the session is known
   // (I18N-02 boot fix). Authed-only mount → the ["me"] probe never 401s on /login.
   useApplyLocale();
