@@ -23,7 +23,10 @@ on:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.59 has no
+    # Chromium build for ("Playwright does not support chromium on
+    # ubuntu26.04-x64"). Unpin once Playwright ships 26.04 support.
+    runs-on: ubuntu-24.04
 
     # Real Postgres for the backend to talk to. Credentials + DB name mirror the
     # CLAUDE.md runbook (wh/wh). dbmate applies migrations into warehouse_dev,
