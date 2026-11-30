@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/antti/home-warehouse/go-backend/internal/shared"
 )
@@ -21,6 +22,22 @@ import (
 func HandleNotFound(err error) error {
 	if errors.Is(err, pgx.ErrNoRows) {
 		return shared.ErrNotFound
+	}
+	return err
+}
+
+// shortCodesPKey is the global short-code registry's primary key
+// (db/migrations/005_short_codes_registry.sql). An entity INSERT whose short code
+// another create claimed first fails on it from the short_codes_sync trigger.
+const shortCodesPKey = "short_codes_pkey"
+
+// MapShortCodeTaken converts a short_codes_pkey unique violation into taken (the
+// calling domain's ErrShortCodeTaken), so the race between the service's
+// availability check and the INSERT gets the same 400 as the check itself.
+func MapShortCodeTaken(err, taken error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == shortCodesPKey {
+		return taken
 	}
 	return err
 }

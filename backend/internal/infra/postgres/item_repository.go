@@ -113,7 +113,7 @@ func (r *ItemRepository) Save(ctx context.Context, i *item.Item) error {
 		ObsidianNotePath:  i.ObsidianNotePath(),
 		NeedsReview:       i.NeedsReview(),
 	})
-	return err
+	return MapShortCodeTaken(err, item.ErrShortCodeTaken)
 }
 
 func (r *ItemRepository) FindByID(ctx context.Context, id, workspaceID uuid.UUID) (*item.Item, error) {

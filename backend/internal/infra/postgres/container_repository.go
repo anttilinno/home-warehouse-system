@@ -72,7 +72,7 @@ func (r *ContainerRepository) Save(ctx context.Context, c *container.Container) 
 		Capacity:    c.Capacity(),
 		ShortCode:   c.ShortCode(),
 	})
-	return err
+	return MapShortCodeTaken(err, container.ErrShortCodeTaken)
 }
 
 func (r *ContainerRepository) FindByID(ctx context.Context, id, workspaceID uuid.UUID) (*container.Container, error) {

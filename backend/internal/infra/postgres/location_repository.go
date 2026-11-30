@@ -76,7 +76,7 @@ func (r *LocationRepository) Save(ctx context.Context, l *location.Location) err
 		Description:    l.Description(),
 		ShortCode:      l.ShortCode(),
 	})
-	return err
+	return MapShortCodeTaken(err, location.ErrShortCodeTaken)
 }
 
 func (r *LocationRepository) FindByID(ctx context.Context, id, workspaceID uuid.UUID) (*location.Location, error) {
