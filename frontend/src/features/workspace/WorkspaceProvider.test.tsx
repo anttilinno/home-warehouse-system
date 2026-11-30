@@ -73,6 +73,7 @@ beforeEach(() => {
 afterEach(() => {
   server.resetHandlers();
   localStorage.clear();
+  globalThis.history.replaceState(null, "", "/");
 });
 
 describe("WorkspaceProvider (D-12 SSOT)", () => {
@@ -107,6 +108,29 @@ describe("WorkspaceProvider (D-12 SSOT)", () => {
       expect(screen.getByTestId("current")).toHaveTextContent("ws-A"),
     );
     expect(localStorage.getItem(WS_KEY)).toBe("ws-A");
+  });
+
+  it("prefers ?ws= (shortlink redirect) over localStorage and persists it", async () => {
+    localStorage.setItem(WS_KEY, "ws-A");
+    globalThis.history.replaceState(null, "", "/items/1?ws=ws-B");
+    server.use(http.get(WS_PATH, () => HttpResponse.json(TWO_WORKSPACES)));
+    renderProvider(freshClient());
+
+    await waitFor(() => expect(localStorage.getItem(WS_KEY)).toBe("ws-B"));
+    expect(screen.getByTestId("current")).toHaveTextContent("ws-B");
+    expect(globalThis.location.search).toBe("?ws=ws-B");
+  });
+
+  it("ignores a ?ws= not in the user's list and keeps the stored workspace", async () => {
+    localStorage.setItem(WS_KEY, "ws-B");
+    globalThis.history.replaceState(null, "", "/items/1?ws=ws-FOREIGN");
+    server.use(http.get(WS_PATH, () => HttpResponse.json(TWO_WORKSPACES)));
+    renderProvider(freshClient());
+
+    await waitFor(() =>
+      expect(screen.getByTestId("current")).toHaveTextContent("ws-B"),
+    );
+    expect(localStorage.getItem(WS_KEY)).toBe("ws-B");
   });
 
   it("setWorkspace persists, updates context, and invalidates queries exactly once", async () => {

@@ -129,7 +129,7 @@ func TestRedirect_SingleItemMatch(t *testing.T) {
 	if rec.Code != http.StatusFound {
 		t.Fatalf("status = %d, want 302", rec.Code)
 	}
-	want := "/items/" + itemID.String()
+	want := "/items/" + itemID.String() + "?ws=" + wsID.String()
 	if got := rec.Header().Get("Location"); got != want {
 		t.Fatalf("Location = %q, want %q", got, want)
 	}
@@ -145,12 +145,13 @@ func TestRedirect_SingleItemMatch(t *testing.T) {
 func TestRedirect_SingleContainerMatch(t *testing.T) {
 	svc := newTestJWT()
 	id := uuid.New()
-	res := &fakeResolver{match: &Match{Type: TypeContainer, ID: id, WorkspaceID: uuid.New()}}
-	h := NewHandler(res, svc, &fakeWorkspaceLister{workspaceIDs: []uuid.UUID{uuid.New()}})
+	wsID := uuid.New()
+	res := &fakeResolver{match: &Match{Type: TypeContainer, ID: id, WorkspaceID: wsID}}
+	h := NewHandler(res, svc, &fakeWorkspaceLister{workspaceIDs: []uuid.UUID{wsID}})
 
 	rec := doRequest(t, h, "CONTNR", validTokenFor(t, svc))
 
-	want := "/taxonomy?tab=containers&focus=" + id.String()
+	want := "/taxonomy?focus=" + id.String() + "&tab=containers&ws=" + wsID.String()
 	if got := rec.Header().Get("Location"); got != want {
 		t.Fatalf("Location = %q, want %q", got, want)
 	}
@@ -159,12 +160,13 @@ func TestRedirect_SingleContainerMatch(t *testing.T) {
 func TestRedirect_SingleLocationMatch(t *testing.T) {
 	svc := newTestJWT()
 	id := uuid.New()
-	res := &fakeResolver{match: &Match{Type: TypeLocation, ID: id, WorkspaceID: uuid.New()}}
-	h := NewHandler(res, svc, &fakeWorkspaceLister{workspaceIDs: []uuid.UUID{uuid.New()}})
+	wsID := uuid.New()
+	res := &fakeResolver{match: &Match{Type: TypeLocation, ID: id, WorkspaceID: wsID}}
+	h := NewHandler(res, svc, &fakeWorkspaceLister{workspaceIDs: []uuid.UUID{wsID}})
 
 	rec := doRequest(t, h, "LOCXYZ", validTokenFor(t, svc))
 
-	want := "/taxonomy?tab=locations&focus=" + id.String()
+	want := "/taxonomy?focus=" + id.String() + "&tab=locations&ws=" + wsID.String()
 	if got := rec.Header().Get("Location"); got != want {
 		t.Fatalf("Location = %q, want %q", got, want)
 	}

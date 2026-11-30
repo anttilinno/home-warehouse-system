@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import { Trans } from "@lingui/react/macro";
 import { get, HttpError } from "@/lib/api";
 import { BevelButton } from "@/components/retro";
@@ -12,6 +12,9 @@ import type { Workspace } from "@/lib/types";
 // reuse the same ["workspaces"] cache entry, so this costs no extra request.
 export function RequireAuth({ children }: Readonly<{ children: ReactNode }>) {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  // Deep links survive login: LoginPage sends the user back to ?next=.
+  const loginUrl = `/login?next=${encodeURIComponent(pathname + search)}`;
   // Activate the user's persisted interface language once the session is known
   // (I18N-02 boot fix). Authed-only mount → the ["me"] probe never 401s on /login.
   useApplyLocale();
@@ -25,10 +28,10 @@ export function RequireAuth({ children }: Readonly<{ children: ReactNode }>) {
   // failure). A gone session anywhere in the app redirects here — one listener,
   // no scattered logout. Cleanup avoids a leaked listener / double-navigation.
   useEffect(() => {
-    const handler = () => navigate("/login", { replace: true });
+    const handler = () => navigate(loginUrl, { replace: true });
     globalThis.addEventListener("auth-expired", handler);
     return () => globalThis.removeEventListener("auth-expired", handler);
-  }, [navigate]);
+  }, [navigate, loginUrl]);
 
   // 401/403 → the session is genuinely gone: redirect. This MUST be the first
   // check so an HttpError 403 never falls through to the retry surface.
@@ -36,7 +39,7 @@ export function RequireAuth({ children }: Readonly<{ children: ReactNode }>) {
     workspaces.error instanceof HttpError &&
     (workspaces.error.status === 401 || workspaces.error.status === 403)
   ) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={loginUrl} replace />;
   }
 
   if (workspaces.isPending) {
