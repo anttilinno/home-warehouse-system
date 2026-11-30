@@ -72,6 +72,17 @@ describe("oauthErrorMessage", () => {
 });
 
 describe("SocialLoginButtons", () => {
+  it("stashes ?next= for the callback before leaving for the provider", async () => {
+    Object.defineProperty(window.location, "search", {
+      configurable: true,
+      value: "?next=%2Fitems%2F42",
+    });
+    renderButtons();
+    await userEvent.click(screen.getByRole("button", { name: /google/i }));
+    expect(sessionStorage.getItem("auth:next")).toBe("/items/42");
+    sessionStorage.clear();
+  });
+
   it("navigates to the /api OAuth initiate path for Google (full-page nav)", async () => {
     const user = userEvent.setup();
     renderButtons("login");

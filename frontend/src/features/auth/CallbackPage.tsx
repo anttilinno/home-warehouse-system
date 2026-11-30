@@ -5,6 +5,7 @@ import { queryClient } from "@/lib/queryClient";
 import { post, setRefreshToken } from "@/lib/api";
 import type { AuthTokenResponse } from "@/lib/types";
 import { BevelButton, Window } from "@/components/retro";
+import { goNext, takeNext } from "./next";
 import { oauthErrorMessage } from "./oauthErrors";
 
 // `/auth/callback` — the single landing route for every SSO flow (Google /
@@ -56,8 +57,9 @@ export function CallbackPage() {
         // Offline-first PWA Phase 2: drain any paused-mutation queue that
         // survived a reload-with-dead-session (see LoginPage's identical call).
         queryClient.resumePausedMutations();
-        // Replace so the consumed ?code never sits in history.
-        navigate("/", { replace: true });
+        // Replace so the consumed ?code never sits in history. Lands on the
+        // ?next= the login page stashed before leaving for the provider.
+        goNext(takeNext(), (to) => navigate(to, { replace: true }));
       })
       .catch(() => {
         setErrorMessage(oauthErrorMessage("server_error"));

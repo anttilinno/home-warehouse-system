@@ -9,6 +9,7 @@ import { post, setRefreshToken } from "@/lib/api";
 import type { AuthTokenResponse } from "@/lib/types";
 import { BrandMark } from "@/components/BrandMark";
 import { BevelButton, RetroInput, Window } from "@/components/retro";
+import { goNext } from "./next";
 import { SocialLoginButtons } from "./SocialLoginButtons";
 
 const loginSchema = z.object({
@@ -17,20 +18,6 @@ const loginSchema = z.object({
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
-
-// Post-login destination from ?next= (set by RequireAuth and by the backend
-// shortlink redirect). /r/<code> is a backend route, not an SPA one, so it needs
-// a real page load. Open-redirect guard: resolve against our origin and keep it
-// only if it stays same-origin — a prefix check alone lets "/\evil.com" and
-// "/\t/evil.com" through (browsers read both as "//evil.com").
-function goNext(next: string | null, navigate: (to: string) => void) {
-  const origin = globalThis.location.origin;
-  const url = next?.startsWith("/") ? new URL(next, origin) : null;
-  if (url?.origin !== origin) return navigate("/");
-  const path = url.pathname + url.search + url.hash;
-  if (path.startsWith("/r/")) globalThis.location.assign(path);
-  else navigate(path);
-}
 
 // Centered login window on the cream desktop (sketch 007). Provider-free —
 // the full AuthProvider/OAuth stack is Phase 5 scope; this page only needs
