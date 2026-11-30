@@ -439,29 +439,7 @@ func updateItem(svc ServiceInterface, broadcaster *events.Broadcaster, photos Pr
 
 		// Build the full-state UpdateInput by merging the PATCH body over the
 		// current item (see merge semantics on the handler comment above).
-		updateInput := UpdateInput{
-			Name:              currentItem.Name(),
-			Description:       patchString(input.Body.Description, currentItem.Description()),
-			CategoryID:        patchOrCurrent(input.Body.CategoryID, currentItem.CategoryID()),
-			Brand:             patchString(input.Body.Brand, currentItem.Brand()),
-			Model:             patchString(input.Body.Model, currentItem.Model()),
-			ImageURL:          patchString(input.Body.ImageURL, currentItem.ImageURL()),
-			SerialNumber:      patchString(input.Body.SerialNumber, currentItem.SerialNumber()),
-			Manufacturer:      patchString(input.Body.Manufacturer, currentItem.Manufacturer()),
-			Barcode:           patchString(input.Body.Barcode, currentItem.Barcode()),
-			IsInsured:         patchOrCurrent(input.Body.IsInsured, currentItem.IsInsured()),
-			LifetimeWarranty:  patchOrCurrent(input.Body.LifetimeWarranty, currentItem.LifetimeWarranty()),
-			WarrantyDetails:   patchString(input.Body.WarrantyDetails, currentItem.WarrantyDetails()),
-			PurchasedFrom:     patchOrCurrent(input.Body.PurchasedFrom, currentItem.PurchasedFrom()),
-			MinStockLevel:     derefInt(input.Body.MinStockLevel, currentItem.MinStockLevel()),
-			ObsidianVaultPath: patchString(input.Body.ObsidianVaultPath, currentItem.ObsidianVaultPath()),
-			ObsidianNotePath:  patchString(input.Body.ObsidianNotePath, currentItem.ObsidianNotePath()),
-			NeedsReview:       patchOrCurrent(input.Body.NeedsReview, currentItem.NeedsReview()),
-		}
-
-		if input.Body.Name != nil {
-			updateInput.Name = *input.Body.Name
-		}
+		updateInput := input.Body.Merge(currentItem)
 
 		item, err := svc.Update(ctx, input.ID, workspaceID, updateInput)
 		if err != nil {
@@ -808,25 +786,57 @@ type CreateItemOutput struct {
 
 type UpdateItemInput struct {
 	ID   uuid.UUID `path:"id"`
-	Body struct {
-		Name              *string    `json:"name,omitempty" minLength:"1" maxLength:"255" doc:"Item name"`
-		Description       *string    `json:"description,omitempty" doc:"Item description"`
-		CategoryID        *uuid.UUID `json:"category_id,omitempty" doc:"Category ID"`
-		Brand             *string    `json:"brand,omitempty" maxLength:"255" doc:"Brand name"`
-		Model             *string    `json:"model,omitempty" maxLength:"255" doc:"Model name or number"`
-		ImageURL          *string    `json:"image_url,omitempty" format:"uri" doc:"Image URL"`
-		SerialNumber      *string    `json:"serial_number,omitempty" maxLength:"255" doc:"Serial number"`
-		Manufacturer      *string    `json:"manufacturer,omitempty" maxLength:"255" doc:"Manufacturer name"`
-		Barcode           *string    `json:"barcode,omitempty" maxLength:"255" doc:"Barcode or UPC"`
-		IsInsured         *bool      `json:"is_insured,omitempty" doc:"Whether the item is insured"`
-		LifetimeWarranty  *bool      `json:"lifetime_warranty,omitempty" doc:"Whether the item has lifetime warranty"`
-		WarrantyDetails   *string    `json:"warranty_details,omitempty" doc:"Warranty details"`
-		PurchasedFrom     *uuid.UUID `json:"purchased_from,omitempty" doc:"Company ID where purchased from"`
-		MinStockLevel     *int       `json:"min_stock_level,omitempty" minimum:"0" doc:"Minimum stock level"`
-		ObsidianVaultPath *string    `json:"obsidian_vault_path,omitempty" doc:"Obsidian vault path"`
-		ObsidianNotePath  *string    `json:"obsidian_note_path,omitempty" doc:"Obsidian note path"`
-		NeedsReview       *bool      `json:"needs_review,omitempty" doc:"Whether the item needs review"`
+	Body ItemPatch
+}
+
+// ItemPatch is the PATCH /items/{id} body. It is also how an approved member
+// update (pendingchange) is decoded, so both paths share Merge's semantics.
+type ItemPatch struct {
+	Name              *string    `json:"name,omitempty" minLength:"1" maxLength:"255" doc:"Item name"`
+	Description       *string    `json:"description,omitempty" doc:"Item description"`
+	CategoryID        *uuid.UUID `json:"category_id,omitempty" doc:"Category ID"`
+	Brand             *string    `json:"brand,omitempty" maxLength:"255" doc:"Brand name"`
+	Model             *string    `json:"model,omitempty" maxLength:"255" doc:"Model name or number"`
+	ImageURL          *string    `json:"image_url,omitempty" format:"uri" doc:"Image URL"`
+	SerialNumber      *string    `json:"serial_number,omitempty" maxLength:"255" doc:"Serial number"`
+	Manufacturer      *string    `json:"manufacturer,omitempty" maxLength:"255" doc:"Manufacturer name"`
+	Barcode           *string    `json:"barcode,omitempty" maxLength:"255" doc:"Barcode or UPC"`
+	IsInsured         *bool      `json:"is_insured,omitempty" doc:"Whether the item is insured"`
+	LifetimeWarranty  *bool      `json:"lifetime_warranty,omitempty" doc:"Whether the item has lifetime warranty"`
+	WarrantyDetails   *string    `json:"warranty_details,omitempty" doc:"Warranty details"`
+	PurchasedFrom     *uuid.UUID `json:"purchased_from,omitempty" doc:"Company ID where purchased from"`
+	MinStockLevel     *int       `json:"min_stock_level,omitempty" minimum:"0" doc:"Minimum stock level"`
+	ObsidianVaultPath *string    `json:"obsidian_vault_path,omitempty" doc:"Obsidian vault path"`
+	ObsidianNotePath  *string    `json:"obsidian_note_path,omitempty" doc:"Obsidian note path"`
+	NeedsReview       *bool      `json:"needs_review,omitempty" doc:"Whether the item needs review"`
+}
+
+// Merge builds the full-state UpdateInput by laying the patch over current
+// (see the merge semantics documented on updateItem).
+func (p ItemPatch) Merge(current *Item) UpdateInput {
+	in := UpdateInput{
+		Name:              current.Name(),
+		Description:       patchString(p.Description, current.Description()),
+		CategoryID:        patchOrCurrent(p.CategoryID, current.CategoryID()),
+		Brand:             patchString(p.Brand, current.Brand()),
+		Model:             patchString(p.Model, current.Model()),
+		ImageURL:          patchString(p.ImageURL, current.ImageURL()),
+		SerialNumber:      patchString(p.SerialNumber, current.SerialNumber()),
+		Manufacturer:      patchString(p.Manufacturer, current.Manufacturer()),
+		Barcode:           patchString(p.Barcode, current.Barcode()),
+		IsInsured:         patchOrCurrent(p.IsInsured, current.IsInsured()),
+		LifetimeWarranty:  patchOrCurrent(p.LifetimeWarranty, current.LifetimeWarranty()),
+		WarrantyDetails:   patchString(p.WarrantyDetails, current.WarrantyDetails()),
+		PurchasedFrom:     patchOrCurrent(p.PurchasedFrom, current.PurchasedFrom()),
+		MinStockLevel:     derefInt(p.MinStockLevel, current.MinStockLevel()),
+		ObsidianVaultPath: patchString(p.ObsidianVaultPath, current.ObsidianVaultPath()),
+		ObsidianNotePath:  patchString(p.ObsidianNotePath, current.ObsidianNotePath()),
+		NeedsReview:       patchOrCurrent(p.NeedsReview, current.NeedsReview()),
 	}
+	if p.Name != nil {
+		in.Name = *p.Name
+	}
+	return in
 }
 
 type UpdateItemOutput struct {

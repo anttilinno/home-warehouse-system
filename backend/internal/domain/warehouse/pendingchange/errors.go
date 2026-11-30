@@ -15,4 +15,7 @@ var (
 
 	// ErrInvalidEntityType is returned when an unsupported entity type is specified
 	ErrInvalidEntityType = errors.New("invalid entity type")
+
+	// ErrActionNotSupported is returned for an action the entity type has no route for (inventory/loan delete)
+	ErrActionNotSupported = errors.New("action not supported for this entity type")
 )
