@@ -344,7 +344,7 @@ func TestService_SetPrimaryPhoto(t *testing.T) {
 		repo.AssertExpectations(t)
 	})
 
-	t.Run("returns unauthorized when photo belongs to different workspace", func(t *testing.T) {
+	t.Run("returns not found when photo belongs to different workspace", func(t *testing.T) {
 		repo := new(MockRepository)
 		storage := new(MockStorage)
 		processor := new(MockImageProcessor)
@@ -358,7 +358,7 @@ func TestService_SetPrimaryPhoto(t *testing.T) {
 		err := service.SetPrimaryPhoto(ctx, photoID, workspaceID)
 
 		require.Error(t, err)
-		assert.Equal(t, itemphoto.ErrUnauthorized, err)
+		assert.Equal(t, itemphoto.ErrPhotoNotFound, err)
 		repo.AssertExpectations(t)
 	})
 }
@@ -411,7 +411,7 @@ func TestService_UpdateCaption(t *testing.T) {
 		repo.AssertExpectations(t)
 	})
 
-	t.Run("returns unauthorized when photo belongs to different workspace", func(t *testing.T) {
+	t.Run("returns not found when photo belongs to different workspace", func(t *testing.T) {
 		repo := new(MockRepository)
 		storage := new(MockStorage)
 		processor := new(MockImageProcessor)
@@ -426,7 +426,7 @@ func TestService_UpdateCaption(t *testing.T) {
 		err := service.UpdateCaption(ctx, photoID, workspaceID, &newCaption)
 
 		require.Error(t, err)
-		assert.Equal(t, itemphoto.ErrUnauthorized, err)
+		assert.Equal(t, itemphoto.ErrPhotoNotFound, err)
 		repo.AssertExpectations(t)
 	})
 }
@@ -577,7 +577,7 @@ func TestService_DeletePhoto(t *testing.T) {
 		repo.AssertExpectations(t)
 	})
 
-	t.Run("returns unauthorized when photo belongs to different workspace", func(t *testing.T) {
+	t.Run("returns not found when photo belongs to different workspace", func(t *testing.T) {
 		repo := new(MockRepository)
 		storage := new(MockStorage)
 		processor := new(MockImageProcessor)
@@ -591,7 +591,7 @@ func TestService_DeletePhoto(t *testing.T) {
 		err := service.DeletePhoto(ctx, photoID, workspaceID)
 
 		require.Error(t, err)
-		assert.Equal(t, itemphoto.ErrUnauthorized, err)
+		assert.Equal(t, itemphoto.ErrPhotoNotFound, err)
 		repo.AssertExpectations(t)
 	})
 

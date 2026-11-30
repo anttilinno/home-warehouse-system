@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"mime"
 	"net/http"
 	"os"
@@ -27,7 +28,6 @@ const (
 	msgWorkspaceContextRequired = "workspace context required"
 	headerContentType           = "Content-Type"
 	msgPhotoNotFound            = "photo not found"
-	msgPhotoNotInWorkspace      = "photo does not belong to workspace"
 )
 
 // PhotoURLGenerator is a function that generates URLs for photos
@@ -116,9 +116,6 @@ func setPrimaryPhoto(svc ServiceInterface, broadcaster *events.Broadcaster) func
 			if errors.Is(err, ErrPhotoNotFound) {
 				return nil, huma.Error404NotFound(msgPhotoNotFound)
 			}
-			if errors.Is(err, ErrUnauthorized) {
-				return nil, huma.Error403Forbidden(msgPhotoNotInWorkspace)
-			}
 			return nil, huma.Error500InternalServerError("failed to set primary photo")
 		}
 
@@ -156,9 +153,6 @@ func updateCaption(svc ServiceInterface, broadcaster *events.Broadcaster, urlGen
 		if err != nil {
 			if errors.Is(err, ErrPhotoNotFound) {
 				return nil, huma.Error404NotFound(msgPhotoNotFound)
-			}
-			if errors.Is(err, ErrUnauthorized) {
-				return nil, huma.Error403Forbidden(msgPhotoNotInWorkspace)
 			}
 			return nil, huma.Error500InternalServerError("failed to update caption")
 		}
@@ -245,9 +239,6 @@ func deletePhoto(svc ServiceInterface, broadcaster *events.Broadcaster) func(con
 		if err != nil {
 			if errors.Is(err, ErrPhotoNotFound) {
 				return nil, huma.Error404NotFound(msgPhotoNotFound)
-			}
-			if errors.Is(err, ErrUnauthorized) {
-				return nil, huma.Error403Forbidden(msgPhotoNotInWorkspace)
 			}
 			return nil, huma.Error500InternalServerError("failed to delete photo")
 		}
@@ -341,7 +332,8 @@ func (h *BulkPhotoHandler) HandleBulkDelete(w http.ResponseWriter, r *http.Reque
 
 	// Perform bulk delete
 	if err := h.svc.BulkDeletePhotos(ctx, itemID, workspaceID, req.PhotoIDs); err != nil {
-		http.Error(w, fmt.Sprintf("failed to delete photos: %v", err), http.StatusInternalServerError)
+		log.Printf("item photo bulk delete failed for item %s: %v", itemID, err)
+		http.Error(w, "failed to delete photos", http.StatusInternalServerError)
 		return
 	}
 
@@ -409,7 +401,8 @@ func (h *BulkPhotoHandler) HandleBulkCaption(w http.ResponseWriter, r *http.Requ
 
 	// Perform bulk update
 	if err := h.svc.BulkUpdateCaptions(ctx, workspaceID, updates); err != nil {
-		http.Error(w, fmt.Sprintf("failed to update captions: %v", err), http.StatusInternalServerError)
+		log.Printf("item photo bulk caption update failed for workspace %s: %v", workspaceID, err)
+		http.Error(w, "failed to update captions", http.StatusInternalServerError)
 		return
 	}
 
@@ -736,7 +729,8 @@ func (h *UploadHandler) HandleUpload(w http.ResponseWriter, r *http.Request) {
 		case ErrInvalidFileType:
 			http.Error(w, "invalid file type: only JPEG, PNG, and WebP are allowed", http.StatusBadRequest)
 		default:
-			http.Error(w, fmt.Sprintf("failed to upload photo: %v", err), http.StatusInternalServerError)
+			log.Printf("item photo upload failed for item %s: %v", itemID, err)
+			http.Error(w, "failed to upload photo", http.StatusInternalServerError)
 		}
 		return
 	}
