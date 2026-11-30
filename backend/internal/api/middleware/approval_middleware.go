@@ -113,12 +113,12 @@ func ApprovalMiddleware(pendingChangeCreator PendingChangeCreator) func(http.Han
 			case len(parts) >= 5 && passThroughSubResources[parts[4]]:
 				next.ServeHTTP(w, r)
 				return
-			case len(parts) == 4 && action == "delete" && undeletableEntities[entityType]:
+			case len(parts) == 4 && action == actionDelete && undeletableEntities[entityType]:
 				next.ServeHTTP(w, r)
 				return
-			case len(parts) == 3 && action == "create":
+			case len(parts) == 3 && action == actionCreate:
 				// plain create, no entity id
-			case len(parts) == 4 && action != "create":
+			case len(parts) == 4 && action != actionCreate:
 				id, err := uuid.Parse(parts[3])
 				if err != nil {
 					http.Error(w, msgAdminRequired, http.StatusForbidden)
@@ -191,20 +191,28 @@ var passThroughSubResources = map[string]bool{
 // undeletableEntities have no DELETE route for anyone, so a member DELETE must not
 // be queued (approving it would hard-delete through no reviewed path).
 var undeletableEntities = map[string]bool{
-	"inventory": true,
-	"loan":      true,
+	entityInventory: true,
+	entityLoan:      true,
 }
+
+const (
+	actionCreate    = "create"
+	actionUpdate    = "update"
+	actionDelete    = "delete"
+	entityInventory = "inventory"
+	entityLoan      = "loan"
+)
 
 // extractAction determines the action type (create, update, delete) from the HTTP method.
 // Returns an empty string for GET requests and other non-CRUD methods.
 func extractAction(method string) string {
 	switch method {
 	case http.MethodPost:
-		return "create"
+		return actionCreate
 	case http.MethodPut, http.MethodPatch:
-		return "update"
+		return actionUpdate
 	case http.MethodDelete:
-		return "delete"
+		return actionDelete
 	default:
 		return "" // GET, OPTIONS, etc. are not CRUD operations
 	}

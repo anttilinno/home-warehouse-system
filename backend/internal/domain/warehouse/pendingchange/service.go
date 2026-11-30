@@ -139,6 +139,12 @@ func (s *Service) SetPushSender(sender *webpush.Sender) {
 // The change is validated, stored in the database, and an SSE event is published to notify admins.
 //
 // Returns the created PendingChange entity or an error if validation/storage fails.
+// Entity types with no DELETE route (see CreatePendingChange).
+const (
+	entityInventory = "inventory"
+	entityLoan      = "loan"
+)
+
 func (s *Service) CreatePendingChange(
 	ctx context.Context,
 	workspaceID uuid.UUID,
@@ -154,7 +160,7 @@ func (s *Service) CreatePendingChange(
 	}
 	// No DELETE route exists for inventory or loans, so a member must not be
 	// able to queue one (the middleware passes such requests to the router).
-	if action == ActionDelete && (entityType == "inventory" || entityType == "loan") {
+	if action == ActionDelete && (entityType == entityInventory || entityType == entityLoan) {
 		return nil, ErrActionNotSupported
 	}
 

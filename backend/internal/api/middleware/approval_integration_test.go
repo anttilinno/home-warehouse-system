@@ -16,15 +16,15 @@ import (
 
 // Simple test implementation without external dependencies
 type testPendingChangeCreator struct {
-	createCalled      bool
+	createCalled       bool
 	createdWorkspaceID uuid.UUID
 	createdRequesterID uuid.UUID
-	createdEntityType string
-	createdEntityID   *uuid.UUID
-	createdAction     string
-	createdPayload    json.RawMessage
-	returnChangeID    uuid.UUID
-	returnError       error
+	createdEntityType  string
+	createdEntityID    *uuid.UUID
+	createdAction      string
+	createdPayload     json.RawMessage
+	returnChangeID     uuid.UUID
+	returnError        error
 }
 
 func (m *testPendingChangeCreator) CreatePendingChange(
@@ -301,8 +301,8 @@ func TestApprovalMiddleware_Integration(t *testing.T) {
 
 func TestExtractEntityType(t *testing.T) {
 	tests := []struct {
-		path           string
-		expectedEntity string
+		path            string
+		expectedEntity  string
 		shouldIntercept bool
 	}{
 		{"/workspaces/550e8400-e29b-41d4-a716-446655440000/items", "item", true},
