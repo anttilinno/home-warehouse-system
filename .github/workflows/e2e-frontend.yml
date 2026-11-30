@@ -62,11 +62,11 @@ jobs:
       JWT_SECRET: ci-e2e-only-not-a-real-secret-000000000000 # gitleaks:allow
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
-          go-version: "1.25"
+          go-version-file: backend/go.mod
           # go.sum lives under backend/, not the repo root; without this the
           # module cache silently never restores.
           cache-dependency-path: backend/go.sum
@@ -150,7 +150,7 @@ jobs:
 
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-report-frontend
           path: frontend/playwright-report/

@@ -22,8 +22,8 @@ jobs:
   govulncheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
@@ -40,11 +40,11 @@ jobs:
   osv-scanner:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       # Lockfile scanning only. osv-scanner runs govulncheck call analysis for
       # Go by default, and it cannot: the action ships Go 1.25.3 with
       # GOTOOLCHAIN=local, so it refuses to build a module whose directive is
-      # pinned to go1.25.12 — and that pin is a deliberate stdlib security
+      # pinned to go1.26.11 — and that pin is a deliberate stdlib security
       # floor (see backend/go.mod), so it is not moving. The job died on
       # "Failed to run code analysis (govulncheck)" before reporting anything.
       # Nothing is lost: the govulncheck job above does reachability properly,
@@ -60,8 +60,8 @@ jobs:
   gosec:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
@@ -103,18 +103,20 @@ jobs:
   gitleaks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: gitleaks (secret scan)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
+          # Required to scan pull requests since the action's 2026 update.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
 
   trivy-fs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: trivy filesystem scan
         # Tags carry a `v` prefix — `@0.28.0` resolves to nothing and the job
         # died on "Unable to resolve action" before scanning anything.
