@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+
+	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/idempotency"
 )
 
 // ServiceInterface defines the category service operations.
@@ -22,7 +24,8 @@ type ServiceInterface interface {
 
 // Service handles category business logic.
 type Service struct {
-	repo Repository
+	idemStore idempotency.Store
+	repo      Repository
 }
 
 // NewService creates a new category service.
@@ -33,13 +36,28 @@ func NewService(repo Repository) *Service {
 // CreateInput holds the input for creating a category.
 type CreateInput struct {
 	WorkspaceID      uuid.UUID
+	IdempotencyKey   string // Optional - a repeated create with the same key returns the first entity
 	Name             string
 	ParentCategoryID *uuid.UUID
 	Description      *string
 }
 
 // Create creates a new category.
+// SetIdempotencyStore wires the shared Idempotency-Key dedup store. Optional:
+// without it Create skips the check.
+func (s *Service) SetIdempotencyStore(store idempotency.Store) {
+	s.idemStore = store
+}
+
+// Create dedupes on input.IdempotencyKey (see idempotency.Create).
 func (s *Service) Create(ctx context.Context, input CreateInput) (*Category, error) {
+	return idempotency.Create(ctx, s.idemStore, input.WorkspaceID, input.IdempotencyKey, idempotency.TypeCategory,
+		func(id uuid.UUID) (*Category, error) { return s.repo.FindByID(ctx, id, input.WorkspaceID) },
+		func() (*Category, error) { return s.create(ctx, input) },
+	)
+}
+
+func (s *Service) create(ctx context.Context, input CreateInput) (*Category, error) {
 	// Validate parent exists if specified
 	if input.ParentCategoryID != nil {
 		parent, err := s.repo.FindByID(ctx, *input.ParentCategoryID, input.WorkspaceID)

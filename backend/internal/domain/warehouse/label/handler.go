@@ -84,10 +84,11 @@ func createLabel(svc ServiceInterface, broadcaster *events.Broadcaster) func(con
 		authUser, _ := appMiddleware.GetAuthUser(ctx)
 
 		label, err := svc.Create(ctx, CreateInput{
-			WorkspaceID: workspaceID,
-			Name:        input.Body.Name,
-			Color:       input.Body.Color,
-			Description: input.Body.Description,
+			WorkspaceID:    workspaceID,
+			IdempotencyKey: input.IdempotencyKey,
+			Name:           input.Body.Name,
+			Color:          input.Body.Color,
+			Description:    input.Body.Description,
 		})
 		if err != nil {
 			if errors.Is(err, ErrNameTaken) {
@@ -289,7 +290,8 @@ type GetLabelOutput struct {
 }
 
 type CreateLabelInput struct {
-	Body struct {
+	IdempotencyKey string `header:"Idempotency-Key" doc:"Client-generated key; a repeated create with the same key returns the original entity instead of creating a duplicate"`
+	Body           struct {
 		Name        string  `json:"name" minLength:"1" maxLength:"255" doc:"Label name"`
 		Color       *string `json:"color,omitempty" pattern:"^#[0-9A-Fa-f]{6}$" doc:"Hex color code (e.g., #FF5733)"`
 		Description *string `json:"description,omitempty" doc:"Label description"`

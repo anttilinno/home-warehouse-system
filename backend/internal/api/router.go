@@ -43,6 +43,7 @@ import (
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/declutter"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/deleted"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/favorite"
+	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/idempotency"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/importjob"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/inventory"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/item"
@@ -310,6 +311,11 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 	repairLogSvc := repairlog.NewService(repairLogRepo, inventoryRepo)
 	maintenanceSvc := maintenance.NewService(maintenanceRepo, inventoryRepo, txManager)
 	wishlistSvc := wishlist.NewService(wishlistRepo, categoryRepo, itemRepo)
+	for _, svc := range []interface{ SetIdempotencyStore(idempotency.Store) }{
+		categorySvc, labelSvc, borrowerSvc, loanSvc, maintenanceSvc, wishlistSvc,
+	} {
+		svc.SetIdempotencyStore(idempotencyRepo)
+	}
 	// Paperless-ngx DMS integration (read-only client + per-workspace settings).
 	// Encryptor is nil when PAPERLESS_TOKEN_KEY is unset; token writes then fail
 	// rather than storing plaintext.

@@ -88,11 +88,12 @@ func createBorrower(svc ServiceInterface, broadcaster *events.Broadcaster) func(
 		authUser, _ := appMiddleware.GetAuthUser(ctx)
 
 		borrower, err := svc.Create(ctx, CreateInput{
-			WorkspaceID: workspaceID,
-			Name:        input.Body.Name,
-			Email:       input.Body.Email,
-			Phone:       input.Body.Phone,
-			Notes:       input.Body.Notes,
+			WorkspaceID:    workspaceID,
+			IdempotencyKey: input.IdempotencyKey,
+			Name:           input.Body.Name,
+			Email:          input.Body.Email,
+			Phone:          input.Body.Phone,
+			Notes:          input.Body.Notes,
 		})
 		if err != nil {
 			return nil, appMiddleware.MapDomainError(err)
@@ -308,7 +309,8 @@ type GetBorrowerOutput struct {
 }
 
 type CreateBorrowerInput struct {
-	Body struct {
+	IdempotencyKey string `header:"Idempotency-Key" doc:"Client-generated key; a repeated create with the same key returns the original entity instead of creating a duplicate"`
+	Body           struct {
 		Name  string  `json:"name" minLength:"1" maxLength:"255"`
 		Email *string `json:"email,omitempty" format:"email"`
 		Phone *string `json:"phone,omitempty"`

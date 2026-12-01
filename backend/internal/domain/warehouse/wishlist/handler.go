@@ -106,6 +106,7 @@ func createWishlistItem(svc ServiceInterface, broadcaster *events.Broadcaster) f
 
 		item, err := svc.Create(ctx, CreateInput{
 			WorkspaceID:       workspaceID,
+			IdempotencyKey:    input.IdempotencyKey,
 			Name:              input.Body.Name,
 			Notes:             input.Body.Notes,
 			URL:               input.Body.URL,
@@ -287,7 +288,8 @@ type GetWishlistItemOutput struct {
 }
 
 type CreateWishlistItemInput struct {
-	Body struct {
+	IdempotencyKey string `header:"Idempotency-Key" doc:"Client-generated key; a repeated create with the same key returns the original entity instead of creating a duplicate"`
+	Body           struct {
 		Name              string     `json:"name" minLength:"1" maxLength:"200" doc:"What to acquire"`
 		Notes             *string    `json:"notes,omitempty" doc:"Optional free-form notes"`
 		URL               *string    `json:"url,omitempty" maxLength:"2000" doc:"Optional product/shop URL"`

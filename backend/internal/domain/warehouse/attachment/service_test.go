@@ -313,7 +313,7 @@ func TestNewAttachment(t *testing.T) {
 		attachmentType AttachmentType
 		title          *string
 		isPrimary      bool
-		externalDocID *string
+		externalDocID  *string
 		expectError    bool
 		errorType      error
 	}{
@@ -324,7 +324,7 @@ func TestNewAttachment(t *testing.T) {
 			attachmentType: TypePhoto,
 			title:          ptrString("Product Photo"),
 			isPrimary:      true,
-			externalDocID: ptrString("paperless-123"),
+			externalDocID:  ptrString("paperless-123"),
 			expectError:    false,
 		},
 		{
@@ -334,7 +334,7 @@ func TestNewAttachment(t *testing.T) {
 			attachmentType: TypeManual,
 			title:          ptrString("User Manual"),
 			isPrimary:      false,
-			externalDocID: nil,
+			externalDocID:  nil,
 			expectError:    false,
 		},
 		{
@@ -344,7 +344,7 @@ func TestNewAttachment(t *testing.T) {
 			attachmentType: TypeOther,
 			title:          nil,
 			isPrimary:      false,
-			externalDocID: nil,
+			externalDocID:  nil,
 			expectError:    false,
 		},
 		{
@@ -354,7 +354,7 @@ func TestNewAttachment(t *testing.T) {
 			attachmentType: TypeReceipt,
 			title:          ptrString("Purchase Receipt"),
 			isPrimary:      false,
-			externalDocID: nil,
+			externalDocID:  nil,
 			expectError:    false,
 		},
 		{
@@ -364,7 +364,7 @@ func TestNewAttachment(t *testing.T) {
 			attachmentType: TypeWarranty,
 			title:          ptrString("Warranty Certificate"),
 			isPrimary:      false,
-			externalDocID: nil,
+			externalDocID:  nil,
 			expectError:    false,
 		},
 		{
@@ -374,7 +374,7 @@ func TestNewAttachment(t *testing.T) {
 			attachmentType: TypePhoto,
 			title:          nil,
 			isPrimary:      false,
-			externalDocID: nil,
+			externalDocID:  nil,
 			expectError:    true,
 		},
 		{
@@ -384,7 +384,7 @@ func TestNewAttachment(t *testing.T) {
 			attachmentType: AttachmentType("INVALID"),
 			title:          nil,
 			isPrimary:      false,
-			externalDocID: nil,
+			externalDocID:  nil,
 			expectError:    true,
 			errorType:      ErrInvalidAttachmentType,
 		},
@@ -395,7 +395,7 @@ func TestNewAttachment(t *testing.T) {
 			attachmentType: AttachmentType(""),
 			title:          nil,
 			isPrimary:      false,
-			externalDocID: nil,
+			externalDocID:  nil,
 			expectError:    true,
 			errorType:      ErrInvalidAttachmentType,
 		},
@@ -642,7 +642,7 @@ func TestService_CreateAttachment(t *testing.T) {
 				AttachmentType: TypePhoto,
 				Title:          ptrString("Product Photo"),
 				IsPrimary:      false,
-				ExternalDocID: nil,
+				ExternalDocID:  nil,
 			},
 			setupMock: func(m *MockAttachmentRepository) {
 				m.On("Save", ctx, mock.AnythingOfType("*attachment.Attachment")).Return(nil)
@@ -658,7 +658,7 @@ func TestService_CreateAttachment(t *testing.T) {
 				AttachmentType: TypePhoto,
 				Title:          ptrString("Main Photo"),
 				IsPrimary:      true,
-				ExternalDocID: nil,
+				ExternalDocID:  nil,
 			},
 			setupMock: func(m *MockAttachmentRepository) {
 				m.On("Save", ctx, mock.AnythingOfType("*attachment.Attachment")).Return(nil)
@@ -675,7 +675,7 @@ func TestService_CreateAttachment(t *testing.T) {
 				AttachmentType: TypeManual,
 				Title:          ptrString("External Manual Link"),
 				IsPrimary:      false,
-				ExternalDocID: ptrString("paperless-123"),
+				ExternalDocID:  ptrString("paperless-123"),
 			},
 			setupMock: func(m *MockAttachmentRepository) {
 				m.On("Save", ctx, mock.AnythingOfType("*attachment.Attachment")).Return(nil)

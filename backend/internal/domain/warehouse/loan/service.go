@@ -7,6 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/idempotency"
+
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/inventory"
 	"github.com/antti/home-warehouse/go-backend/internal/shared"
 )
@@ -49,6 +51,7 @@ func (noopTransactor) WithTx(ctx context.Context, fn func(context.Context) error
 }
 
 type Service struct {
+	idemStore     idempotency.Store
 	repo          Repository
 	inventoryRepo inventory.Repository
 	tx            Transactor
@@ -68,16 +71,31 @@ func NewService(repo Repository, inventoryRepo inventory.Repository, tx Transact
 }
 
 type CreateInput struct {
-	WorkspaceID uuid.UUID
-	InventoryID uuid.UUID
-	BorrowerID  uuid.UUID
-	Quantity    int
-	LoanedAt    time.Time
-	DueDate     *time.Time
-	Notes       *string
+	WorkspaceID    uuid.UUID
+	IdempotencyKey string // Optional - a repeated create with the same key returns the first entity
+	InventoryID    uuid.UUID
+	BorrowerID     uuid.UUID
+	Quantity       int
+	LoanedAt       time.Time
+	DueDate        *time.Time
+	Notes          *string
 }
 
+// SetIdempotencyStore wires the shared Idempotency-Key dedup store. Optional:
+// without it Create skips the check.
+func (s *Service) SetIdempotencyStore(store idempotency.Store) {
+	s.idemStore = store
+}
+
+// Create dedupes on input.IdempotencyKey (see idempotency.Create).
 func (s *Service) Create(ctx context.Context, input CreateInput) (*Loan, error) {
+	return idempotency.Create(ctx, s.idemStore, input.WorkspaceID, input.IdempotencyKey, idempotency.TypeLoan,
+		func(id uuid.UUID) (*Loan, error) { return s.repo.FindByID(ctx, id, input.WorkspaceID) },
+		func() (*Loan, error) { return s.create(ctx, input) },
+	)
+}
+
+func (s *Service) create(ctx context.Context, input CreateInput) (*Loan, error) {
 	// Validate inventory exists and is available
 	inv, err := s.inventoryRepo.FindByID(ctx, input.InventoryID, input.WorkspaceID)
 	if err != nil {
