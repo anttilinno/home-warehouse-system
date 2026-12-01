@@ -18,6 +18,8 @@ import (
 	"github.com/antti/home-warehouse/go-backend/tests/testfixtures"
 )
 
+var pcTestReq = pendingchange.Request{Method: "POST", Path: "/items"}
+
 func TestPendingChangeRepository_Save(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test")
@@ -38,6 +40,7 @@ func TestPendingChangeRepository_Save(t *testing.T) {
 			&entityID,
 			pendingchange.ActionCreate,
 			payload,
+			pcTestReq,
 		)
 		require.NoError(t, err)
 
@@ -66,6 +69,7 @@ func TestPendingChangeRepository_Save(t *testing.T) {
 			nil,
 			pendingchange.ActionCreate,
 			payload,
+			pcTestReq,
 		)
 		require.NoError(t, err)
 
@@ -97,6 +101,7 @@ func TestPendingChangeRepository_FindByID(t *testing.T) {
 			nil,
 			pendingchange.ActionUpdate,
 			payload,
+			pcTestReq,
 		)
 		require.NoError(t, err)
 		err = repo.Save(ctx, change)
@@ -139,6 +144,7 @@ func TestPendingChangeRepository_FindByWorkspace(t *testing.T) {
 				nil,
 				pendingchange.ActionCreate,
 				payload,
+				pcTestReq,
 			)
 			require.NoError(t, repo.Save(ctx, change))
 		}
@@ -164,6 +170,7 @@ func TestPendingChangeRepository_FindByWorkspace(t *testing.T) {
 			nil,
 			pendingchange.ActionCreate,
 			payload,
+			pcTestReq,
 		)
 		require.NoError(t, repo.Save(ctx, pendingChange))
 
@@ -175,6 +182,7 @@ func TestPendingChangeRepository_FindByWorkspace(t *testing.T) {
 			nil,
 			pendingchange.ActionCreate,
 			payload,
+			pcTestReq,
 		)
 		require.NoError(t, approvedChange.Approve(reviewer))
 		require.NoError(t, repo.Save(ctx, approvedChange))
@@ -220,6 +228,7 @@ func TestPendingChangeRepository_FindByRequester(t *testing.T) {
 				nil,
 				pendingchange.ActionCreate,
 				payload,
+				pcTestReq,
 			)
 			require.NoError(t, repo.Save(ctx, change))
 		}
@@ -243,6 +252,7 @@ func TestPendingChangeRepository_FindByRequester(t *testing.T) {
 			nil,
 			pendingchange.ActionCreate,
 			payload,
+			pcTestReq,
 		)
 		require.NoError(t, repo.Save(ctx, change))
 
@@ -275,6 +285,7 @@ func TestPendingChangeRepository_FindByEntity(t *testing.T) {
 				&entityID,
 				pendingchange.ActionUpdate,
 				payload,
+				pcTestReq,
 			)
 			require.NoError(t, repo.Save(ctx, change))
 		}
@@ -314,6 +325,7 @@ func TestPendingChangeRepository_Delete(t *testing.T) {
 			nil,
 			pendingchange.ActionCreate,
 			payload,
+			pcTestReq,
 		)
 		require.NoError(t, err)
 		err = repo.Save(ctx, change)
@@ -327,4 +339,40 @@ func TestPendingChangeRepository_Delete(t *testing.T) {
 		assert.True(t, shared.IsNotFound(err))
 		assert.Nil(t, found)
 	})
+}
+
+// The stored request is what an approval replays, so it must round-trip; the
+// approval's entity id (filled for creates) must persist with the review.
+func TestPendingChangeRepository_RequestRoundTripAndLock(t *testing.T) {
+	pool := testdb.SetupTestDB(t)
+	repo := NewPendingChangeRepository(pool)
+	ctx := context.Background()
+
+	req := pendingchange.Request{Method: "POST", Path: "/items?x=1", IdempotencyKey: "member-key"}
+	change, err := pendingchange.NewPendingChange(testfixtures.TestWorkspaceID, testfixtures.TestUserID, "item", nil, pendingchange.ActionCreate, json.RawMessage(`{"name":"x"}`), req)
+	require.NoError(t, err)
+	require.NoError(t, repo.Save(ctx, change))
+
+	tx := NewTxManager(pool)
+	createdID := uuid.New()
+	err = tx.WithTx(ctx, func(txCtx context.Context) error {
+		locked, err := repo.FindByIDForUpdate(txCtx, change.ID(), testfixtures.TestWorkspaceID)
+		require.NoError(t, err)
+		assert.Equal(t, req, locked.Request())
+		require.NoError(t, locked.Approve(testfixtures.TestUserID))
+		// The service records a create's entity id in-package; stand in for it.
+		withID := pendingchange.Reconstruct(locked.ID(), locked.WorkspaceID(), locked.RequesterID(), locked.EntityType(), &createdID,
+			locked.Action(), locked.Payload(), locked.Request(), locked.Status(), locked.ReviewedBy(), locked.ReviewedAt(), nil, locked.CreatedAt(), locked.UpdatedAt())
+		return repo.Save(txCtx, withID)
+	})
+	require.NoError(t, err)
+
+	found, err := repo.FindByID(ctx, change.ID(), testfixtures.TestWorkspaceID)
+	require.NoError(t, err)
+	assert.Equal(t, pendingchange.StatusApproved, found.Status())
+	require.NotNil(t, found.EntityID())
+	assert.Equal(t, createdID, *found.EntityID())
+
+	_, err = repo.FindByIDForUpdate(ctx, uuid.New(), testfixtures.TestWorkspaceID)
+	assert.ErrorIs(t, err, shared.ErrNotFound)
 }

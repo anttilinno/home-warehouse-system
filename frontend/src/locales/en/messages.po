@@ -2576,7 +2576,6 @@ msgid "ITEM NOT FOUND"
 msgstr "ITEM NOT FOUND"
 
 #: src/features/items/hooks/useItemFormMutations.ts
-#: src/features/items/ItemFormPage.tsx
 msgid "Item saved."
 msgstr "Item saved."
 
@@ -4416,6 +4415,10 @@ msgstr "Select all rows"
 #: src/components/retro/filters/BulkActionBar.tsx
 msgid "SELECTED"
 msgstr "SELECTED"
+
+#: src/lib/formError.ts
+msgid "Sent for approval — an admin will review it."
+msgstr "Sent for approval — an admin will review it."
 
 #: src/features/repairs/components/RepairForm.tsx
 #: src/features/repairs/components/RepairRecordDialog.tsx

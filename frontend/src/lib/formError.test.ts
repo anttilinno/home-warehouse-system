@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HttpError } from "@/lib/api";
+import { HttpError, PendingApprovalError } from "@/lib/api";
 import { formErrorMessage } from "./formError";
 
 describe("formErrorMessage", () => {
@@ -15,6 +15,12 @@ describe("formErrorMessage", () => {
     expect(formErrorMessage(err, "Couldn't save this location.")).toBe(
       "Couldn't save this location.",
     );
+  });
+
+  it("says a write queued for approval was sent, not that it failed", () => {
+    expect(
+      formErrorMessage(new PendingApprovalError("pc-1"), "Couldn't save."),
+    ).toBe("Sent for approval — an admin will review it.");
   });
 
   it("falls back for a non-HTTP error (offline / parse failure)", () => {

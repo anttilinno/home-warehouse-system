@@ -14,6 +14,10 @@ type Repository interface {
 	// FindByID retrieves a pending change by its ID, scoped to the workspace
 	FindByID(ctx context.Context, id, workspaceID uuid.UUID) (*PendingChange, error)
 
+	// FindByIDForUpdate is FindByID that also locks the row until the surrounding
+	// transaction ends (approval uses it so two approvals cannot both replay).
+	FindByIDForUpdate(ctx context.Context, id, workspaceID uuid.UUID) (*PendingChange, error)
+
 	// FindByWorkspace retrieves pending changes for a workspace, optionally filtered by status
 	// If status is nil, returns all pending changes regardless of status
 	FindByWorkspace(ctx context.Context, workspaceID uuid.UUID, status *Status) ([]*PendingChange, error)

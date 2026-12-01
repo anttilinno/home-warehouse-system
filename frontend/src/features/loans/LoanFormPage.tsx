@@ -22,7 +22,7 @@ import {
   type LoanFormValues,
 } from "./schema";
 import { useLoanPickerOptions } from "./hooks/useLoanPickerOptions";
-import { formErrorMessage } from "@/lib/formError";
+import { formErrorMessage, toastWriteError } from "@/lib/formError";
 
 // Phase 8 Plan 03 — the /loans/new create-loan form (LOAN-02). The ONLY way to
 // create a loan, and the forward-compat target for the Phase 11 scan deep link
@@ -105,7 +105,7 @@ export function LoanFormPage() {
       }
       retroToast.success(t`Loan created.`);
     },
-    onError: () => retroToast.error(t`Couldn't create this loan.`),
+    onError: (err) => toastWriteError(err, t`Couldn't create this loan.`),
   });
 
   // Dirty-form navigation guard (mirrors InventoryFormPage — no useBlocker in

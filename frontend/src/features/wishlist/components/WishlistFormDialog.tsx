@@ -11,7 +11,7 @@ import {
   RetroTextarea,
   retroToast,
 } from "@/components/retro";
-import { HttpError } from "@/lib/api";
+import { HttpError, PendingApprovalError } from "@/lib/api";
 import type {
   WishlistCreate,
   WishlistItem,
@@ -19,7 +19,7 @@ import type {
   WishlistUpdate,
 } from "@/lib/api/wishlist";
 import { useWishlistMutations } from "../hooks/useWishlistMutations";
-import { formErrorMessage } from "@/lib/formError";
+import { formErrorMessage, toastPendingApproval } from "@/lib/formError";
 
 // Phase 14 Plan 03 — wishlist create/edit dialog (WISH-02). RHF + zod over the
 // retro form atoms inside a RetroDialog (the CategoryFormDialog field idiom in a
@@ -170,6 +170,11 @@ export function WishlistFormDialog({
       }
       onClose();
     } catch (err) {
+      if (err instanceof PendingApprovalError) {
+        toastPendingApproval();
+        onClose();
+        return;
+      }
       if (err instanceof HttpError && err.status === 409) {
         // Illegal status transition — surface calmly, never crash (T-14-07).
         setError("root", { message: t`That status change isn't allowed.` });

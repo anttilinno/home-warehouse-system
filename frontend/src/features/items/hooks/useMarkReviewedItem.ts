@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLingui } from "@lingui/react/macro";
 import { itemsApi } from "@/lib/api/items";
 import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import type { Item } from "@/lib/types";
 
@@ -28,6 +29,7 @@ export function useMarkReviewedItem() {
       });
       retroToast.success(t`Item marked reviewed.`);
     },
-    onError: () => retroToast.error(t`Couldn't mark this item reviewed.`),
+    onError: (err) =>
+      toastWriteError(err, t`Couldn't mark this item reviewed.`),
   });
 }

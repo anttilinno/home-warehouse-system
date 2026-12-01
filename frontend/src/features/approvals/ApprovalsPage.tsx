@@ -66,8 +66,15 @@ export function ApprovalsPage() {
   // string). Instead the per-render `notifyRef` closures build the toast text
   // with the macro `t` directly and the stable handlers call through the ref.
   const notifyRef = useRef({
-    approved: (ok: number, fail: number) => {
-      if (fail > 0) retroToast.error(t`Approved ${ok}, ${fail} failed.`);
+    // detail is the first failure's server message: an approval whose replay
+    // the handler refused (422) says why, so the admin can reject with a reason.
+    approved: (ok: number, fail: number, detail?: string) => {
+      if (fail > 0)
+        retroToast.error(
+          [t`Approved ${ok}, ${fail} failed.`, detail]
+            .filter(Boolean)
+            .join(" "),
+        );
       else retroToast.success(t`Approved ${ok}.`);
     },
     rejected: (ok: number, fail: number) => {
@@ -77,8 +84,15 @@ export function ApprovalsPage() {
     reasonRequired: () => retroToast.error(t`A reason is required to reject.`),
   });
   notifyRef.current = {
-    approved: (ok: number, fail: number) => {
-      if (fail > 0) retroToast.error(t`Approved ${ok}, ${fail} failed.`);
+    // detail is the first failure's server message: an approval whose replay
+    // the handler refused (422) says why, so the admin can reject with a reason.
+    approved: (ok: number, fail: number, detail?: string) => {
+      if (fail > 0)
+        retroToast.error(
+          [t`Approved ${ok}, ${fail} failed.`, detail]
+            .filter(Boolean)
+            .join(" "),
+        );
       else retroToast.success(t`Approved ${ok}.`);
     },
     rejected: (ok: number, fail: number) => {
@@ -130,9 +144,15 @@ export function ApprovalsPage() {
     const results = await Promise.allSettled(
       ids.map((id) => approveRef.current.mutateAsync(id)),
     );
-    const fail = results.filter((r) => r.status === "rejected").length;
+    const failed = results.filter((r) => r.status === "rejected");
+    const fail = failed.length;
     const ok = ids.length - fail;
-    notifyRef.current.approved(ok, fail);
+    const reason = failed[0]?.reason;
+    notifyRef.current.approved(
+      ok,
+      fail,
+      reason instanceof Error ? reason.message : undefined,
+    );
     queryClientRef.current.invalidateQueries({
       queryKey: ["pending-changes", wsIdRef.current],
     });

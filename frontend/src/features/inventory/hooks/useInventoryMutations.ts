@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { QueryKey } from "@tanstack/react-query";
 import { useLingui } from "@lingui/react/macro";
 import { inventoryApi } from "@/lib/api/inventory";
-import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { MK } from "@/lib/offline/mutationKeys";
 import type { InventoryQuantityVars } from "@/lib/offline/mutationDefaults";
@@ -97,9 +97,9 @@ export function useInventoryMutations() {
   >({
     mutationKey: MK.inventoryQuantity,
     onMutate: ({ id, quantity }) => optimisticPatch(id, { quantity }),
-    onError: (_err, _arg, ctx) => {
+    onError: (err, _arg, ctx) => {
       restore(ctx);
-      retroToast.error(t`Couldn't update quantity.`);
+      toastWriteError(err, t`Couldn't update quantity.`);
     },
   });
 
@@ -112,9 +112,9 @@ export function useInventoryMutations() {
     mutationFn: ({ id, status }) =>
       inventoryApi.updateStatus(wsId as string, id, status),
     onMutate: ({ id, status }) => optimisticPatch(id, { status }),
-    onError: (_err, _arg, ctx) => {
+    onError: (err, _arg, ctx) => {
       restore(ctx);
-      retroToast.error(t`Couldn't update status.`);
+      toastWriteError(err, t`Couldn't update status.`);
     },
     onSettled: invalidate,
   });
@@ -133,9 +133,9 @@ export function useInventoryMutations() {
         condition,
       }),
     onMutate: ({ id, condition }) => optimisticPatch(id, { condition }),
-    onError: (_err, _arg, ctx) => {
+    onError: (err, _arg, ctx) => {
       restore(ctx);
-      retroToast.error(t`Couldn't update condition.`);
+      toastWriteError(err, t`Couldn't update condition.`);
     },
     onSettled: invalidate,
   });
@@ -143,13 +143,13 @@ export function useInventoryMutations() {
   const archive = useMutation({
     mutationFn: (id: string) => inventoryApi.archive(wsId as string, id),
     onSuccess: invalidate,
-    onError: () => retroToast.error(t`Couldn't archive that entry.`),
+    onError: (err) => toastWriteError(err, t`Couldn't archive that entry.`),
   });
 
   const restoreEntry = useMutation({
     mutationFn: (id: string) => inventoryApi.restore(wsId as string, id),
     onSuccess: invalidate,
-    onError: () => retroToast.error(t`Couldn't restore that entry.`),
+    onError: (err) => toastWriteError(err, t`Couldn't restore that entry.`),
   });
 
   return {

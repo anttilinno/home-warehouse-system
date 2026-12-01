@@ -4,6 +4,7 @@ import {
   downloadBlob,
   get,
   HttpError,
+  PendingApprovalError,
   patch,
   post,
   postMultipart,
@@ -171,6 +172,28 @@ describe("api.ts locked invariants", () => {
   it("still throws HttpError with the status on a non-ok response", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ detail: "boom" }, 500));
     await expect(get("/items")).rejects.toBeInstanceOf(HttpError);
+  });
+});
+
+describe("api.ts pending approval", () => {
+  it("throws PendingApprovalError for a member write queued for approval (202)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        { status: "pending_approval", pending_change_id: "pc-1" },
+        202,
+      ),
+    );
+
+    const err = await post("/workspaces/w/items", { name: "x" }).catch(
+      (e: unknown) => e,
+    );
+    expect(err).toBeInstanceOf(PendingApprovalError);
+    expect((err as PendingApprovalError).pendingChangeId).toBe("pc-1");
+  });
+
+  it("returns any other 202 body as data", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ job_id: "j" }, 202));
+    await expect(post("/imports", {})).resolves.toEqual({ job_id: "j" });
   });
 });
 

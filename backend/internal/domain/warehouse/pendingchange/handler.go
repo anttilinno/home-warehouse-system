@@ -237,6 +237,12 @@ func mapReviewActionError(err error, fallbackMsg string) error {
 	if errors.Is(err, ErrUnauthorized) {
 		return huma.Error403Forbidden("insufficient permissions")
 	}
+	// The replayed handler refused the change; it stays pending and the admin
+	// can reject it with this reason.
+	var replayErr *ReplayError
+	if errors.As(err, &replayErr) {
+		return huma.Error422UnprocessableEntity(replayErr.Error())
+	}
 	return huma.Error500InternalServerError(fallbackMsg)
 }
 

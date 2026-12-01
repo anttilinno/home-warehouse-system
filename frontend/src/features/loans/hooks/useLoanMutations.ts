@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { QueryKey } from "@tanstack/react-query";
 import { useLingui } from "@lingui/react/macro";
 import { loansApi } from "@/lib/api/loans";
-import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import type { Loan } from "@/lib/types";
 
@@ -81,9 +81,9 @@ export function useLoanMutations() {
         is_active: false,
         returned_at: new Date().toISOString(),
       }),
-    onError: (_err, _arg, ctx) => {
+    onError: (err, _arg, ctx) => {
       restore(ctx);
-      retroToast.error(t`Couldn't return this loan.`);
+      toastWriteError(err, t`Couldn't return this loan.`);
     },
     onSettled: invalidate,
   });
@@ -96,9 +96,9 @@ export function useLoanMutations() {
       // onSettled re-invalidation (override 2 — never client date math).
       onMutate: ({ id, new_due_date }) =>
         optimisticPatch(id, { due_date: new_due_date }),
-      onError: (_err, _arg, ctx) => {
+      onError: (err, _arg, ctx) => {
         restore(ctx);
-        retroToast.error(t`Couldn't extend this loan.`);
+        toastWriteError(err, t`Couldn't extend this loan.`);
       },
       onSettled: invalidate,
     },
@@ -110,9 +110,9 @@ export function useLoanMutations() {
         loansApi.update(wsId as string, id, { due_date, notes }),
       onMutate: ({ id, due_date, notes }) =>
         optimisticPatch(id, { due_date, notes }),
-      onError: (_err, _arg, ctx) => {
+      onError: (err, _arg, ctx) => {
         restore(ctx);
-        retroToast.error(t`Couldn't save this loan.`);
+        toastWriteError(err, t`Couldn't save this loan.`);
       },
       onSettled: invalidate,
     },

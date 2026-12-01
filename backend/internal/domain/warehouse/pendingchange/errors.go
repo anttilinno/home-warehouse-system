@@ -12,10 +12,4 @@ var (
 
 	// ErrUnauthorized is returned when a user lacks permission to perform an approval operation (not owner/admin)
 	ErrUnauthorized = errors.New("user is not authorized to perform this action")
-
-	// ErrInvalidEntityType is returned when an unsupported entity type is specified
-	ErrInvalidEntityType = errors.New("invalid entity type")
-
-	// ErrActionNotSupported is returned for an action the entity type has no route for (inventory/loan delete)
-	ErrActionNotSupported = errors.New("action not supported for this entity type")
 )

@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { msg } from "@lingui/core/macro";
 import { queryClient } from "@/lib/queryClient";
 import { i18n } from "@/lib/i18n";
-import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { itemsApi } from "@/lib/api/items";
 import {
   containerApi,
@@ -140,9 +140,10 @@ export function registerMutationDefaults(
     // hook's onError never mounts on a resumed paused mutation, so without
     // this the optimistic row just silently vanishes on the onSettled
     // invalidate below (A3).
-    onError: (_err, vars) => {
+    onError: (err, vars) => {
       const name = (vars.body?.name as string | undefined) ?? "item";
-      retroToast.error(
+      toastWriteError(
+        err,
         i18n._(msg`Couldn't sync "${name}" — it may have been removed.`),
       );
     },
@@ -159,8 +160,9 @@ export function registerMutationDefaults(
         "Idempotency-Key": vars.idemKey,
       }),
     scope: { id: "offline-writes" },
-    onError: (_err, vars) => {
-      retroToast.error(
+    onError: (err, vars) => {
+      toastWriteError(
+        err,
         i18n._(
           msg`Couldn't sync "${vars.body.name}" — it may have been removed.`,
         ),
@@ -176,8 +178,9 @@ export function registerMutationDefaults(
         "Idempotency-Key": vars.idemKey,
       }),
     scope: { id: "offline-writes" },
-    onError: (_err, vars) => {
-      retroToast.error(
+    onError: (err, vars) => {
+      toastWriteError(
+        err,
         i18n._(
           msg`Couldn't sync "${vars.body.name}" — it may have been removed.`,
         ),
@@ -191,9 +194,9 @@ export function registerMutationDefaults(
     mutationFn: captureMutationFn,
     // Same serial FIFO as the other offline writes.
     scope: { id: "offline-writes" },
-    onError: (_err, vars) => {
+    onError: (err, vars) => {
       const name = (vars.body?.name as string | undefined) ?? "capture";
-      retroToast.error(i18n._(msg`Couldn't sync "${name}".`));
+      toastWriteError(err, i18n._(msg`Couldn't sync "${name}".`));
     },
     onSettled: (_data, _err, vars) => {
       // Settled means no further retry will read these bytes — drop them, or
@@ -215,8 +218,8 @@ export function registerMutationDefaults(
     // resumed paused mutation. No client rollback here — the onSettled
     // invalidate below refetches the server-authoritative quantity, correcting
     // the persisted optimistic patch.
-    onError: () =>
-      retroToast.error(i18n._(msg`Couldn't sync a stock recount.`)),
+    onError: (err) =>
+      toastWriteError(err, i18n._(msg`Couldn't sync a stock recount.`)),
     onSettled: (_data, _err, vars) =>
       client.invalidateQueries({ queryKey: ["inventory", vars.wsId] }),
   });
@@ -227,8 +230,8 @@ export function registerMutationDefaults(
         "Idempotency-Key": vars.idemKey,
       }),
     scope: { id: "offline-writes" },
-    onError: () =>
-      retroToast.error(i18n._(msg`Couldn't sync a new stock entry.`)),
+    onError: (err) =>
+      toastWriteError(err, i18n._(msg`Couldn't sync a new stock entry.`)),
     onSettled: (_data, _err, vars) =>
       client.invalidateQueries({ queryKey: ["inventory", vars.wsId] }),
   });

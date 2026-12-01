@@ -3,6 +3,7 @@ import type { QueryKey } from "@tanstack/react-query";
 import { useLingui } from "@lingui/react/macro";
 import { inventoryApi } from "@/lib/api/inventory";
 import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { MK } from "@/lib/offline/mutationKeys";
 import { newIdemKey } from "@/lib/offline/idempotency";
@@ -162,11 +163,11 @@ export function useInventoryFormMutations() {
       );
       return { snapshots };
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err, _vars, ctx) => {
       ctx?.snapshots.forEach(([key, data]) => {
         queryClient.setQueryData(key, data);
       });
-      retroToast.error(t`Couldn't save this entry.`);
+      toastWriteError(err, t`Couldn't save this entry.`);
     },
     // onSettled (the real invalidate) lives in mutationDefaults.ts so a resumed
     // replay refetches even with no hook mounted. This onSuccess is cosmetic.
@@ -218,7 +219,7 @@ export function useInventoryFormMutations() {
       });
       retroToast.success(t`Entry saved.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this entry.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this entry.`),
   });
 
   return { create, createEntry, update };

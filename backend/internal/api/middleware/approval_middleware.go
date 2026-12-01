@@ -15,122 +15,114 @@ import (
 	"github.com/google/uuid"
 )
 
-// PendingChangeCreator defines the interface for creating pending changes in the approval pipeline.
-// This interface avoids import cycles by not directly importing the pendingchange package.
-// Implementations are responsible for storing the change request and publishing appropriate events.
-type PendingChangeCreator interface {
-	CreatePendingChange(
-		ctx context.Context,
-		workspaceID uuid.UUID,
-		requesterID uuid.UUID,
-		entityType string,
-		entityID *uuid.UUID,
-		action string,
-		payload json.RawMessage,
-	) (changeID uuid.UUID, err error)
+// QueuedRequest is a member write the approval middleware turns into a pending
+// change: the request itself (Method, Path, Payload, IdempotencyKey), which an
+// approval replays, plus the entity/action it is shown as.
+type QueuedRequest struct {
+	WorkspaceID uuid.UUID
+	RequesterID uuid.UUID
+	EntityType  string
+	EntityID    *uuid.UUID
+	Action      string // create, update (incl. lifecycle routes) or delete
+	Method      string
+	Path        string // workspace-relative, e.g. /items/{id}/archive
+	Payload     json.RawMessage
+	// IdempotencyKey is the member's Idempotency-Key header, "" when absent.
+	IdempotencyKey string
 }
 
-// ApprovalMiddleware intercepts CRUD operations from workspace members and routes them through the approval pipeline.
+// PendingChangeCreator stores a queued member write. Defined here, not in the
+// pendingchange package, to avoid an import cycle.
+type PendingChangeCreator interface {
+	CreatePendingChange(ctx context.Context, req QueuedRequest) (changeID uuid.UUID, err error)
+}
+
+type approvedReplayKey struct{}
+
+// WithApprovedReplay marks ctx as an approval replaying a member's stored
+// request (pendingchange.Service.ApproveChange). ApprovalMiddleware lets such a
+// request through instead of queueing it a second time. It is a context value,
+// never a header, so a client cannot set it.
+func WithApprovedReplay(ctx context.Context) context.Context {
+	return context.WithValue(ctx, approvedReplayKey{}, true)
+}
+
+func isApprovedReplay(ctx context.Context) bool {
+	ok, _ := ctx.Value(approvedReplayKey{}).(bool)
+	return ok
+}
+
+// ApprovalMiddleware intercepts writes from workspace members and queues them as
+// pending changes for an owner/admin to approve.
 //
-// This middleware enforces role-based change control:
-//   - Owner/Admin: Changes are applied immediately (bypass approval)
-//   - Member: Create/update/delete operations return 202 Accepted and create a pending change
-//   - Viewer: Read-only; writes are rejected upstream by ViewerReadOnly (this
-//     middleware never sees them), so a viewer falling through here can only be a GET
-//
-// The middleware:
-//  1. Checks the user's role from the request context (set by Workspace middleware)
-//  2. Identifies the operation type (create, update, delete) from HTTP method
-//  3. Extracts entity type and ID from the URL path
-//  4. Captures the request payload (JSON body)
-//  5. Creates a pending change instead of executing the operation
-//  6. Returns 202 Accepted with pending change details
+//   - Owner/Admin: requests pass through
+//   - Member: writes on a gated entity return 202 Accepted and create a pending change
+//   - Viewer: writes are rejected upstream by ViewerReadOnly
 //
 // Gated entity types: item, category, location, container, inventory, borrower,
-// loan, label, maintenance, wishlist. These are the first-class, member-mutable
-// resources routed through approval.
+// loan, label, maintenance, wishlist.
 //
 // r.URL.Path is the full path (routes are mounted at the root, no /api prefix —
-// the Vite proxy strips it), so a member write on a gated entity is handled by
-// its shape, because pendingchange.applyChange only understands plain CRUD:
+// the Vite proxy strips it). A member write on a gated entity is handled by its
+// shape:
 //
-//   - POST   /workspaces/{ws}/{entity}         → queued as create
-//   - PATCH|PUT|DELETE /workspaces/{ws}/{entity}/{uuid} → queued as update/delete
+//   - POST   /workspaces/{ws}/{entity}                 → queued as create
+//   - PATCH|PUT /workspaces/{ws}/{entity}/{uuid}       → queued as update
+//   - DELETE /workspaces/{ws}/{entity}/{uuid}          → queued as delete
 //     (DELETE on inventory/loans is passed through un-queued: no DELETE route
-//     exists for anyone, so the router answers it — approving it would hard-delete)
-//   - /workspaces/{ws}/{entity}/{id}/{sub}/…  where {sub} is one of photos,
+//     exists for anyone, so the router answers it)
+//   - any method on /workspaces/{ws}/{entity}/{uuid}/{action} (archive, restore,
+//     return, extend, complete, status, quantity, mark-used) → queued as update
+//   - /workspaces/{ws}/{entity}/{id}/{sub}/… where {sub} is one of photos,
 //     attachments, repairs, labels, move → passed through UN-GATED
-//   - any other shape (archive, restore, return, extend, complete, status,
-//     quantity, mark-used, unknown) → 403: it would otherwise be queued as a
-//     bogus create/update/delete of the parent entity
+//   - any other shape → 403
+//
+// The stored request is the change: approving it replays the same method, path
+// and body through the workspace router as the requester (see
+// pendingchange.Service.ApproveChange and docs/APPROVAL_PIPELINE.md), so every
+// route a member can queue is applied by the handler an admin would hit.
 //
 // The pass-through sub-resources are DELIBERATELY EXCLUDED from approval (photos,
 // attachments, repair logs, movements, item label links; favorites and activity
 // are not gated entity paths at all). They are sub-resources or audit/view-state
 // records applied atomically with — or derived from — their parent entity, which
-// is itself gated. See docs/APPROVAL_PIPELINE.md ("Entity coverage and deliberate
-// exclusions") for the full rationale. The entity set MUST stay in sync with
-// pendingchange.Service.isValidEntityType.
-//
-// See docs/APPROVAL_PIPELINE.md for complete documentation.
+// is itself gated.
 func ApprovalMiddleware(pendingChangeCreator PendingChangeCreator) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Get the user's role from context (set by Workspace middleware)
 			role, ok := GetRole(r.Context())
-			if !ok {
-				// No role in context, let the request proceed (will be caught by other middleware)
+			if !ok || role != "member" || isApprovedReplay(r.Context()) {
 				next.ServeHTTP(w, r)
 				return
 			}
 
-			// Only intercept operations from members
-			// Owners, admins, and viewers bypass approval pipeline
-			if role != "member" {
-				next.ServeHTTP(w, r)
-				return
-			}
-
-			// Extract operation details
-			action := extractAction(r.Method)
-			if action == "" {
-				// Non-CRUD operation (GET requests), let it proceed
-				next.ServeHTTP(w, r)
-				return
-			}
-
-			// Extract entity type from URL path
 			parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 			entityType := extractEntityType(parts)
-			if entityType == "" {
-				// Not a supported entity endpoint, let it proceed
+			if !isWrite(r.Method) || entityType == "" {
 				next.ServeHTTP(w, r)
+				return
+			}
+
+			action, passThrough := classify(r.Method, parts, entityType)
+			if passThrough {
+				next.ServeHTTP(w, r)
+				return
+			}
+			if action == "" {
+				http.Error(w, msgAdminRequired, http.StatusForbidden)
 				return
 			}
 
 			var entityID *uuid.UUID
-			switch {
-			case len(parts) >= 5 && passThroughSubResources[parts[4]]:
-				next.ServeHTTP(w, r)
-				return
-			case len(parts) == 4 && action == actionDelete && undeletableEntities[entityType]:
-				next.ServeHTTP(w, r)
-				return
-			case len(parts) == 3 && action == actionCreate:
-				// plain create, no entity id
-			case len(parts) == 4 && action != actionCreate:
+			if action != actionCreate {
 				id, err := uuid.Parse(parts[3])
 				if err != nil {
 					http.Error(w, msgAdminRequired, http.StatusForbidden)
 					return
 				}
 				entityID = &id
-			default:
-				http.Error(w, msgAdminRequired, http.StatusForbidden)
-				return
 			}
 
-			// Extract and buffer the request payload
 			payload, err := extractPayload(r)
 			if err != nil {
 				slog.Warn("approval middleware: failed to read request body", "error", err, "path", r.URL.Path)
@@ -138,20 +130,25 @@ func ApprovalMiddleware(pendingChangeCreator PendingChangeCreator) func(http.Han
 				return
 			}
 
-			// Get workspace ID and user ID from context
 			workspaceID, _ := GetWorkspaceID(r.Context())
 			authUser, _ := GetAuthUser(r.Context())
 
-			// Create pending change instead of executing operation
-			changeID, err := pendingChangeCreator.CreatePendingChange(
-				r.Context(),
-				workspaceID,
-				authUser.ID,
-				entityType,
-				entityID,
-				action,
-				payload,
-			)
+			path := "/" + strings.Join(parts[2:], "/")
+			if r.URL.RawQuery != "" {
+				path += "?" + r.URL.RawQuery
+			}
+
+			changeID, err := pendingChangeCreator.CreatePendingChange(r.Context(), QueuedRequest{
+				WorkspaceID:    workspaceID,
+				RequesterID:    authUser.ID,
+				EntityType:     entityType,
+				EntityID:       entityID,
+				Action:         action,
+				Method:         r.Method,
+				Path:           path,
+				Payload:        payload,
+				IdempotencyKey: r.Header.Get("Idempotency-Key"),
+			})
 			if err != nil {
 				slog.Error("approval middleware: failed to create pending change",
 					"error", err, "entity_type", entityType, "action", action, "workspace_id", workspaceID)
@@ -159,23 +156,44 @@ func ApprovalMiddleware(pendingChangeCreator PendingChangeCreator) func(http.Han
 				return
 			}
 
-			// Return 202 Accepted with pending change details
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusAccepted)
-			response := map[string]interface{}{
+			_ = json.NewEncoder(w).Encode(map[string]any{
 				"pending_change_id": changeID,
 				"status":            "pending_approval",
 				"message":           "Your change is pending approval from workspace admin",
 				"entity_type":       entityType,
 				"action":            action,
-			}
-			json.NewEncoder(w).Encode(response)
+			})
 		})
 	}
 }
 
+// classify maps a member write on a gated entity to the pending-change action it
+// is queued as. passThrough means the request goes to the router un-queued; an
+// empty action (and no passThrough) means 403. parts is the slash-split path
+// starting at "workspaces".
+func classify(method string, parts []string, entityType string) (action string, passThrough bool) {
+	switch {
+	case len(parts) >= 5 && passThroughSubResources[parts[4]]:
+		return "", true
+	case len(parts) == 4 && method == http.MethodDelete && undeletableEntities[entityType]:
+		return "", true
+	case len(parts) == 3 && method == http.MethodPost:
+		return actionCreate, false
+	case len(parts) == 4 && method == http.MethodDelete:
+		return actionDelete, false
+	case len(parts) == 4 && method != http.MethodPost, len(parts) == 5:
+		// PATCH/PUT on the entity, or a lifecycle route (archive, restore, return,
+		// extend, complete, status, quantity, mark-used).
+		return actionUpdate, false
+	default:
+		return "", false
+	}
+}
+
 // msgAdminRequired is the 403 body for member writes the approval pipeline cannot
-// represent (archive, restore, return, …).
+// represent.
 const msgAdminRequired = `{"error":"forbidden","message":"this action requires an admin or owner"}`
 
 // passThroughSubResources are the parts[4] segments of member writes that proceed
@@ -189,7 +207,7 @@ var passThroughSubResources = map[string]bool{
 }
 
 // undeletableEntities have no DELETE route for anyone, so a member DELETE must not
-// be queued (approving it would hard-delete through no reviewed path).
+// be queued (the router answers it).
 var undeletableEntities = map[string]bool{
 	entityInventory: true,
 	entityLoan:      true,
@@ -203,18 +221,12 @@ const (
 	entityLoan      = "loan"
 )
 
-// extractAction determines the action type (create, update, delete) from the HTTP method.
-// Returns an empty string for GET requests and other non-CRUD methods.
-func extractAction(method string) string {
+func isWrite(method string) bool {
 	switch method {
-	case http.MethodPost:
-		return actionCreate
-	case http.MethodPut, http.MethodPatch:
-		return actionUpdate
-	case http.MethodDelete:
-		return actionDelete
+	case http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+		return true
 	default:
-		return "" // GET, OPTIONS, etc. are not CRUD operations
+		return false
 	}
 }
 
@@ -236,7 +248,7 @@ func extractAction(method string) string {
 // entity type is not gated. Returning "" for an un-gated type means the request
 // proceeds without going through approval — this is the mechanism by which the
 // deliberately-excluded sub-resources (photos, attachments, repairs, movements,
-// favorites, activity) bypass the pipeline. See docs/APPROVAL_PIPELINE.md.
+// favorites, activity) bypass the pipeline.
 // parts is the slash-split, trimmed URL path.
 func extractEntityType(parts []string) string {
 	// Pattern: workspaces/{workspace_id}/{entity_type}[/{entity_id}][/sub-resource]
