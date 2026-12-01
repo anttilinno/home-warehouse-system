@@ -5,6 +5,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/idempotency"
+
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/category"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/item"
 	"github.com/antti/home-warehouse/go-backend/internal/shared"
@@ -25,6 +27,7 @@ type ServiceInterface interface {
 
 // Service implements wishlist business logic.
 type Service struct {
+	idemStore    idempotency.Store
 	repo         Repository
 	categoryRepo category.Repository
 	itemRepo     item.Repository
@@ -43,6 +46,7 @@ func NewService(repo Repository, categoryRepo category.Repository, itemRepo item
 // CreateInput contains the data needed to create a wishlist item.
 type CreateInput struct {
 	WorkspaceID       uuid.UUID
+	IdempotencyKey    string // Optional - a repeated create with the same key returns the first entity
 	Name              string
 	Notes             *string
 	URL               *string
@@ -69,7 +73,21 @@ type UpdateInput struct {
 
 // Create creates a new wishlist item after validating the desired category
 // (if any) exists in the workspace.
+// SetIdempotencyStore wires the shared Idempotency-Key dedup store. Optional:
+// without it Create skips the check.
+func (s *Service) SetIdempotencyStore(store idempotency.Store) {
+	s.idemStore = store
+}
+
+// Create dedupes on input.IdempotencyKey (see idempotency.Create).
 func (s *Service) Create(ctx context.Context, input CreateInput) (*Item, error) {
+	return idempotency.Create(ctx, s.idemStore, input.WorkspaceID, input.IdempotencyKey, idempotency.TypeWishlist,
+		func(id uuid.UUID) (*Item, error) { return s.repo.FindByID(ctx, id, input.WorkspaceID) },
+		func() (*Item, error) { return s.create(ctx, input) },
+	)
+}
+
+func (s *Service) create(ctx context.Context, input CreateInput) (*Item, error) {
 	if input.DesiredCategoryID != nil {
 		if _, err := s.categoryRepo.FindByID(ctx, *input.DesiredCategoryID, input.WorkspaceID); err != nil {
 			return nil, err

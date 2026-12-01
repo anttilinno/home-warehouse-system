@@ -5,6 +5,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/idempotency"
+
 	"github.com/antti/home-warehouse/go-backend/internal/shared"
 )
 
@@ -21,7 +23,8 @@ type ServiceInterface interface {
 }
 
 type Service struct {
-	repo Repository
+	idemStore idempotency.Store
+	repo      Repository
 }
 
 func NewService(repo Repository) *Service {
@@ -29,14 +32,29 @@ func NewService(repo Repository) *Service {
 }
 
 type CreateInput struct {
-	WorkspaceID uuid.UUID
-	Name        string
-	Email       *string
-	Phone       *string
-	Notes       *string
+	WorkspaceID    uuid.UUID
+	IdempotencyKey string // Optional - a repeated create with the same key returns the first entity
+	Name           string
+	Email          *string
+	Phone          *string
+	Notes          *string
 }
 
+// SetIdempotencyStore wires the shared Idempotency-Key dedup store. Optional:
+// without it Create skips the check.
+func (s *Service) SetIdempotencyStore(store idempotency.Store) {
+	s.idemStore = store
+}
+
+// Create dedupes on input.IdempotencyKey (see idempotency.Create).
 func (s *Service) Create(ctx context.Context, input CreateInput) (*Borrower, error) {
+	return idempotency.Create(ctx, s.idemStore, input.WorkspaceID, input.IdempotencyKey, idempotency.TypeBorrower,
+		func(id uuid.UUID) (*Borrower, error) { return s.repo.FindByID(ctx, id, input.WorkspaceID) },
+		func() (*Borrower, error) { return s.create(ctx, input) },
+	)
+}
+
+func (s *Service) create(ctx context.Context, input CreateInput) (*Borrower, error) {
 	borrower, err := NewBorrower(input.WorkspaceID, input.Name, input.Email, input.Phone, input.Notes)
 	if err != nil {
 		return nil, err

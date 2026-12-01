@@ -7,6 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/idempotency"
+
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/inventory"
 	"github.com/antti/home-warehouse/go-backend/internal/shared"
 )
@@ -44,6 +46,7 @@ func (noopTransactor) WithTx(ctx context.Context, fn func(context.Context) error
 
 // Service implements maintenance schedule business logic.
 type Service struct {
+	idemStore     idempotency.Store
 	repo          Repository
 	inventoryRepo inventory.Repository
 	tx            Transactor
@@ -64,12 +67,13 @@ func NewService(repo Repository, inventoryRepo inventory.Repository, tx Transact
 
 // CreateInput contains the data needed to create a maintenance schedule.
 type CreateInput struct {
-	WorkspaceID  uuid.UUID
-	InventoryID  uuid.UUID
-	Title        string
-	Notes        *string
-	IntervalDays int
-	NextDue      time.Time
+	WorkspaceID    uuid.UUID
+	IdempotencyKey string // Optional - a repeated create with the same key returns the first entity
+	InventoryID    uuid.UUID
+	Title          string
+	Notes          *string
+	IntervalDays   int
+	NextDue        time.Time
 }
 
 // UpdateInput contains the data for a partial schedule update. Nil pointers
@@ -84,7 +88,21 @@ type UpdateInput struct {
 
 // Create creates a new maintenance schedule after validating the inventory
 // entry exists in the workspace.
+// SetIdempotencyStore wires the shared Idempotency-Key dedup store. Optional:
+// without it Create skips the check.
+func (s *Service) SetIdempotencyStore(store idempotency.Store) {
+	s.idemStore = store
+}
+
+// Create dedupes on input.IdempotencyKey (see idempotency.Create).
 func (s *Service) Create(ctx context.Context, input CreateInput) (*Schedule, error) {
+	return idempotency.Create(ctx, s.idemStore, input.WorkspaceID, input.IdempotencyKey, idempotency.TypeMaintenance,
+		func(id uuid.UUID) (*Schedule, error) { return s.repo.FindByID(ctx, id, input.WorkspaceID) },
+		func() (*Schedule, error) { return s.create(ctx, input) },
+	)
+}
+
+func (s *Service) create(ctx context.Context, input CreateInput) (*Schedule, error) {
 	if _, err := s.inventoryRepo.FindByID(ctx, input.InventoryID, input.WorkspaceID); err != nil {
 		return nil, err
 	}

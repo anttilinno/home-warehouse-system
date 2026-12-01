@@ -136,6 +136,7 @@ func createCategory(svc ServiceInterface, broadcaster *events.Broadcaster) func(
 
 		category, err := svc.Create(ctx, CreateInput{
 			WorkspaceID:      workspaceID,
+			IdempotencyKey:   input.IdempotencyKey,
 			Name:             input.Body.Name,
 			ParentCategoryID: input.Body.ParentCategoryID,
 			Description:      input.Body.Description,
@@ -351,7 +352,8 @@ type GetCategoryOutput struct {
 }
 
 type CreateCategoryInput struct {
-	Body struct {
+	IdempotencyKey string `header:"Idempotency-Key" doc:"Client-generated key; a repeated create with the same key returns the original entity instead of creating a duplicate"`
+	Body           struct {
 		Name             string     `json:"name" minLength:"1" maxLength:"255" doc:"Category name"`
 		ParentCategoryID *uuid.UUID `json:"parent_category_id,omitempty" doc:"Parent category ID for hierarchical categories"`
 		Description      *string    `json:"description,omitempty" doc:"Category description"`

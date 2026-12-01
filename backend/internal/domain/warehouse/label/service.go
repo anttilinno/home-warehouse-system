@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+
+	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/idempotency"
 )
 
 // ServiceInterface defines the label service operations.
@@ -18,7 +20,8 @@ type ServiceInterface interface {
 }
 
 type Service struct {
-	repo Repository
+	idemStore idempotency.Store
+	repo      Repository
 }
 
 func NewService(repo Repository) *Service {
@@ -26,13 +29,28 @@ func NewService(repo Repository) *Service {
 }
 
 type CreateInput struct {
-	WorkspaceID uuid.UUID
-	Name        string
-	Color       *string
-	Description *string
+	WorkspaceID    uuid.UUID
+	IdempotencyKey string // Optional - a repeated create with the same key returns the first entity
+	Name           string
+	Color          *string
+	Description    *string
 }
 
+// SetIdempotencyStore wires the shared Idempotency-Key dedup store. Optional:
+// without it Create skips the check.
+func (s *Service) SetIdempotencyStore(store idempotency.Store) {
+	s.idemStore = store
+}
+
+// Create dedupes on input.IdempotencyKey (see idempotency.Create).
 func (s *Service) Create(ctx context.Context, input CreateInput) (*Label, error) {
+	return idempotency.Create(ctx, s.idemStore, input.WorkspaceID, input.IdempotencyKey, idempotency.TypeLabel,
+		func(id uuid.UUID) (*Label, error) { return s.repo.FindByID(ctx, id, input.WorkspaceID) },
+		func() (*Label, error) { return s.create(ctx, input) },
+	)
+}
+
+func (s *Service) create(ctx context.Context, input CreateInput) (*Label, error) {
 	exists, err := s.repo.NameExists(ctx, input.WorkspaceID, input.Name)
 	if err != nil {
 		return nil, err

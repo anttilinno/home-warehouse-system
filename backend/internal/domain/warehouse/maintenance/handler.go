@@ -117,12 +117,13 @@ func createSchedule(svc ServiceInterface, broadcaster *events.Broadcaster) func(
 		}
 
 		schedule, err := svc.Create(ctx, CreateInput{
-			WorkspaceID:  workspaceID,
-			InventoryID:  input.Body.InventoryID,
-			Title:        input.Body.Title,
-			Notes:        input.Body.Notes,
-			IntervalDays: input.Body.IntervalDays,
-			NextDue:      input.Body.NextDue,
+			WorkspaceID:    workspaceID,
+			IdempotencyKey: input.IdempotencyKey,
+			InventoryID:    input.Body.InventoryID,
+			Title:          input.Body.Title,
+			Notes:          input.Body.Notes,
+			IntervalDays:   input.Body.IntervalDays,
+			NextDue:        input.Body.NextDue,
 		})
 		if err != nil {
 			if errors.Is(err, shared.ErrNotFound) {
@@ -343,7 +344,8 @@ type GetScheduleOutput struct {
 }
 
 type CreateScheduleInput struct {
-	Body struct {
+	IdempotencyKey string `header:"Idempotency-Key" doc:"Client-generated key; a repeated create with the same key returns the original entity instead of creating a duplicate"`
+	Body           struct {
 		InventoryID  uuid.UUID `json:"inventory_id" doc:"Inventory entry this schedule maintains"`
 		Title        string    `json:"title" minLength:"1" maxLength:"200" doc:"Schedule title, e.g. 'Replace HVAC filter'"`
 		Notes        *string   `json:"notes,omitempty" doc:"Optional notes"`

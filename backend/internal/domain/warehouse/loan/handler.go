@@ -305,13 +305,14 @@ func createLoan(svc ServiceInterface, broadcaster *events.Broadcaster, lookup De
 		}
 
 		loan, err := svc.Create(ctx, CreateInput{
-			WorkspaceID: workspaceID,
-			InventoryID: input.Body.InventoryID,
-			BorrowerID:  input.Body.BorrowerID,
-			Quantity:    input.Body.Quantity,
-			LoanedAt:    loanedAt,
-			DueDate:     input.Body.DueDate,
-			Notes:       input.Body.Notes,
+			WorkspaceID:    workspaceID,
+			IdempotencyKey: input.IdempotencyKey,
+			InventoryID:    input.Body.InventoryID,
+			BorrowerID:     input.Body.BorrowerID,
+			Quantity:       input.Body.Quantity,
+			LoanedAt:       loanedAt,
+			DueDate:        input.Body.DueDate,
+			Notes:          input.Body.Notes,
 		})
 		if err != nil {
 			return nil, mapCreateLoanError(err)
@@ -604,7 +605,8 @@ type GetLoanOutput struct {
 }
 
 type CreateLoanInput struct {
-	Body struct {
+	IdempotencyKey string `header:"Idempotency-Key" doc:"Client-generated key; a repeated create with the same key returns the original entity instead of creating a duplicate"`
+	Body           struct {
 		InventoryID uuid.UUID  `json:"inventory_id" doc:"ID of the inventory item to loan"`
 		BorrowerID  uuid.UUID  `json:"borrower_id" doc:"ID of the borrower"`
 		Quantity    int        `json:"quantity" minimum:"1" doc:"Quantity to loan"`
