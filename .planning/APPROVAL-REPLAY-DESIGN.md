@@ -14,6 +14,10 @@ Deviations from the summary below, found while implementing:
   result, so every existing `onError` rolls back its optimistic row unchanged.
 - Reject now takes the same row lock as approve, so a concurrent approval cannot
   be overwritten with "rejected".
+- Q11 follow-up: responses expose `method`/`path`, and the UI labels lifecycle
+  changes by their verb rather than `update`.
+- A member's capture photo is parked client-side until the queued create is
+  approved, then uploaded to the new entity (see docs/APPROVAL_PIPELINE.md).
 
 Origin: candidate from the architecture review (improve-codebase-architecture),
 after PR #1 (`1ead8d75`) fixed the verified defects.

@@ -18,6 +18,7 @@ import { useDashboardStats } from "@/features/dashboard/useDashboardStats";
 import { settingsApi } from "@/lib/api/settings";
 import { SSEProvider, useSSEStatus } from "@/features/sse";
 import { useResumeOnReconnect } from "@/lib/offline/useResumeOnReconnect";
+import { useDeferredCapturePhotos } from "@/features/scan/useDeferredCapturePhotos";
 // Import the chord hook from its OWN module (not the feature barrel): the
 // barrel re-exports the default CommandPalette body, so a static barrel import
 // here would drag the whole palette source graph (recentActions/useEntitySearch
@@ -98,6 +99,9 @@ function ShellChrome() {
   // setPaletteOpen setter via a plain inline arrow — usePaletteChord already
   // mounts its keydown listener once internally (no memo / dep-array here).
   usePaletteChord(() => setPaletteOpen(true));
+
+  // Uploads a member's capture photo once its queued create is approved.
+  useDeferredCapturePhotos();
 
   // ESC = history-back when NO overlay is open (mirrors the Bottombar ESC chip).
   // The ModalStackProvider owns a CAPTURE-phase ESC listener that pops the top

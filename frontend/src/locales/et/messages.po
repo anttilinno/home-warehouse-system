@@ -1159,6 +1159,10 @@ msgstr "Seda asukohta ei õnnestunud arhiveerida."
 msgid "Couldn't attach that label."
 msgstr "Silti ei õnnestunud lisada."
 
+#: src/features/scan/useDeferredCapturePhotos.ts
+msgid "Couldn't attach the photo to an approved capture."
+msgstr "Fotot ei õnnestunud kinnitatud jäädvustusele lisada."
+
 #: src/features/repairs/hooks/useRepairAttachments.ts
 msgid "Couldn't attach this file."
 msgstr "Seda faili ei õnnestunud lisada."

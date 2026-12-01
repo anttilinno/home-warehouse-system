@@ -1,4 +1,4 @@
-import { get, set, del } from "idb-keyval";
+import { get, set, del, update } from "idb-keyval";
 
 // Blob side-store for queued capture photos.
 //
@@ -43,4 +43,36 @@ export async function getCapturePhoto(id: string): Promise<File | undefined> {
 
 export function dropCapturePhoto(id: string): Promise<void> {
   return del(key(id));
+}
+
+// A capture whose create was queued for approval (a member's write) has no
+// entity to attach its photo to yet. The photo stays in the store, listed here
+// under the pending change, until useDeferredCapturePhotos sees the change
+// approved (upload to the new entity) or rejected (drop).
+export interface DeferredPhoto {
+  changeId: string;
+  wsId: string;
+  kind: "item" | "location";
+  photoId: string;
+}
+
+const DEFERRED = "hws-deferred-capture-photos";
+
+export function deferCapturePhoto(d: DeferredPhoto): Promise<void> {
+  return update<DeferredPhoto[]>(DEFERRED, (list = []) => [...list, d]);
+}
+
+export async function listDeferredPhotos(
+  wsId: string,
+): Promise<DeferredPhoto[]> {
+  const list = (await get<DeferredPhoto[]>(DEFERRED)) ?? [];
+  return list.filter((d) => d.wsId === wsId);
+}
+
+// Forgets the entry and drops its bytes.
+export async function settleDeferredPhoto(d: DeferredPhoto): Promise<void> {
+  await update<DeferredPhoto[]>(DEFERRED, (list = []) =>
+    list.filter((x) => x.changeId !== d.changeId),
+  );
+  await dropCapturePhoto(d.photoId);
 }

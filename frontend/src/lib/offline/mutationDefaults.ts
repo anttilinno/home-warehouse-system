@@ -19,7 +19,12 @@ import { photosApi } from "@/lib/api/photos";
 import { locationPhotosApi } from "@/lib/api/locationPhotos";
 import type { Inventory, Item } from "@/lib/types";
 import { MK } from "./mutationKeys";
-import { dropCapturePhoto, getCapturePhoto } from "./photoStore";
+import { PendingApprovalError } from "@/lib/api";
+import {
+  deferCapturePhoto,
+  dropCapturePhoto,
+  getCapturePhoto,
+} from "./photoStore";
 
 // Registered once at boot (App.tsx module scope). A resumed paused mutation
 // (page reload → drain) runs ONLY these defaults, never the hook's
@@ -94,7 +99,26 @@ export interface CaptureVars {
   code: string;
 }
 
+// A member's capture is queued for approval (PendingApprovalError): there is no
+// entity yet, so the photo is parked under the pending change instead of being
+// dropped in onSettled. useDeferredCapturePhotos uploads it once approved.
 async function captureMutationFn(vars: CaptureVars): Promise<Item | Location> {
+  try {
+    return await createCapture(vars);
+  } catch (err) {
+    if (err instanceof PendingApprovalError && vars.photoId) {
+      await deferCapturePhoto({
+        changeId: err.pendingChangeId,
+        wsId: vars.wsId,
+        kind: vars.kind,
+        photoId: vars.photoId,
+      });
+    }
+    throw err;
+  }
+}
+
+async function createCapture(vars: CaptureVars): Promise<Item | Location> {
   const headers = { "Idempotency-Key": vars.idemKey };
   // Read, don't take: a failed attempt must leave the bytes in place for the
   // retry. dropCapturePhoto in onSettled is what finally clears them.
@@ -198,10 +222,12 @@ export function registerMutationDefaults(
       const name = (vars.body?.name as string | undefined) ?? "capture";
       toastWriteError(err, i18n._(msg`Couldn't sync "${name}".`));
     },
-    onSettled: (_data, _err, vars) => {
+    onSettled: (_data, err, vars) => {
       // Settled means no further retry will read these bytes — drop them, or
-      // the side-store grows one orphan per photo capture forever.
-      if (vars.photoId) void dropCapturePhoto(vars.photoId);
+      // the side-store grows one orphan per photo capture forever. A capture
+      // sent for approval keeps them: they were deferred (captureMutationFn).
+      if (vars.photoId && !(err instanceof PendingApprovalError))
+        void dropCapturePhoto(vars.photoId);
       return client.invalidateQueries({
         queryKey: [vars.kind === "location" ? "locations" : "items", vars.wsId],
       });

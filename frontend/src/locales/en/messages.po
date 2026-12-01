@@ -1159,6 +1159,10 @@ msgstr "Couldn't archive this location."
 msgid "Couldn't attach that label."
 msgstr "Couldn't attach that label."
 
+#: src/features/scan/useDeferredCapturePhotos.ts
+msgid "Couldn't attach the photo to an approved capture."
+msgstr "Couldn't attach the photo to an approved capture."
+
 #: src/features/repairs/hooks/useRepairAttachments.ts
 msgid "Couldn't attach this file."
 msgstr "Couldn't attach this file."

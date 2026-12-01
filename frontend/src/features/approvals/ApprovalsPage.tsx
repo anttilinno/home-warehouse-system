@@ -15,7 +15,7 @@ import { RetroConfirmDialog } from "@/components/retro/overlay";
 import { useTableSelection } from "@/components/retro/data";
 import { useShortcuts } from "@/components/shortcuts";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
-import type { PendingChangeDTO } from "@/lib/api/pendingChanges";
+import { lifecycleVerb, type PendingChangeDTO } from "@/lib/api/pendingChanges";
 import { useApprovalsList } from "./hooks/useApprovalsList";
 import {
   useApproveChange,
@@ -316,7 +316,7 @@ export function ApprovalsPage() {
                     </td>
                     <td>
                       <RetroBadge variant={ACTION_VARIANT[change.action]}>
-                        {change.action}
+                        {lifecycleVerb(change.path) ?? change.action}
                       </RetroBadge>
                     </td>
                     <td className="font-mono tabular-nums text-fg-muted">

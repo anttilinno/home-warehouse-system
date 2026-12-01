@@ -3,8 +3,10 @@ SELECT * FROM auth.workspace_members
 WHERE workspace_id = $1 AND user_id = $2;
 
 -- name: CreateMember :one
+-- Upsert: MemberRepository.Save is both create and update (role change).
 INSERT INTO auth.workspace_members (id, workspace_id, user_id, role, invited_by)
 VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, updated_at = now()
 RETURNING *;
 
 -- name: UpdateMemberRole :one

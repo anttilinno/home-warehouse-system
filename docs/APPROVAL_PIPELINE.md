@@ -73,6 +73,16 @@ therefore rolls back its optimistic row and stays on the page;
 `toastWriteError` (`lib/formError.ts`) shows "Sent for approval" instead of the
 error toast.
 
+Pending-change responses carry `method` and `path`. The Approvals and My Changes
+tables show a lifecycle action by its verb (`archive`, `return`, …) instead of
+a bare `update` (`lifecycleVerb`, `lib/api/pendingChanges.ts`).
+
+A member's `/capture` with a photo: the create is queued, so the photo has no
+entity yet. `captureMutationFn` parks it in the idb photo store under the
+pending change id; `useDeferredCapturePhotos` (mounted in the shell) watches the
+member's own changes and uploads it to the created entity once approved, or
+drops it if rejected.
+
 ## Tests
 
 `backend/tests/integration/approval_replay_test.go` runs every gated write

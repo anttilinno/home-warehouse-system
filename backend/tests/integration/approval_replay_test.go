@@ -103,6 +103,8 @@ func (w *approvalWS) queue(method, rel string, body any, idemKey string) uuid.UU
 type changeResp struct {
 	Status   string     `json:"status"`
 	EntityID *uuid.UUID `json:"entity_id"`
+	Method   string     `json:"method"`
+	Path     string     `json:"path"`
 }
 
 func (w *approvalWS) approve(changeID uuid.UUID) *http.Response {
@@ -353,6 +355,8 @@ func TestApprovalReplay_MemberWriteEqualsAdminWrite(t *testing.T) {
 			pendingBefore := w.pendingCount()
 			changeID := w.queue(c.method, rel(2), c.body(w, f, 2), "")
 			approved := w.mustApprove(changeID)
+			assert.Equal(t, c.method, approved.Method, "response must expose the queued method")
+			assert.Equal(t, rel(2), approved.Path, "response must expose the queued path")
 			assert.Equal(t, pendingBefore, w.pendingCount(), "approval must not queue the replay again")
 			if c.prepare == nil {
 				require.NotNil(t, approved.EntityID, "approved create must record the new entity id")
@@ -483,12 +487,10 @@ func TestApprovalReplay_RequesterDemotedToViewerRefused(t *testing.T) {
 	w := newApprovalWS(t)
 	changeID := w.queue(http.MethodPost, "/categories", map[string]any{"name": "Demoted"}, "")
 
-	// Set directly: the role-change endpoint is not what is under test here.
-	_, err := w.ts.Pool.Exec(context.Background(),
-		`UPDATE auth.workspace_members SET role = 'viewer' WHERE workspace_id = $1 AND user_id = $2`, w.ws, w.memberID)
-	require.NoError(t, err)
+	resp := w.do(w.ownerToken, http.MethodPatch, "/members/"+w.memberID.String(), map[string]any{"role": "viewer"}, "")
+	require.Equal(t, http.StatusOK, resp.StatusCode, readBody(resp))
 
-	resp := w.approve(changeID)
+	resp = w.approve(changeID)
 	assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode, readBody(resp))
 	assert.Equal(t, "pending", w.change(changeID).Status)
 }

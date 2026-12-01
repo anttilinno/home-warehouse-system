@@ -51,6 +51,8 @@ function row(id: string, name: string) {
     entity_type: "item",
     entity_id: `item-${id}`,
     action: "update",
+    method: "PATCH",
+    path: `/items/item-${id}`,
     status: "pending",
     created_at: "2026-06-13T10:00:00Z",
   };
