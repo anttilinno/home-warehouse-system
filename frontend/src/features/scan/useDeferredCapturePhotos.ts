@@ -71,9 +71,7 @@ async function attach(d: DeferredPhoto, change: MyChangeDTO): Promise<void> {
       }
     }
   } catch {
-    retroToast.error(
-      i18n._(msg`Couldn't attach the photo to an approved capture.`),
-    );
+    retroToast.error(i18n._(msg`Couldn't attach the capture photo.`));
   } finally {
     await settleDeferredPhoto(d);
   }

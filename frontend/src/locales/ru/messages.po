@@ -1160,8 +1160,8 @@ msgid "Couldn't attach that label."
 msgstr "Не удалось прикрепить эту метку."
 
 #: src/features/scan/useDeferredCapturePhotos.ts
-msgid "Couldn't attach the photo to an approved capture."
-msgstr "Не удалось прикрепить фото к утверждённой записи."
+msgid "Couldn't attach the capture photo."
+msgstr "Не удалось прикрепить фото."
 
 #: src/features/repairs/hooks/useRepairAttachments.ts
 msgid "Couldn't attach this file."
