@@ -125,7 +125,13 @@ CREATE TYPE warehouse.favorite_type_enum AS ENUM (
     'ITEM',
     'LOCATION',
     'CONTAINER',
-    'INVENTORY'
+    'INVENTORY',
+    'CATEGORY',
+    'BORROWER',
+    'LABEL',
+    'MAINTENANCE',
+    'WISHLIST',
+    'LOAN'
 );
 
 
@@ -3791,4 +3797,5 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('008'),
     ('009'),
     ('010'),
-    ('011');
+    ('011'),
+    ('012');

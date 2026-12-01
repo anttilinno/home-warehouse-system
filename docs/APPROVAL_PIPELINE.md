@@ -62,9 +62,11 @@ is itself gated. Favorites and activity are not gated paths.
 
 Handler writes are not inside the approval transaction. If the server dies after
 the replay succeeded but before the change is marked approved, the change stays
-pending and approving it again replays again. Creates on routes without
-idempotency support (category, borrower, label, maintenance, wishlist, loan) can
-then duplicate. Accepted; see `.planning/APPROVAL-REPLAY-DESIGN.md` (Q13).
+pending and approving it again replays again. Every create route dedupes on the
+replay's stable Idempotency-Key (migration 012), so the second replay returns
+the first entity. What remains: the key check is not atomic with the create, so
+a crash between the entity insert and the key insert still duplicates. See
+`.planning/APPROVAL-REPLAY-DESIGN.md` (Q13).
 
 ## Frontend
 
