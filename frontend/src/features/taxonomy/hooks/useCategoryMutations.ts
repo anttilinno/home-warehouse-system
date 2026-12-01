@@ -6,6 +6,7 @@ import {
   type UpdateCategoryBody,
 } from "@/lib/api/category";
 import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 
 // Phase 10 Plan 02 — the category write surface (TAX-01 create/edit, TAX-02
@@ -45,7 +46,7 @@ export function useCategoryMutations() {
       invalidate();
       retroToast.success(t`${cat.name} created.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this category.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this category.`),
   });
 
   const update = useMutation({
@@ -55,7 +56,7 @@ export function useCategoryMutations() {
       invalidate();
       retroToast.success(t`Changes saved.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this category.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this category.`),
   });
 
   const archive = useMutation({
@@ -65,7 +66,7 @@ export function useCategoryMutations() {
       invalidate();
       retroToast.success(t`${a.name} archived.`);
     },
-    onError: () => retroToast.error(t`Couldn't archive this category.`),
+    onError: (err) => toastWriteError(err, t`Couldn't archive this category.`),
   });
 
   const restore = useMutation({
@@ -75,7 +76,7 @@ export function useCategoryMutations() {
       invalidate();
       retroToast.success(t`${a.name} restored.`);
     },
-    onError: () => retroToast.error(t`Couldn't restore this category.`),
+    onError: (err) => toastWriteError(err, t`Couldn't restore this category.`),
   });
 
   return { create, update, archive, restore };

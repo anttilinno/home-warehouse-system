@@ -6,6 +6,8 @@ import {
   type WishlistUpdate,
 } from "@/lib/api/wishlist";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { PendingApprovalError } from "@/lib/api";
+import { toastPendingApproval } from "@/lib/formError";
 
 // Phase 14 Plan 03 — wishlist create/update/remove mutations (WISH-02). Each
 // onSuccess invalidates the ["wishlist", wsId] PREFIX (default exact:false) so
@@ -46,6 +48,9 @@ export function useWishlistMutations() {
     mutationFn: (id: string): Promise<void> =>
       wishlistApi.remove(wsId as string, id),
     onSuccess: invalidatePrefix,
+    onError: (err) => {
+      if (err instanceof PendingApprovalError) toastPendingApproval();
+    },
   });
 
   return { create, update, remove };

@@ -5,6 +5,8 @@ import {
   type DeclutterItem,
 } from "@/lib/api/declutter";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { PendingApprovalError } from "@/lib/api";
+import { toastPendingApproval } from "@/lib/formError";
 
 // Phase 14 Plan 04 (DECL-01/02) — the declutter list query + mark-used mutation.
 // The query key is the ["declutter", wsId, groupBy, thresholdDays] family so the
@@ -64,6 +66,9 @@ export function useMarkUsed() {
       declutterApi.markUsed(wsId as string, inventoryId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["declutter", wsId] });
+    },
+    onError: (err) => {
+      if (err instanceof PendingApprovalError) toastPendingApproval();
     },
   });
 }

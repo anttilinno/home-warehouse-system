@@ -1,7 +1,7 @@
 \restrict dbmate
 
--- Dumped from database version 18.3 (Debian 18.3-1.pgdg13+1)
--- Dumped by pg_dump version 18.4
+-- Dumped from database version 18.4 (Debian 18.4-1.pgdg13+1)
+-- Dumped by pg_dump version 18.7
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -1350,6 +1350,27 @@ CREATE TABLE warehouse.loans (
 
 
 --
+-- Name: location_photos; Type: TABLE; Schema: warehouse; Owner: -
+--
+
+CREATE TABLE warehouse.location_photos (
+    id uuid DEFAULT uuidv7() NOT NULL,
+    workspace_id uuid NOT NULL,
+    location_id uuid NOT NULL,
+    file_id uuid NOT NULL,
+    caption text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: TABLE location_photos; Type: COMMENT; Schema: warehouse; Owner: -
+--
+
+COMMENT ON TABLE warehouse.location_photos IS 'Link table: a location <-> a row in warehouse.files. Mirrors warehouse.attachments (composite workspace-scoped file FK); the bytes live under the files storage_key.';
+
+
+--
 -- Name: locations; Type: TABLE; Schema: warehouse; Owner: -
 --
 
@@ -1442,7 +1463,10 @@ CREATE TABLE warehouse.pending_changes (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     client_change_id uuid,
-    base_updated_at timestamp with time zone
+    base_updated_at timestamp with time zone,
+    method character varying(10) NOT NULL,
+    path text NOT NULL,
+    idempotency_key text
 );
 
 
@@ -2122,6 +2146,14 @@ ALTER TABLE ONLY warehouse.labels
 
 ALTER TABLE ONLY warehouse.loans
     ADD CONSTRAINT loans_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: location_photos location_photos_pkey; Type: CONSTRAINT; Schema: warehouse; Owner: -
+--
+
+ALTER TABLE ONLY warehouse.location_photos
+    ADD CONSTRAINT location_photos_pkey PRIMARY KEY (id);
 
 
 --
@@ -2897,6 +2929,13 @@ CREATE INDEX ix_loans_workspace ON warehouse.loans USING btree (workspace_id);
 
 
 --
+-- Name: ix_location_photos_location; Type: INDEX; Schema: warehouse; Owner: -
+--
+
+CREATE INDEX ix_location_photos_location ON warehouse.location_photos USING btree (workspace_id, location_id, created_at DESC);
+
+
+--
 -- Name: ix_locations_active; Type: INDEX; Schema: warehouse; Owner: -
 --
 
@@ -3547,6 +3586,30 @@ ALTER TABLE ONLY warehouse.loans
 
 
 --
+-- Name: location_photos location_photos_file_fk; Type: FK CONSTRAINT; Schema: warehouse; Owner: -
+--
+
+ALTER TABLE ONLY warehouse.location_photos
+    ADD CONSTRAINT location_photos_file_fk FOREIGN KEY (workspace_id, file_id) REFERENCES warehouse.files(workspace_id, id) ON DELETE CASCADE;
+
+
+--
+-- Name: location_photos location_photos_location_fk; Type: FK CONSTRAINT; Schema: warehouse; Owner: -
+--
+
+ALTER TABLE ONLY warehouse.location_photos
+    ADD CONSTRAINT location_photos_location_fk FOREIGN KEY (workspace_id, location_id) REFERENCES warehouse.locations(workspace_id, id) ON DELETE CASCADE;
+
+
+--
+-- Name: location_photos location_photos_workspace_fk; Type: FK CONSTRAINT; Schema: warehouse; Owner: -
+--
+
+ALTER TABLE ONLY warehouse.location_photos
+    ADD CONSTRAINT location_photos_workspace_fk FOREIGN KEY (workspace_id) REFERENCES auth.workspaces(id) ON DELETE CASCADE;
+
+
+--
 -- Name: locations locations_parent_fk; Type: FK CONSTRAINT; Schema: warehouse; Owner: -
 --
 
@@ -3726,4 +3789,6 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('006'),
     ('007'),
     ('008'),
-    ('009');
+    ('009'),
+    ('010'),
+    ('011');

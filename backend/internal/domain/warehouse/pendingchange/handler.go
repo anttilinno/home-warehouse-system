@@ -237,6 +237,12 @@ func mapReviewActionError(err error, fallbackMsg string) error {
 	if errors.Is(err, ErrUnauthorized) {
 		return huma.Error403Forbidden("insufficient permissions")
 	}
+	// The replayed handler refused the change; it stays pending and the admin
+	// can reject it with this reason.
+	var replayErr *ReplayError
+	if errors.As(err, &replayErr) {
+		return huma.Error422UnprocessableEntity(replayErr.Error())
+	}
 	return huma.Error500InternalServerError(fallbackMsg)
 }
 
@@ -356,6 +362,8 @@ func toPendingChangeResponse(ctx context.Context, change *PendingChange, findUse
 		EntityID:        change.EntityID(),
 		Action:          string(change.Action()),
 		Payload:         change.Payload(),
+		Method:          change.Request().Method,
+		Path:            change.Request().Path,
 		Status:          string(change.Status()),
 		ReviewedBy:      change.ReviewedBy(),
 		ReviewerName:    reviewerName,
@@ -424,6 +432,8 @@ type PendingChangeResponse struct {
 	EntityID        *uuid.UUID      `json:"entity_id,omitempty" doc:"ID of the entity (null for create operations)"`
 	Action          string          `json:"action" enum:"create,update,delete" doc:"Type of change requested"`
 	Payload         json.RawMessage `json:"payload" doc:"JSON payload of the requested change"`
+	Method          string          `json:"method" doc:"HTTP method of the queued request (tells a lifecycle action apart from a plain update)"`
+	Path            string          `json:"path" doc:"Workspace-relative path of the queued request, e.g. /items/{id}/archive"`
 	Status          string          `json:"status" enum:"pending,approved,rejected" doc:"Current status of the change"`
 	ReviewedBy      *uuid.UUID      `json:"reviewed_by,omitempty" doc:"ID of the reviewer (owner/admin)"`
 	ReviewerName    *string         `json:"reviewer_name,omitempty" doc:"Full name of the reviewer"`

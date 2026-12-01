@@ -8,6 +8,7 @@ import {
   type UpdateLocationBody,
 } from "@/lib/api/location";
 import { retroToast } from "@/components/retro";
+import { PendingApprovalError } from "@/lib/api";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { MK } from "@/lib/offline/mutationKeys";
 import { newIdemKey } from "@/lib/offline/idempotency";
@@ -15,7 +16,11 @@ import { generateShortCode } from "@/lib/offline/shortCode";
 import type { LocationCreateVars } from "@/lib/offline/mutationDefaults";
 import { awaitOrQueue } from "@/lib/offline/awaitOrQueue";
 import { newOfflineTempId } from "@/lib/offline/tempId";
-import { formErrorMessage } from "@/lib/formError";
+import {
+  formErrorMessage,
+  toastWriteError,
+  toastPendingApproval,
+} from "@/lib/formError";
 import {
   isShortCodeConflict,
   SHORT_CODE_CONFLICT_TOAST_ID,
@@ -113,6 +118,7 @@ export function useLocationMutations() {
       ctx?.snapshots.forEach(([key, data]) => {
         qc.setQueryData(key, data);
       });
+      if (err instanceof PendingApprovalError) return toastPendingApproval();
       // Tag a short-code conflict with the shared id so the form's enriched
       // "already used by <name>" toast (which needs a resolve round trip)
       // REPLACES this one rather than stacking on top of it.
@@ -147,7 +153,7 @@ export function useLocationMutations() {
       invalidate();
       retroToast.success(t`Changes saved.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this location.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this location.`),
   });
 
   const archive = useMutation({
@@ -157,7 +163,7 @@ export function useLocationMutations() {
       invalidate();
       retroToast.success(t`${a.name} archived.`);
     },
-    onError: () => retroToast.error(t`Couldn't archive this location.`),
+    onError: (err) => toastWriteError(err, t`Couldn't archive this location.`),
   });
 
   const restore = useMutation({
@@ -167,7 +173,7 @@ export function useLocationMutations() {
       invalidate();
       retroToast.success(t`${a.name} restored.`);
     },
-    onError: () => retroToast.error(t`Couldn't restore this location.`),
+    onError: (err) => toastWriteError(err, t`Couldn't restore this location.`),
   });
 
   // NOTE: NO `del` (TAX-04 archive-only; location hard-delete is dangerous).

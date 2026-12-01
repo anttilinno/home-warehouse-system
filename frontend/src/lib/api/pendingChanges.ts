@@ -19,8 +19,18 @@ export interface PendingChangeDTO {
   entity_type: string;
   entity_id?: string | null;
   action: "create" | "update" | "delete";
+  // The queued request — tells a lifecycle action (POST /items/{id}/archive)
+  // apart from a plain update, which `action` alone cannot.
+  method: string;
+  path: string;
   status: "pending" | "approved" | "rejected";
   created_at: string;
+}
+
+// The lifecycle action a queued update performs ("archive", "return", …), read
+// off its path (/items/{id}/archive). Undefined for a plain create/update/delete.
+export function lifecycleVerb(path?: string): string | undefined {
+  return path?.split("?")[0].split("/").filter(Boolean)[2];
 }
 
 export const pendingChangesApi = {

@@ -10,13 +10,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+var testReq = Request{Method: "POST", Path: "/items"}
+
 func TestNewPendingChange(t *testing.T) {
 	workspaceID := uuid.New()
 	requesterID := uuid.New()
 	payload := json.RawMessage(`{"name": "Test Item"}`)
 
 	t.Run("creates valid pending change for create action", func(t *testing.T) {
-		change, err := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, err := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 
 		require.NoError(t, err)
 		assert.NotEqual(t, uuid.Nil, change.ID())
@@ -36,7 +38,7 @@ func TestNewPendingChange(t *testing.T) {
 
 	t.Run("creates valid pending change for update action with entity ID", func(t *testing.T) {
 		entityID := uuid.New()
-		change, err := NewPendingChange(workspaceID, requesterID, "item", &entityID, ActionUpdate, payload)
+		change, err := NewPendingChange(workspaceID, requesterID, "item", &entityID, ActionUpdate, payload, testReq)
 
 		require.NoError(t, err)
 		assert.Equal(t, ActionUpdate, change.Action())
@@ -46,7 +48,7 @@ func TestNewPendingChange(t *testing.T) {
 
 	t.Run("creates valid pending change for delete action with entity ID", func(t *testing.T) {
 		entityID := uuid.New()
-		change, err := NewPendingChange(workspaceID, requesterID, "item", &entityID, ActionDelete, payload)
+		change, err := NewPendingChange(workspaceID, requesterID, "item", &entityID, ActionDelete, payload, testReq)
 
 		require.NoError(t, err)
 		assert.Equal(t, ActionDelete, change.Action())
@@ -55,7 +57,7 @@ func TestNewPendingChange(t *testing.T) {
 	})
 
 	t.Run("fails with empty workspace ID", func(t *testing.T) {
-		change, err := NewPendingChange(uuid.Nil, requesterID, "item", nil, ActionCreate, payload)
+		change, err := NewPendingChange(uuid.Nil, requesterID, "item", nil, ActionCreate, payload, testReq)
 
 		assert.Error(t, err)
 		assert.Nil(t, change)
@@ -63,7 +65,7 @@ func TestNewPendingChange(t *testing.T) {
 	})
 
 	t.Run("fails with empty requester ID", func(t *testing.T) {
-		change, err := NewPendingChange(workspaceID, uuid.Nil, "item", nil, ActionCreate, payload)
+		change, err := NewPendingChange(workspaceID, uuid.Nil, "item", nil, ActionCreate, payload, testReq)
 
 		assert.Error(t, err)
 		assert.Nil(t, change)
@@ -71,7 +73,7 @@ func TestNewPendingChange(t *testing.T) {
 	})
 
 	t.Run("fails with empty entity type", func(t *testing.T) {
-		change, err := NewPendingChange(workspaceID, requesterID, "", nil, ActionCreate, payload)
+		change, err := NewPendingChange(workspaceID, requesterID, "", nil, ActionCreate, payload, testReq)
 
 		assert.Error(t, err)
 		assert.Nil(t, change)
@@ -79,7 +81,7 @@ func TestNewPendingChange(t *testing.T) {
 	})
 
 	t.Run("fails with invalid action", func(t *testing.T) {
-		change, err := NewPendingChange(workspaceID, requesterID, "item", nil, Action("invalid"), payload)
+		change, err := NewPendingChange(workspaceID, requesterID, "item", nil, Action("invalid"), payload, testReq)
 
 		assert.Error(t, err)
 		assert.Nil(t, change)
@@ -87,7 +89,7 @@ func TestNewPendingChange(t *testing.T) {
 	})
 
 	t.Run("fails with empty payload", func(t *testing.T) {
-		change, err := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, json.RawMessage{})
+		change, err := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, json.RawMessage{}, testReq)
 
 		assert.Error(t, err)
 		assert.Nil(t, change)
@@ -95,7 +97,7 @@ func TestNewPendingChange(t *testing.T) {
 	})
 
 	t.Run("fails with nil payload", func(t *testing.T) {
-		change, err := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, nil)
+		change, err := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, nil, testReq)
 
 		assert.Error(t, err)
 		assert.Nil(t, change)
@@ -105,7 +107,7 @@ func TestNewPendingChange(t *testing.T) {
 	t.Run("creates pending change for all supported entity types", func(t *testing.T) {
 		entityTypes := []string{"item", "category", "location", "container", "inventory", "borrower", "loan", "label"}
 		for _, entityType := range entityTypes {
-			change, err := NewPendingChange(workspaceID, requesterID, entityType, nil, ActionCreate, payload)
+			change, err := NewPendingChange(workspaceID, requesterID, entityType, nil, ActionCreate, payload, testReq)
 
 			require.NoError(t, err, "failed for entity type: %s", entityType)
 			assert.Equal(t, entityType, change.EntityType())
@@ -120,7 +122,7 @@ func TestPendingChange_Approve(t *testing.T) {
 	payload := json.RawMessage(`{"name": "Test Item"}`)
 
 	t.Run("successfully approves pending change", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 		originalUpdatedAt := change.UpdatedAt()
 
 		time.Sleep(time.Millisecond) // Ensure time difference
@@ -138,7 +140,7 @@ func TestPendingChange_Approve(t *testing.T) {
 	})
 
 	t.Run("fails to approve already approved change", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 		_ = change.Approve(reviewerID)
 
 		err := change.Approve(uuid.New())
@@ -148,7 +150,7 @@ func TestPendingChange_Approve(t *testing.T) {
 	})
 
 	t.Run("fails to approve already rejected change", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 		_ = change.Reject(reviewerID, "Not needed")
 
 		err := change.Approve(uuid.New())
@@ -158,7 +160,7 @@ func TestPendingChange_Approve(t *testing.T) {
 	})
 
 	t.Run("fails with nil reviewer ID", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 
 		err := change.Approve(uuid.Nil)
 
@@ -175,7 +177,7 @@ func TestPendingChange_Reject(t *testing.T) {
 	payload := json.RawMessage(`{"name": "Test Item"}`)
 
 	t.Run("successfully rejects pending change", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 		originalUpdatedAt := change.UpdatedAt()
 		reason := "Item already exists"
 
@@ -195,7 +197,7 @@ func TestPendingChange_Reject(t *testing.T) {
 	})
 
 	t.Run("fails to reject already approved change", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 		_ = change.Approve(reviewerID)
 
 		err := change.Reject(uuid.New(), "Too late")
@@ -205,7 +207,7 @@ func TestPendingChange_Reject(t *testing.T) {
 	})
 
 	t.Run("fails to reject already rejected change", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 		_ = change.Reject(reviewerID, "First rejection")
 
 		err := change.Reject(uuid.New(), "Second rejection")
@@ -215,7 +217,7 @@ func TestPendingChange_Reject(t *testing.T) {
 	})
 
 	t.Run("fails with nil reviewer ID", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 
 		err := change.Reject(uuid.Nil, "Reason")
 
@@ -225,7 +227,7 @@ func TestPendingChange_Reject(t *testing.T) {
 	})
 
 	t.Run("fails with empty rejection reason", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 
 		err := change.Reject(reviewerID, "")
 
@@ -242,7 +244,7 @@ func TestPendingChange_StatusHelpers(t *testing.T) {
 	payload := json.RawMessage(`{"name": "Test Item"}`)
 
 	t.Run("IsPending returns true for new change", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 
 		assert.True(t, change.IsPending())
 		assert.False(t, change.IsApproved())
@@ -250,7 +252,7 @@ func TestPendingChange_StatusHelpers(t *testing.T) {
 	})
 
 	t.Run("IsApproved returns true after approval", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 		_ = change.Approve(reviewerID)
 
 		assert.False(t, change.IsPending())
@@ -259,13 +261,32 @@ func TestPendingChange_StatusHelpers(t *testing.T) {
 	})
 
 	t.Run("IsRejected returns true after rejection", func(t *testing.T) {
-		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload)
+		change, _ := NewPendingChange(workspaceID, requesterID, "item", nil, ActionCreate, payload, testReq)
 		_ = change.Reject(reviewerID, "Not needed")
 
 		assert.False(t, change.IsPending())
 		assert.False(t, change.IsApproved())
 		assert.True(t, change.IsRejected())
 	})
+}
+
+func TestNewPendingChangeRequiresRequest(t *testing.T) {
+	for _, req := range []Request{{Path: "/items"}, {Method: "POST"}} {
+		_, err := NewPendingChange(uuid.New(), uuid.New(), "item", nil, ActionCreate, json.RawMessage(`{}`), req)
+		assert.Error(t, err)
+	}
+}
+
+func TestReplayIdempotencyKey(t *testing.T) {
+	change, err := NewPendingChange(uuid.New(), uuid.New(), "item", nil, ActionCreate, json.RawMessage(`{}`), testReq)
+	require.NoError(t, err)
+	assert.Equal(t, change.ID().String(), change.ReplayIdempotencyKey(), "defaults to the change id")
+
+	own := testReq
+	own.IdempotencyKey = "member-key"
+	change, err = NewPendingChange(uuid.New(), uuid.New(), "item", nil, ActionCreate, json.RawMessage(`{}`), own)
+	require.NoError(t, err)
+	assert.Equal(t, "member-key", change.ReplayIdempotencyKey(), "member's own key wins")
 }
 
 func TestReconstruct(t *testing.T) {
@@ -283,7 +304,7 @@ func TestReconstruct(t *testing.T) {
 
 		change := Reconstruct(
 			id, workspaceID, requesterID, "item", &entityID,
-			ActionUpdate, payload, StatusRejected, &reviewerID,
+			ActionUpdate, payload, testReq, StatusRejected, &reviewerID,
 			&reviewedAt, &reason, createdAt, updatedAt,
 		)
 
@@ -316,7 +337,7 @@ func TestReconstruct(t *testing.T) {
 
 		change := Reconstruct(
 			id, workspaceID, requesterID, "category", nil,
-			ActionCreate, payload, StatusPending, nil, nil, nil,
+			ActionCreate, payload, testReq, StatusPending, nil, nil, nil,
 			createdAt, updatedAt,
 		)
 

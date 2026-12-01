@@ -22,20 +22,11 @@ import (
 
 	appMiddleware "github.com/antti/home-warehouse/go-backend/internal/api/middleware"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/user"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/borrower"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/category"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/container"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/inventory"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/item"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/label"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/loan"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/location"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/maintenance"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/movement"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/pendingchange"
-	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/wishlist"
 	"github.com/antti/home-warehouse/go-backend/internal/infra/postgres"
 )
+
+var itemCreateReq = pendingchange.Request{Method: http.MethodPost, Path: "/items"}
 
 func getTestPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
@@ -128,54 +119,17 @@ func setupTestWorkspace(t *testing.T, pool *pgxpool.Pool) (uuid.UUID, testUsers)
 func setupTestAPI(t *testing.T, pool *pgxpool.Pool) (huma.API, *pendingchange.Service, user.Repository) {
 	t.Helper()
 
-	// Initialize repositories
 	userRepo := postgres.NewUserRepository(pool)
 	memberRepo := postgres.NewMemberRepository(pool)
-	itemRepo := postgres.NewItemRepository(pool)
-	categoryRepo := postgres.NewCategoryRepository(pool)
-	locationRepo := postgres.NewLocationRepository(pool)
-	containerRepo := postgres.NewContainerRepository(pool)
-	inventoryRepo := postgres.NewInventoryRepository(pool)
-	borrowerRepo := postgres.NewBorrowerRepository(pool)
-	loanRepo := postgres.NewLoanRepository(pool)
-	labelRepo := postgres.NewLabelRepository(pool)
 	pendingChangeRepo := postgres.NewPendingChangeRepository(pool)
 
-	// Create service
-	// Build the per-entity domain services the approval pipeline now applies through.
-	movementRepo := postgres.NewMovementRepository(pool)
-	movementSvc := movement.NewService(movementRepo)
-	itemSvc := item.NewService(itemRepo, categoryRepo)
-	categorySvc := category.NewService(categoryRepo)
-	locationSvc := location.NewService(locationRepo)
-	containerSvc := container.NewService(containerRepo, locationRepo)
-	inventorySvc := inventory.NewService(inventoryRepo, movementSvc, itemRepo, locationRepo, containerRepo)
-	borrowerSvc := borrower.NewService(borrowerRepo)
-	loanSvc := loan.NewService(loanRepo, inventoryRepo, nil)
-	labelSvc := label.NewService(labelRepo)
-	txManager := postgres.NewTxManager(pool)
-	maintenanceRepo := postgres.NewMaintenanceRepository(pool)
-	maintenanceSvc := maintenance.NewService(maintenanceRepo, inventoryRepo, txManager)
-	wishlistRepo := postgres.NewWishlistRepository(pool)
-	wishlistSvc := wishlist.NewService(wishlistRepo, categoryRepo, itemRepo)
-
-	svc := pendingchange.NewService(
-		pendingChangeRepo,
-		memberRepo,
-		userRepo,
-		itemSvc,
-		categorySvc,
-		locationSvc,
-		containerSvc,
-		inventorySvc,
-		borrowerSvc,
-		loanSvc,
-		labelSvc,
-		maintenanceSvc,
-		wishlistSvc,
-		txManager,
-		nil, // broadcaster
-	)
+	svc := pendingchange.NewService(pendingChangeRepo, memberRepo, userRepo, postgres.NewTxManager(pool), nil)
+	// These tests cover the review endpoints, not the replay (tests/integration
+	// runs that against the real router): every replay "creates" a new entity.
+	svc.SetReplayHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusCreated)
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": uuid.New()})
+	}))
 
 	// Create router and API
 	r := chi.NewRouter()
@@ -207,11 +161,11 @@ func TestPendingChangeHandler_ListPendingChanges(t *testing.T) {
 
 	// Create some pending changes
 	payload1 := json.RawMessage(`{"name":"Test Item 1","sku":"TST-001","min_stock_level":0}`)
-	change1, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload1)
+	change1, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload1, itemCreateReq)
 	require.NoError(t, err)
 
 	payload2 := json.RawMessage(`{"name":"Test Category","description":"A test category"}`)
-	change2, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "category", nil, pendingchange.ActionCreate, payload2)
+	change2, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "category", nil, pendingchange.ActionCreate, payload2, itemCreateReq)
 	require.NoError(t, err)
 
 	// Register routes
@@ -288,7 +242,7 @@ func TestPendingChangeHandler_GetPendingChange(t *testing.T) {
 
 	// Create a pending change
 	payload := json.RawMessage(`{"name":"Test Item","sku":"TST-001","min_stock_level":0}`)
-	change, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload)
+	change, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload, itemCreateReq)
 	require.NoError(t, err)
 
 	// Register routes
@@ -352,11 +306,11 @@ func TestPendingChangeHandler_ListMyPendingChanges(t *testing.T) {
 
 	// Create pending changes for member
 	payload1 := json.RawMessage(`{"name":"My Item 1","sku":"MY-001","min_stock_level":0}`)
-	change1, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload1)
+	change1, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload1, itemCreateReq)
 	require.NoError(t, err)
 
 	payload2 := json.RawMessage(`{"name":"My Item 2","sku":"MY-002","min_stock_level":0}`)
-	_, err = svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload2)
+	_, err = svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload2, itemCreateReq)
 	require.NoError(t, err)
 
 	// Approve one of them
@@ -426,7 +380,7 @@ func TestPendingChangeHandler_ApproveChange(t *testing.T) {
 
 	// Create a pending change
 	payload := json.RawMessage(`{"name":"Test Item","sku":"TST-001","min_stock_level":0}`)
-	change, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload)
+	change, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload, itemCreateReq)
 	require.NoError(t, err)
 
 	// Register routes
@@ -455,7 +409,7 @@ func TestPendingChangeHandler_ApproveChange(t *testing.T) {
 	t.Run("admin can approve pending change", func(t *testing.T) {
 		// Create another pending change
 		payload2 := json.RawMessage(`{"name":"Another Item","sku":"TST-002","min_stock_level":0}`)
-		change2, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload2)
+		change2, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload2, itemCreateReq)
 		require.NoError(t, err)
 
 		req := httptest.NewRequest(http.MethodPost, "/pending-changes/"+change2.ID().String()+"/approve", nil)
@@ -475,7 +429,7 @@ func TestPendingChangeHandler_ApproveChange(t *testing.T) {
 	t.Run("member cannot approve pending change", func(t *testing.T) {
 		// Create another pending change
 		payload3 := json.RawMessage(`{"name":"Third Item","sku":"TST-003","min_stock_level":0}`)
-		change3, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload3)
+		change3, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload3, itemCreateReq)
 		require.NoError(t, err)
 
 		req := httptest.NewRequest(http.MethodPost, "/pending-changes/"+change3.ID().String()+"/approve", nil)
@@ -515,7 +469,7 @@ func TestPendingChangeHandler_RejectChange(t *testing.T) {
 
 	// Create a pending change
 	payload := json.RawMessage(`{"name":"Test Item","sku":"TST-001","min_stock_level":0}`)
-	change, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload)
+	change, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload, itemCreateReq)
 	require.NoError(t, err)
 
 	// Register routes
@@ -545,7 +499,7 @@ func TestPendingChangeHandler_RejectChange(t *testing.T) {
 	t.Run("admin can reject pending change", func(t *testing.T) {
 		// Create another pending change
 		payload2 := json.RawMessage(`{"name":"Another Item","sku":"TST-002","min_stock_level":0}`)
-		change2, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload2)
+		change2, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload2, itemCreateReq)
 		require.NoError(t, err)
 
 		body := `{"reason":"Duplicate item"}`
@@ -562,7 +516,7 @@ func TestPendingChangeHandler_RejectChange(t *testing.T) {
 	t.Run("member cannot reject pending change", func(t *testing.T) {
 		// Create another pending change
 		payload3 := json.RawMessage(`{"name":"Third Item","sku":"TST-003","min_stock_level":0}`)
-		change3, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload3)
+		change3, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload3, itemCreateReq)
 		require.NoError(t, err)
 
 		body := `{"reason":"I changed my mind"}`
@@ -579,7 +533,7 @@ func TestPendingChangeHandler_RejectChange(t *testing.T) {
 	t.Run("rejection requires reason", func(t *testing.T) {
 		// Create another pending change
 		payload4 := json.RawMessage(`{"name":"Fourth Item","sku":"TST-004","min_stock_level":0}`)
-		change4, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload4)
+		change4, err := svc.CreatePendingChange(ctx, workspaceID, users.memberID, "item", nil, pendingchange.ActionCreate, payload4, itemCreateReq)
 		require.NoError(t, err)
 
 		body := `{"reason":""}`

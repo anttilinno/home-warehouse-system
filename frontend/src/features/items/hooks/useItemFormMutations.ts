@@ -3,6 +3,7 @@ import type { QueryKey } from "@tanstack/react-query";
 import { useLingui } from "@lingui/react/macro";
 import { itemsApi } from "@/lib/api/items";
 import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { MK } from "@/lib/offline/mutationKeys";
 import { newIdemKey } from "@/lib/offline/idempotency";
@@ -144,11 +145,11 @@ export function useItemFormMutations() {
       );
       return { snapshots };
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err, _vars, ctx) => {
       ctx?.snapshots.forEach(([key, data]) => {
         queryClient.setQueryData(key, data);
       });
-      retroToast.error(t`Couldn't save this item.`);
+      toastWriteError(err, t`Couldn't save this item.`);
     },
     // onSettled (the real invalidate) lives in mutationDefaults.ts so a
     // resumed replay (no hook mounted) still refetches. This onSuccess is
@@ -198,7 +199,7 @@ export function useItemFormMutations() {
       });
       retroToast.success(t`Item saved.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this item.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this item.`),
   });
 
   return { create, createItem, update };

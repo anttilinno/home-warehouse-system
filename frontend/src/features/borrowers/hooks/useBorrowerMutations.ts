@@ -7,6 +7,7 @@ import {
 } from "@/lib/api/borrowers";
 import { HttpError } from "@/lib/api";
 import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 
 // Phase 9 Plan 01 — the borrower write surface (BORR-02 create/update, BORR-05
@@ -46,7 +47,7 @@ export function useBorrowerMutations() {
       invalidate();
       retroToast.success(t`Borrower created.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this borrower.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this borrower.`),
   });
 
   const update = useMutation({
@@ -56,7 +57,7 @@ export function useBorrowerMutations() {
       invalidate();
       retroToast.success(t`Borrower updated.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this borrower.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this borrower.`),
   });
 
   const del = useMutation({
@@ -68,7 +69,8 @@ export function useBorrowerMutations() {
     // Reactive backstop (binding override #3): map the backend 400 active-loans
     // block to the specific message; everything else gets the generic one.
     onError: (err) =>
-      retroToast.error(
+      toastWriteError(
+        err,
         err instanceof HttpError && err.status === 400
           ? t`Couldn't delete — this borrower has active loans.`
           : t`Couldn't delete this borrower.`,

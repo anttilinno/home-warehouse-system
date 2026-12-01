@@ -1159,6 +1159,10 @@ msgstr "Seda asukohta ei õnnestunud arhiveerida."
 msgid "Couldn't attach that label."
 msgstr "Silti ei õnnestunud lisada."
 
+#: src/features/scan/useDeferredCapturePhotos.ts
+msgid "Couldn't attach the capture photo."
+msgstr "Jäädvustuse fotot ei õnnestunud lisada."
+
 #: src/features/repairs/hooks/useRepairAttachments.ts
 msgid "Couldn't attach this file."
 msgstr "Seda faili ei õnnestunud lisada."
@@ -2576,7 +2580,6 @@ msgid "ITEM NOT FOUND"
 msgstr "ESET EI LEITUD"
 
 #: src/features/items/hooks/useItemFormMutations.ts
-#: src/features/items/ItemFormPage.tsx
 msgid "Item saved."
 msgstr "Ese salvestatud."
 
@@ -4416,6 +4419,10 @@ msgstr "Vali kõik read"
 #: src/components/retro/filters/BulkActionBar.tsx
 msgid "SELECTED"
 msgstr "VALITUD"
+
+#: src/lib/formError.ts
+msgid "Sent for approval — an admin will review it."
+msgstr "Saadetud kinnitamiseks — administraator vaatab selle üle."
 
 #: src/features/repairs/components/RepairForm.tsx
 #: src/features/repairs/components/RepairRecordDialog.tsx

@@ -19,6 +19,8 @@ export interface MyChangeDTO {
   entity_type: string;
   entity_id?: string | null;
   action: PendingChangeDTO["action"];
+  method: PendingChangeDTO["method"];
+  path: PendingChangeDTO["path"];
   status: PendingChangeDTO["status"];
   created_at: string;
 }

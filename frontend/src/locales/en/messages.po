@@ -1159,6 +1159,10 @@ msgstr "Couldn't archive this location."
 msgid "Couldn't attach that label."
 msgstr "Couldn't attach that label."
 
+#: src/features/scan/useDeferredCapturePhotos.ts
+msgid "Couldn't attach the capture photo."
+msgstr "Couldn't attach the capture photo."
+
 #: src/features/repairs/hooks/useRepairAttachments.ts
 msgid "Couldn't attach this file."
 msgstr "Couldn't attach this file."
@@ -2576,7 +2580,6 @@ msgid "ITEM NOT FOUND"
 msgstr "ITEM NOT FOUND"
 
 #: src/features/items/hooks/useItemFormMutations.ts
-#: src/features/items/ItemFormPage.tsx
 msgid "Item saved."
 msgstr "Item saved."
 
@@ -4416,6 +4419,10 @@ msgstr "Select all rows"
 #: src/components/retro/filters/BulkActionBar.tsx
 msgid "SELECTED"
 msgstr "SELECTED"
+
+#: src/lib/formError.ts
+msgid "Sent for approval — an admin will review it."
+msgstr "Sent for approval — an admin will review it."
 
 #: src/features/repairs/components/RepairForm.tsx
 #: src/features/repairs/components/RepairRecordDialog.tsx

@@ -29,6 +29,19 @@ export class HttpError extends Error {
   }
 }
 
+// A member's write on an approval-gated entity is not applied: the server
+// queues it and answers 202 { status: "pending_approval", pending_change_id }.
+// It is thrown, not returned, so every write path treats it as "nothing was
+// saved": optimistic rows roll back in onError and forms stay put instead of
+// navigating to an entity that does not exist yet. toastWriteError
+// (lib/formError) turns it into a "sent for approval" toast.
+export class PendingApprovalError extends Error {
+  constructor(public readonly pendingChangeId: string) {
+    super("Sent for approval");
+    this.name = "PendingApprovalError";
+  }
+}
+
 // In-memory refresh token storage (lost on page reload -- access_token cookie survives)
 let storedRefreshToken: string | null = null;
 let refreshPromise: Promise<void> | null = null;
@@ -61,7 +74,11 @@ async function parseResponse<T>(response: Response): Promise<T> {
   if (!contentType?.includes("application/json")) {
     return undefined as unknown as T;
   }
-  return response.json();
+  const body = await response.json();
+  if (response.status === 202 && body?.status === "pending_approval") {
+    throw new PendingApprovalError(body.pending_change_id);
+  }
+  return body;
 }
 
 // Signal that the session is gone so a single listener (RequireAuth) can

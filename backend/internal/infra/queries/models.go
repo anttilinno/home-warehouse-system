@@ -1209,7 +1209,10 @@ type WarehousePendingChange struct {
 	// Client-generated idempotency key (UUIDv7 from the Idempotency-Key header). Unique per workspace when present.
 	ClientChangeID pgtype.UUID `json:"client_change_id"`
 	// Optimistic concurrency token: the target entity's updated_at as observed by the client when the change was composed.
-	BaseUpdatedAt pgtype.Timestamptz `json:"base_updated_at"`
+	BaseUpdatedAt  pgtype.Timestamptz `json:"base_updated_at"`
+	Method         string             `json:"method"`
+	Path           string             `json:"path"`
+	IdempotencyKey *string            `json:"idempotency_key"`
 }
 
 // Links repair logs to uploaded files (receipts, invoices, warranty documents).

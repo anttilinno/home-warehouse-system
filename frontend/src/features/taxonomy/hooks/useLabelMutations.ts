@@ -6,6 +6,7 @@ import {
   type UpdateLabelBody,
 } from "@/lib/api/labels";
 import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 
 // Phase 10 Plan 04 — the label write surface (TAX-07 create/edit, archive +
@@ -44,7 +45,7 @@ export function useLabelMutations() {
       invalidate();
       retroToast.success(t`${label.name} created.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this label.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this label.`),
   });
 
   const update = useMutation({
@@ -54,7 +55,7 @@ export function useLabelMutations() {
       invalidate();
       retroToast.success(t`Changes saved.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this label.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this label.`),
   });
 
   const archive = useMutation({
@@ -63,7 +64,7 @@ export function useLabelMutations() {
       invalidate();
       retroToast.success(t`${a.name} archived.`);
     },
-    onError: () => retroToast.error(t`Couldn't archive this label.`),
+    onError: (err) => toastWriteError(err, t`Couldn't archive this label.`),
   });
 
   const restore = useMutation({
@@ -72,7 +73,7 @@ export function useLabelMutations() {
       invalidate();
       retroToast.success(t`${a.name} restored.`);
     },
-    onError: () => retroToast.error(t`Couldn't restore this label.`),
+    onError: (err) => toastWriteError(err, t`Couldn't restore this label.`),
   });
 
   const del = useMutation({
@@ -81,7 +82,7 @@ export function useLabelMutations() {
       invalidate();
       retroToast.success(t`${a.name} deleted.`);
     },
-    onError: () => retroToast.error(t`Couldn't delete this label.`),
+    onError: (err) => toastWriteError(err, t`Couldn't delete this label.`),
   });
 
   return { create, update, archive, restore, del };

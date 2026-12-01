@@ -611,9 +611,9 @@ func (s *Seeder) seedVolume(ctx context.Context, count int) error {
 		id := uuid.New()
 		itemRows[i] = []any{
 			id, s.workspaceID,
-			fmt.Sprintf("VOL-%03x-%05x", salt, i),  // sku (unique per workspace)
+			fmt.Sprintf("VOL-%03x-%05x", salt, i), // sku (unique per workspace)
 			fmt.Sprintf("Volume Item %03x-%d", salt, i),
-			fmt.Sprintf("%03x%05x", salt, i),        // short_code (8 chars, global-unique)
+			fmt.Sprintf("%03x%05x", salt, i), // short_code (8 chars, global-unique)
 			categoryIDs[s.rng.Intn(len(categoryIDs))],
 		}
 		// Int31n returns int32 natively — no conversion, so no overflow path.
@@ -751,6 +751,13 @@ func (s *Seeder) seedChanges(ctx context.Context) error {
 			rejectionReason = &reason
 		}
 
+		// The stored request an approval replays (see docs/APPROVAL_PIPELINE.md).
+		method := map[string]string{"create": "POST", "update": "PATCH", "delete": "DELETE"}[change.action]
+		path := "/" + seedPlurals[change.entityType]
+		if change.entityID != nil {
+			path += "/" + change.entityID.String()
+		}
+
 		// Calculate created_at (before reviewed_at if applicable)
 		createdAt := time.Now().Add(-time.Duration(s.rng.Intn(14*24)+24) * time.Hour)
 		if reviewedAt != nil && createdAt.After(*reviewedAt) {
@@ -758,10 +765,10 @@ func (s *Seeder) seedChanges(ctx context.Context) error {
 		}
 
 		_, err := s.pool.Exec(ctx, `
-			INSERT INTO warehouse.pending_changes (id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+			INSERT INTO warehouse.pending_changes (id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, method, path)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
 			ON CONFLICT DO NOTHING
-		`, changeID, s.workspaceID, change.requesterID, change.entityType, change.entityID, change.action, change.payload, change.status, reviewedBy, reviewedAt, rejectionReason, createdAt)
+		`, changeID, s.workspaceID, change.requesterID, change.entityType, change.entityID, change.action, change.payload, change.status, reviewedBy, reviewedAt, rejectionReason, createdAt, method, path)
 		if err != nil {
 			return fmt.Errorf("creating pending change: %w", err)
 		}
@@ -770,6 +777,12 @@ func (s *Seeder) seedChanges(ctx context.Context) error {
 
 	fmt.Println("  Pending changes seeding complete")
 	return nil
+}
+
+// seedPlurals maps the seeded pending changes' entity types to their route segment.
+var seedPlurals = map[string]string{
+	"item": "items", "location": "locations", "category": "categories",
+	"container": "containers", "borrower": "borrowers",
 }
 
 func (s *Seeder) ensureMemberUser(ctx context.Context) (uuid.UUID, error) {
