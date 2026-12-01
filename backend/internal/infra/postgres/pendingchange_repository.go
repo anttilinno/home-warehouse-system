@@ -18,17 +18,20 @@ import (
 
 // PendingChangeRepository provides PostgreSQL persistence for pending changes in the approval pipeline.
 // It implements the pendingchange.Repository interface using sqlc-generated queries.
+//
+// Every method runs on the transaction in ctx when there is one (GetDBTX), so
+// the approval's row lock and status update share one transaction.
 type PendingChangeRepository struct {
-	pool    *pgxpool.Pool
-	queries *queries.Queries
+	pool *pgxpool.Pool
 }
 
 // NewPendingChangeRepository creates a new PostgreSQL-backed repository for pending changes.
 func NewPendingChangeRepository(pool *pgxpool.Pool) *PendingChangeRepository {
-	return &PendingChangeRepository{
-		pool:    pool,
-		queries: queries.New(pool),
-	}
+	return &PendingChangeRepository{pool: pool}
+}
+
+func (r *PendingChangeRepository) q(ctx context.Context) *queries.Queries {
+	return queries.New(GetDBTX(ctx, r.pool))
 }
 
 // Save persists a pending change to the database.
@@ -40,12 +43,17 @@ func (r *PendingChangeRepository) Save(ctx context.Context, change *pendingchang
 	// (UpdatePendingChangeStatus persists the review). Branching on status alone
 	// breaks when a change is approved before its first save — non-pending yet
 	// no row exists, so the UPDATE finds nothing. (Mirrors CategoryRepository.Save.)
-	_, getErr := r.queries.GetPendingChangeByID(ctx, queries.GetPendingChangeByIDParams{
+	_, getErr := r.q(ctx).GetPendingChangeByID(ctx, queries.GetPendingChangeByIDParams{
 		ID:          change.ID(),
 		WorkspaceID: change.WorkspaceID(),
 	})
 	if getErr != nil && !errors.Is(getErr, pgx.ErrNoRows) {
 		return getErr
+	}
+
+	var entityID pgtype.UUID
+	if change.EntityID() != nil {
+		entityID = pgtype.UUID{Bytes: *change.EntityID(), Valid: true}
 	}
 
 	if getErr == nil {
@@ -57,31 +65,36 @@ func (r *PendingChangeRepository) Save(ctx context.Context, change *pendingchang
 		if change.ReviewedAt() != nil {
 			reviewedAt = pgtype.Timestamptz{Time: *change.ReviewedAt(), Valid: true}
 		}
-		_, err := r.queries.UpdatePendingChangeStatus(ctx, queries.UpdatePendingChangeStatusParams{
+		_, err := r.q(ctx).UpdatePendingChangeStatus(ctx, queries.UpdatePendingChangeStatusParams{
 			ID:              change.ID(),
 			Status:          statusToSqlc(change.Status()),
 			ReviewedBy:      reviewedBy,
 			ReviewedAt:      reviewedAt,
 			RejectionReason: change.RejectionReason(),
 			WorkspaceID:     change.WorkspaceID(),
+			EntityID:        entityID,
 		})
 		return err
 	}
 
-	var entityID pgtype.UUID
-	if change.EntityID() != nil {
-		entityID = pgtype.UUID{Bytes: *change.EntityID(), Valid: true}
+	req := change.Request()
+	var idemKey *string
+	if req.IdempotencyKey != "" {
+		idemKey = &req.IdempotencyKey
 	}
 
-	_, err := r.queries.CreatePendingChange(ctx, queries.CreatePendingChangeParams{
-		ID:          change.ID(),
-		WorkspaceID: change.WorkspaceID(),
-		RequesterID: change.RequesterID(),
-		EntityType:  change.EntityType(),
-		EntityID:    entityID,
-		Action:      actionToSqlc(change.Action()),
-		Payload:     change.Payload(),
-		Status:      statusToSqlc(change.Status()),
+	_, err := r.q(ctx).CreatePendingChange(ctx, queries.CreatePendingChangeParams{
+		ID:             change.ID(),
+		WorkspaceID:    change.WorkspaceID(),
+		RequesterID:    change.RequesterID(),
+		EntityType:     change.EntityType(),
+		EntityID:       entityID,
+		Action:         actionToSqlc(change.Action()),
+		Payload:        change.Payload(),
+		Status:         statusToSqlc(change.Status()),
+		Method:         req.Method,
+		Path:           req.Path,
+		IdempotencyKey: idemKey,
 	})
 	return err
 }
@@ -89,7 +102,25 @@ func (r *PendingChangeRepository) Save(ctx context.Context, change *pendingchang
 // FindByID retrieves a pending change by its unique identifier, scoped to the workspace.
 // Returns shared.ErrNotFound if the change does not exist in that workspace.
 func (r *PendingChangeRepository) FindByID(ctx context.Context, id, workspaceID uuid.UUID) (*pendingchange.PendingChange, error) {
-	row, err := r.queries.GetPendingChangeByID(ctx, queries.GetPendingChangeByIDParams{
+	row, err := r.q(ctx).GetPendingChangeByID(ctx, queries.GetPendingChangeByIDParams{
+		ID:          id,
+		WorkspaceID: workspaceID,
+	})
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, shared.ErrNotFound
+		}
+		return nil, err
+	}
+
+	return r.rowToPendingChange(row), nil
+}
+
+// FindByIDForUpdate is FindByID plus a row lock (SELECT … FOR UPDATE) held until
+// the surrounding transaction ends. Outside a transaction the lock is released
+// at once, so callers must run it inside Transactor.WithTx.
+func (r *PendingChangeRepository) FindByIDForUpdate(ctx context.Context, id, workspaceID uuid.UUID) (*pendingchange.PendingChange, error) {
+	row, err := r.q(ctx).GetPendingChangeByIDForUpdate(ctx, queries.GetPendingChangeByIDForUpdateParams{
 		ID:          id,
 		WorkspaceID: workspaceID,
 	})
@@ -116,7 +147,7 @@ func (r *PendingChangeRepository) FindByWorkspace(ctx context.Context, workspace
 		}
 	}
 
-	rows, err := r.queries.ListPendingChangesByWorkspace(ctx, queries.ListPendingChangesByWorkspaceParams{
+	rows, err := r.q(ctx).ListPendingChangesByWorkspace(ctx, queries.ListPendingChangesByWorkspaceParams{
 		WorkspaceID: workspaceID,
 		Status:      statusEnum,
 	})
@@ -145,7 +176,7 @@ func (r *PendingChangeRepository) FindByRequester(ctx context.Context, requester
 		}
 	}
 
-	rows, err := r.queries.ListPendingChangesByRequester(ctx, queries.ListPendingChangesByRequesterParams{
+	rows, err := r.q(ctx).ListPendingChangesByRequester(ctx, queries.ListPendingChangesByRequesterParams{
 		RequesterID: requesterID,
 		Status:      statusEnum,
 	})
@@ -162,7 +193,7 @@ func (r *PendingChangeRepository) FindByRequester(ctx context.Context, requester
 }
 
 func (r *PendingChangeRepository) FindByEntity(ctx context.Context, workspaceID uuid.UUID, entityType string, entityID uuid.UUID) ([]*pendingchange.PendingChange, error) {
-	rows, err := r.queries.ListPendingChangesByEntity(ctx, queries.ListPendingChangesByEntityParams{
+	rows, err := r.q(ctx).ListPendingChangesByEntity(ctx, queries.ListPendingChangesByEntityParams{
 		WorkspaceID: workspaceID,
 		EntityType:  entityType,
 		EntityID:    pgtype.UUID{Bytes: entityID, Valid: true},
@@ -180,7 +211,7 @@ func (r *PendingChangeRepository) FindByEntity(ctx context.Context, workspaceID 
 }
 
 func (r *PendingChangeRepository) Delete(ctx context.Context, id, workspaceID uuid.UUID) error {
-	return r.queries.DeletePendingChange(ctx, queries.DeletePendingChangeParams{
+	return r.q(ctx).DeletePendingChange(ctx, queries.DeletePendingChangeParams{
 		ID:          id,
 		WorkspaceID: workspaceID,
 	})
@@ -204,6 +235,11 @@ func (r *PendingChangeRepository) rowToPendingChange(row queries.WarehousePendin
 		reviewedAt = &row.ReviewedAt.Time
 	}
 
+	var idemKey string
+	if row.IdempotencyKey != nil {
+		idemKey = *row.IdempotencyKey
+	}
+
 	return pendingchange.Reconstruct(
 		row.ID,
 		row.WorkspaceID,
@@ -212,6 +248,7 @@ func (r *PendingChangeRepository) rowToPendingChange(row queries.WarehousePendin
 		entityID,
 		actionFromSqlc(row.Action),
 		json.RawMessage(row.Payload),
+		pendingchange.Request{Method: row.Method, Path: row.Path, IdempotencyKey: idemKey},
 		statusFromSqlc(row.Status),
 		reviewedBy,
 		reviewedAt,

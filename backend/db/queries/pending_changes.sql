@@ -7,14 +7,22 @@ INSERT INTO warehouse.pending_changes (
     entity_id,
     action,
     payload,
-    status
+    status,
+    method,
+    path,
+    idempotency_key
 )
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 RETURNING *;
 
 -- name: GetPendingChangeByID :one
 SELECT * FROM warehouse.pending_changes
 WHERE id = $1 AND workspace_id = $2;
+
+-- name: GetPendingChangeByIDForUpdate :one
+SELECT * FROM warehouse.pending_changes
+WHERE id = $1 AND workspace_id = $2
+FOR UPDATE;
 
 -- name: ListPendingChangesByWorkspace :many
 SELECT * FROM warehouse.pending_changes
@@ -40,6 +48,7 @@ SET
     reviewed_by = $3,
     reviewed_at = $4,
     rejection_reason = $5,
+    entity_id = $7,
     updated_at = now()
 WHERE id = $1 AND workspace_id = $6
 RETURNING *;

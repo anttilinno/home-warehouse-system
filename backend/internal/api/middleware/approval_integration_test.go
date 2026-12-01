@@ -16,33 +16,21 @@ import (
 
 // Simple test implementation without external dependencies
 type testPendingChangeCreator struct {
-	createCalled       bool
-	createdWorkspaceID uuid.UUID
-	createdRequesterID uuid.UUID
-	createdEntityType  string
-	createdEntityID    *uuid.UUID
-	createdAction      string
-	createdPayload     json.RawMessage
-	returnChangeID     uuid.UUID
-	returnError        error
+	createCalled      bool
+	created           QueuedRequest
+	createdEntityType string
+	createdEntityID   *uuid.UUID
+	createdAction     string
+	returnChangeID    uuid.UUID
+	returnError       error
 }
 
-func (m *testPendingChangeCreator) CreatePendingChange(
-	ctx context.Context,
-	workspaceID uuid.UUID,
-	requesterID uuid.UUID,
-	entityType string,
-	entityID *uuid.UUID,
-	action string,
-	payload json.RawMessage,
-) (changeID uuid.UUID, err error) {
+func (m *testPendingChangeCreator) CreatePendingChange(ctx context.Context, q QueuedRequest) (uuid.UUID, error) {
 	m.createCalled = true
-	m.createdWorkspaceID = workspaceID
-	m.createdRequesterID = requesterID
-	m.createdEntityType = entityType
-	m.createdEntityID = entityID
-	m.createdAction = action
-	m.createdPayload = payload
+	m.created = q
+	m.createdEntityType = q.EntityType
+	m.createdEntityID = q.EntityID
+	m.createdAction = q.Action
 	return m.returnChangeID, m.returnError
 }
 
@@ -370,9 +358,8 @@ func TestExtractEntityType(t *testing.T) {
 	}
 }
 
-// TestApprovalMiddleware_RouteShapes pins which member writes are queued, passed
-// through un-gated, or refused: only plain CRUD shapes are representable as a
-// pending change (applyChange knows create/update/delete of the entity itself).
+// TestApprovalMiddleware_RouteShapes pins which member writes are queued (and as
+// what stored request), passed through un-gated, or refused.
 func TestApprovalMiddleware_RouteShapes(t *testing.T) {
 	const ws = "/workspaces/550e8400-e29b-41d4-a716-446655440000"
 	id := uuid.New().String()
@@ -386,18 +373,26 @@ func TestApprovalMiddleware_RouteShapes(t *testing.T) {
 		wantCode    int
 		wantQueued  bool
 		wantAction  string
+		wantEntity  string
+		wantPath    string
 	}{
-		{"member create item", "member", http.MethodPost, ws + "/items", "application/json", `{"name":"x"}`, http.StatusAccepted, true, "create"},
-		{"member patch item", "member", http.MethodPatch, ws + "/items/" + id, "application/json", `{"needs_review":false}`, http.StatusAccepted, true, "update"},
-		{"member multipart photo upload", "member", http.MethodPost, ws + "/items/" + id + "/photos", "multipart/form-data; boundary=x", "--x--", http.StatusOK, false, ""},
-		{"member detach item label", "member", http.MethodDelete, ws + "/items/" + id + "/labels/" + uuid.New().String(), "", "", http.StatusOK, false, ""},
-		{"member archive item", "member", http.MethodPost, ws + "/items/" + id + "/archive", "", "", http.StatusForbidden, false, ""},
-		{"member return loan", "member", http.MethodPost, ws + "/loans/" + id + "/return", "", "", http.StatusForbidden, false, ""},
-		{"member move inventory", "member", http.MethodPost, ws + "/inventory/" + id + "/move", "application/json", `{}`, http.StatusOK, false, ""},
-		{"member delete inventory not queued", "member", http.MethodDelete, ws + "/inventory/" + id, "", "", http.StatusOK, false, ""},
-		{"member delete loan not queued", "member", http.MethodDelete, ws + "/loans/" + id, "", "", http.StatusOK, false, ""},
-		{"member patch non-uuid id", "member", http.MethodPatch, ws + "/items/nope", "application/json", `{}`, http.StatusForbidden, false, ""},
-		{"admin archive item", "admin", http.MethodPost, ws + "/items/" + id + "/archive", "", "", http.StatusOK, false, ""},
+		{"member create item", "member", http.MethodPost, ws + "/items", "application/json", `{"name":"x"}`, http.StatusAccepted, true, "create", "item", "/items"},
+		{"member create item keeps query", "member", http.MethodPost, ws + "/items?x=1", "application/json", `{"name":"x"}`, http.StatusAccepted, true, "create", "item", "/items?x=1"},
+		{"member patch item", "member", http.MethodPatch, ws + "/items/" + id, "application/json", `{"needs_review":false}`, http.StatusAccepted, true, "update", "item", "/items/" + id},
+		{"member delete item", "member", http.MethodDelete, ws + "/items/" + id, "", "", http.StatusAccepted, true, "delete", "item", "/items/" + id},
+		{"member multipart photo upload", "member", http.MethodPost, ws + "/items/" + id + "/photos", "multipart/form-data; boundary=x", "--x--", http.StatusOK, false, "", "", ""},
+		{"member detach item label", "member", http.MethodDelete, ws + "/items/" + id + "/labels/" + uuid.New().String(), "", "", http.StatusOK, false, "", "", ""},
+		{"member archive item queued", "member", http.MethodPost, ws + "/items/" + id + "/archive", "", "", http.StatusAccepted, true, "update", "item", "/items/" + id + "/archive"},
+		{"member return loan queued", "member", http.MethodPost, ws + "/loans/" + id + "/return", "", "", http.StatusAccepted, true, "update", "loan", "/loans/" + id + "/return"},
+		{"member inventory quantity queued", "member", http.MethodPatch, ws + "/inventory/" + id + "/quantity", "application/json", `{"quantity":2}`, http.StatusAccepted, true, "update", "inventory", "/inventory/" + id + "/quantity"},
+		{"member move inventory", "member", http.MethodPost, ws + "/inventory/" + id + "/move", "application/json", `{}`, http.StatusOK, false, "", "", ""},
+		{"member delete inventory not queued", "member", http.MethodDelete, ws + "/inventory/" + id, "", "", http.StatusOK, false, "", "", ""},
+		{"member delete loan not queued", "member", http.MethodDelete, ws + "/loans/" + id, "", "", http.StatusOK, false, "", "", ""},
+		{"member patch non-uuid id", "member", http.MethodPatch, ws + "/items/nope", "application/json", `{}`, http.StatusForbidden, false, "", "", ""},
+		{"member archive non-uuid id", "member", http.MethodPost, ws + "/items/nope/archive", "", "", http.StatusForbidden, false, "", "", ""},
+		{"member post on entity id", "member", http.MethodPost, ws + "/items/" + id, "application/json", `{}`, http.StatusForbidden, false, "", "", ""},
+		{"member deep unknown path", "member", http.MethodPost, ws + "/items/" + id + "/a/b", "", "", http.StatusForbidden, false, "", "", ""},
+		{"admin archive item", "admin", http.MethodPost, ws + "/items/" + id + "/archive", "", "", http.StatusOK, false, "", "", ""},
 	}
 
 	for _, tt := range tests {
@@ -423,6 +418,7 @@ func TestApprovalMiddleware_RouteShapes(t *testing.T) {
 			if tt.contentType != "" {
 				req.Header.Set("Content-Type", tt.contentType)
 			}
+			req.Header.Set("Idempotency-Key", "k-1")
 			rr := httptest.NewRecorder()
 			r.ServeHTTP(rr, req)
 
@@ -431,8 +427,35 @@ func TestApprovalMiddleware_RouteShapes(t *testing.T) {
 			assert.Equal(t, tt.wantCode == http.StatusOK, handlerCalled)
 			if tt.wantQueued {
 				assert.Equal(t, tt.wantAction, mock.createdAction)
-				assert.Equal(t, "item", mock.createdEntityType)
+				assert.Equal(t, tt.wantEntity, mock.createdEntityType)
+				assert.Equal(t, tt.method, mock.created.Method)
+				assert.Equal(t, tt.wantPath, mock.created.Path)
+				assert.Equal(t, "k-1", mock.created.IdempotencyKey)
+				assert.Equal(t, tt.wantAction == "create", mock.createdEntityID == nil)
 			}
 		})
 	}
+}
+
+// An approval replays the member's request with the approved-replay flag; the
+// middleware must hand it to the router instead of queueing it again.
+func TestApprovalMiddleware_ApprovedReplayPassesThrough(t *testing.T) {
+	mock := &testPendingChangeCreator{returnChangeID: uuid.New()}
+	handlerCalled := false
+	h := ApprovalMiddleware(mock)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		handlerCalled = true
+		w.WriteHeader(http.StatusCreated)
+	}))
+
+	ctx := context.WithValue(context.Background(), WorkspaceContextKey, uuid.New())
+	ctx = context.WithValue(ctx, UserContextKey, &AuthUser{ID: uuid.New()})
+	ctx = context.WithValue(ctx, RoleContextKey, "member")
+	ctx = WithApprovedReplay(ctx)
+	req := httptest.NewRequest(http.MethodPost, "/workspaces/550e8400-e29b-41d4-a716-446655440000/items", bytes.NewBufferString(`{"name":"x"}`)).WithContext(ctx)
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, req)
+
+	assert.Equal(t, http.StatusCreated, rr.Code)
+	assert.True(t, handlerCalled)
+	assert.False(t, mock.createCalled)
 }

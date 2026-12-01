@@ -7,6 +7,7 @@ import {
   RetroDialog,
   retroToast,
 } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { itemsApi } from "@/lib/api/items";
 import { loansApi } from "@/lib/api/loans";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
@@ -56,7 +57,7 @@ export function QuickActionMenu({
       retroToast.success(t`Item unarchived.`);
       onClose();
     },
-    onError: () => retroToast.error(t`Couldn't unarchive this item.`),
+    onError: (err) => toastWriteError(err, t`Couldn't unarchive this item.`),
   });
 
   const showLoan = !item.is_archived && !hasActiveLoan;

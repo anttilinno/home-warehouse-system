@@ -6,7 +6,7 @@ import type {
   CreateScheduleBody,
   UpdateScheduleBody,
 } from "@/lib/api/maintenance";
-import { retroToast } from "@/components/retro";
+import { toastWriteError } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import type { MaintenanceSchedule } from "@/lib/types";
 
@@ -87,8 +87,8 @@ export function useMaintenanceMutations() {
     CreateScheduleBody
   >({
     mutationFn: (body) => maintenanceApi.create(wsId as string, body),
-    onError: () => {
-      retroToast.error(t`Couldn't save this schedule.`);
+    onError: (err) => {
+      toastWriteError(err, t`Couldn't save this schedule.`);
     },
     onSettled: invalidate,
   });
@@ -102,9 +102,9 @@ export function useMaintenanceMutations() {
     mutationFn: ({ id, body }) =>
       maintenanceApi.update(wsId as string, id, body),
     onMutate: ({ id, body }) => optimisticPatch(id, body),
-    onError: (_err, _arg, ctx) => {
+    onError: (err, _arg, ctx) => {
       restore(ctx);
-      retroToast.error(t`Couldn't save this schedule.`);
+      toastWriteError(err, t`Couldn't save this schedule.`);
     },
     onSettled: invalidate,
   });
@@ -119,9 +119,9 @@ export function useMaintenanceMutations() {
     // last_completed_at, AND writes a repair_logs row — the UI just calls + reads
     // back (override #3: zero client date math; override #7: dual invalidate).
     mutationFn: (id) => maintenanceApi.complete(wsId as string, id),
-    onError: (_err, _arg, ctx) => {
+    onError: (err, _arg, ctx) => {
       restore(ctx);
-      retroToast.error(t`Couldn't complete this schedule.`);
+      toastWriteError(err, t`Couldn't complete this schedule.`);
     },
     // Invalidate BOTH the maintenance prefix (next_due/last_completed_at changed,
     // and the row may leave the due list) AND the repairs prefix (the server
@@ -149,9 +149,9 @@ export function useMaintenanceMutations() {
       );
       return { snapshots };
     },
-    onError: (_err, _arg, ctx) => {
+    onError: (err, _arg, ctx) => {
       restore(ctx);
-      retroToast.error(t`Couldn't delete this schedule.`);
+      toastWriteError(err, t`Couldn't delete this schedule.`);
     },
     onSettled: invalidate,
   });

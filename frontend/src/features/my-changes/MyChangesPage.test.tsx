@@ -42,6 +42,8 @@ const CHANGE = {
   entity_type: "item",
   entity_id: "it-12345678",
   action: "update" as const,
+  method: "PATCH",
+  path: "/items/it-12345678",
   status: "pending" as const,
   created_at: "2026-06-13T00:00:00Z",
 };

@@ -1159,6 +1159,10 @@ msgstr "Не удалось архивировать это местополож
 msgid "Couldn't attach that label."
 msgstr "Не удалось прикрепить эту метку."
 
+#: src/features/scan/useDeferredCapturePhotos.ts
+msgid "Couldn't attach the capture photo."
+msgstr "Не удалось прикрепить фото."
+
 #: src/features/repairs/hooks/useRepairAttachments.ts
 msgid "Couldn't attach this file."
 msgstr "Не удалось прикрепить этот файл."
@@ -2576,7 +2580,6 @@ msgid "ITEM NOT FOUND"
 msgstr "ПРЕДМЕТ НЕ НАЙДЕН"
 
 #: src/features/items/hooks/useItemFormMutations.ts
-#: src/features/items/ItemFormPage.tsx
 msgid "Item saved."
 msgstr "Предмет сохранён."
 
@@ -4416,6 +4419,10 @@ msgstr "Выбрать все строки"
 #: src/components/retro/filters/BulkActionBar.tsx
 msgid "SELECTED"
 msgstr "ВЫБРАНО"
+
+#: src/lib/formError.ts
+msgid "Sent for approval — an admin will review it."
+msgstr "Отправлено на утверждение — администратор его рассмотрит."
 
 #: src/features/repairs/components/RepairForm.tsx
 #: src/features/repairs/components/RepairRecordDialog.tsx

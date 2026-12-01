@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLingui } from "@lingui/react/macro";
 import { itemsApi } from "@/lib/api/items";
 import { retroToast } from "@/components/retro";
+import { PendingApprovalError } from "@/lib/api";
+import { toastWriteError, toastPendingApproval } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 
 /** Delete arg: the id plus its archived state (the defensive guard reads it). */
@@ -32,13 +34,13 @@ export function useItemMutations() {
   const archive = useMutation({
     mutationFn: (id: string) => itemsApi.archive(wsId as string, id),
     onSuccess: invalidateItems,
-    onError: () => retroToast.error(t`Couldn't archive that item.`),
+    onError: (err) => toastWriteError(err, t`Couldn't archive that item.`),
   });
 
   const restore = useMutation({
     mutationFn: (id: string) => itemsApi.restore(wsId as string, id),
     onSuccess: invalidateItems,
-    onError: () => retroToast.error(t`Couldn't restore that item.`),
+    onError: (err) => toastWriteError(err, t`Couldn't restore that item.`),
   });
 
   const del = useMutation({
@@ -52,6 +54,7 @@ export function useItemMutations() {
     },
     onSuccess: invalidateItems,
     onError: (err) => {
+      if (err instanceof PendingApprovalError) return toastPendingApproval();
       // The archived-only guard surfaces a hint; a real network failure too.
       retroToast.error(
         err instanceof Error && err.message.includes("archived")

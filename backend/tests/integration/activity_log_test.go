@@ -117,7 +117,7 @@ func TestActivityLog_DirectWriteIsAudited(t *testing.T) {
 // check: a member's create goes pending, an admin approves it, and the approval
 // publishes the entity event. The audit row can only exist if that event fired —
 // the tap is driven exclusively by Broadcaster.Publish — so this asserts both the
-// SSE gap and the activity gap at once, and attributes the row to the reviewer.
+// SSE gap and the activity gap at once, and attributes the row to the requester.
 func TestActivityLog_ApprovedChangeIsAudited(t *testing.T) {
 	ts := NewTestServer(t)
 
@@ -127,8 +127,9 @@ func TestActivityLog_ApprovedChangeIsAudited(t *testing.T) {
 	ownerToken := ts.AuthHelper(t, ownerEmail)
 	memberToken := ts.AuthHelper(t, memberEmail)
 
+	ts.SetToken(memberToken)
+	memberID := getUserID(t, ts)
 	ts.SetToken(ownerToken)
-	ownerID := getUserID(t, ts)
 	wsID := newOwnedWorkspace(t, ts, "approve-activity")
 
 	ts.Post(fmt.Sprintf("/workspaces/%s/members", wsID), map[string]interface{}{
@@ -148,7 +149,7 @@ func TestActivityLog_ApprovedChangeIsAudited(t *testing.T) {
 		PendingChangeID uuid.UUID `json:"pending_change_id"`
 	}](t, resp)
 
-	// Owner approves; the apply publishes item.created, which the tap audits.
+	// Owner approves; the replayed handler publishes item.created, which the tap audits.
 	ts.SetToken(ownerToken)
 	resp = ts.Post(fmt.Sprintf("/workspaces/%s/pending-changes/%s/approve", wsID, pending.PendingChangeID), nil)
 	RequireStatus(t, resp, http.StatusOK)
@@ -172,7 +173,7 @@ func TestActivityLog_ApprovedChangeIsAudited(t *testing.T) {
 	assert.Equal(t, "CREATE", row.Action)
 	assert.NotEqual(t, uuid.Nil, row.EntityID, "row must carry the applied entity's ID, not uuid.Nil")
 	if assert.NotNil(t, row.UserID) {
-		assert.Equal(t, ownerID, *row.UserID, "the reviewer is the actor at apply time")
+		assert.Equal(t, memberID, *row.UserID, "the requester is credited; the approver is stored on the pending change")
 	}
 
 	// pendingchange.approved is deliberately off the tap's allowlist: the approval

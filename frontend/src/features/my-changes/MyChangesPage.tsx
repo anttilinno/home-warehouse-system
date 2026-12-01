@@ -8,6 +8,7 @@ import {
 } from "@/components/retro";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import type { MyChangeDTO } from "@/lib/api/myChanges";
+import { lifecycleVerb } from "@/lib/api/pendingChanges";
 import { useMyChanges } from "./hooks/useMyChanges";
 
 // Phase 14 Plan 02 — SYS-02 /my-changes. A read-only activity table of the
@@ -108,7 +109,7 @@ export function MyChangesPage() {
                   </td>
                   <td>
                     <RetroBadge variant={ACTION_VARIANT[change.action]}>
-                      {change.action}
+                      {lifecycleVerb(change.path) ?? change.action}
                     </RetroBadge>
                   </td>
                   <td>

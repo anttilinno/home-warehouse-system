@@ -33,21 +33,27 @@ INSERT INTO warehouse.pending_changes (
     entity_id,
     action,
     payload,
-    status
+    status,
+    method,
+    path,
+    idempotency_key
 )
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-RETURNING id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+RETURNING id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at, method, path, idempotency_key
 `
 
 type CreatePendingChangeParams struct {
-	ID          uuid.UUID                        `json:"id"`
-	WorkspaceID uuid.UUID                        `json:"workspace_id"`
-	RequesterID uuid.UUID                        `json:"requester_id"`
-	EntityType  string                           `json:"entity_type"`
-	EntityID    pgtype.UUID                      `json:"entity_id"`
-	Action      WarehousePendingChangeActionEnum `json:"action"`
-	Payload     []byte                           `json:"payload"`
-	Status      WarehousePendingChangeStatusEnum `json:"status"`
+	ID             uuid.UUID                        `json:"id"`
+	WorkspaceID    uuid.UUID                        `json:"workspace_id"`
+	RequesterID    uuid.UUID                        `json:"requester_id"`
+	EntityType     string                           `json:"entity_type"`
+	EntityID       pgtype.UUID                      `json:"entity_id"`
+	Action         WarehousePendingChangeActionEnum `json:"action"`
+	Payload        []byte                           `json:"payload"`
+	Status         WarehousePendingChangeStatusEnum `json:"status"`
+	Method         string                           `json:"method"`
+	Path           string                           `json:"path"`
+	IdempotencyKey *string                          `json:"idempotency_key"`
 }
 
 func (q *Queries) CreatePendingChange(ctx context.Context, arg CreatePendingChangeParams) (WarehousePendingChange, error) {
@@ -60,6 +66,9 @@ func (q *Queries) CreatePendingChange(ctx context.Context, arg CreatePendingChan
 		arg.Action,
 		arg.Payload,
 		arg.Status,
+		arg.Method,
+		arg.Path,
+		arg.IdempotencyKey,
 	)
 	var i WarehousePendingChange
 	err := row.Scan(
@@ -78,6 +87,9 @@ func (q *Queries) CreatePendingChange(ctx context.Context, arg CreatePendingChan
 		&i.UpdatedAt,
 		&i.ClientChangeID,
 		&i.BaseUpdatedAt,
+		&i.Method,
+		&i.Path,
+		&i.IdempotencyKey,
 	)
 	return i, err
 }
@@ -98,7 +110,7 @@ func (q *Queries) DeletePendingChange(ctx context.Context, arg DeletePendingChan
 }
 
 const getPendingChangeByID = `-- name: GetPendingChangeByID :one
-SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at FROM warehouse.pending_changes
+SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at, method, path, idempotency_key FROM warehouse.pending_changes
 WHERE id = $1 AND workspace_id = $2
 `
 
@@ -126,12 +138,52 @@ func (q *Queries) GetPendingChangeByID(ctx context.Context, arg GetPendingChange
 		&i.UpdatedAt,
 		&i.ClientChangeID,
 		&i.BaseUpdatedAt,
+		&i.Method,
+		&i.Path,
+		&i.IdempotencyKey,
+	)
+	return i, err
+}
+
+const getPendingChangeByIDForUpdate = `-- name: GetPendingChangeByIDForUpdate :one
+SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at, method, path, idempotency_key FROM warehouse.pending_changes
+WHERE id = $1 AND workspace_id = $2
+FOR UPDATE
+`
+
+type GetPendingChangeByIDForUpdateParams struct {
+	ID          uuid.UUID `json:"id"`
+	WorkspaceID uuid.UUID `json:"workspace_id"`
+}
+
+func (q *Queries) GetPendingChangeByIDForUpdate(ctx context.Context, arg GetPendingChangeByIDForUpdateParams) (WarehousePendingChange, error) {
+	row := q.db.QueryRow(ctx, getPendingChangeByIDForUpdate, arg.ID, arg.WorkspaceID)
+	var i WarehousePendingChange
+	err := row.Scan(
+		&i.ID,
+		&i.WorkspaceID,
+		&i.RequesterID,
+		&i.EntityType,
+		&i.EntityID,
+		&i.Action,
+		&i.Payload,
+		&i.Status,
+		&i.ReviewedBy,
+		&i.ReviewedAt,
+		&i.RejectionReason,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ClientChangeID,
+		&i.BaseUpdatedAt,
+		&i.Method,
+		&i.Path,
+		&i.IdempotencyKey,
 	)
 	return i, err
 }
 
 const listPendingChangesByEntity = `-- name: ListPendingChangesByEntity :many
-SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at FROM warehouse.pending_changes
+SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at, method, path, idempotency_key FROM warehouse.pending_changes
 WHERE workspace_id = $1 AND entity_type = $2 AND entity_id = $3
 ORDER BY created_at DESC
 `
@@ -167,6 +219,9 @@ func (q *Queries) ListPendingChangesByEntity(ctx context.Context, arg ListPendin
 			&i.UpdatedAt,
 			&i.ClientChangeID,
 			&i.BaseUpdatedAt,
+			&i.Method,
+			&i.Path,
+			&i.IdempotencyKey,
 		); err != nil {
 			return nil, err
 		}
@@ -179,7 +234,7 @@ func (q *Queries) ListPendingChangesByEntity(ctx context.Context, arg ListPendin
 }
 
 const listPendingChangesByRequester = `-- name: ListPendingChangesByRequester :many
-SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at FROM warehouse.pending_changes
+SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at, method, path, idempotency_key FROM warehouse.pending_changes
 WHERE requester_id = $1
   AND ($2::warehouse.pending_change_status_enum IS NULL OR status = $2)
 ORDER BY created_at DESC
@@ -215,6 +270,9 @@ func (q *Queries) ListPendingChangesByRequester(ctx context.Context, arg ListPen
 			&i.UpdatedAt,
 			&i.ClientChangeID,
 			&i.BaseUpdatedAt,
+			&i.Method,
+			&i.Path,
+			&i.IdempotencyKey,
 		); err != nil {
 			return nil, err
 		}
@@ -227,7 +285,7 @@ func (q *Queries) ListPendingChangesByRequester(ctx context.Context, arg ListPen
 }
 
 const listPendingChangesByWorkspace = `-- name: ListPendingChangesByWorkspace :many
-SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at FROM warehouse.pending_changes
+SELECT id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at, method, path, idempotency_key FROM warehouse.pending_changes
 WHERE workspace_id = $1
   AND ($2::warehouse.pending_change_status_enum IS NULL OR status = $2)
 ORDER BY created_at DESC
@@ -263,6 +321,9 @@ func (q *Queries) ListPendingChangesByWorkspace(ctx context.Context, arg ListPen
 			&i.UpdatedAt,
 			&i.ClientChangeID,
 			&i.BaseUpdatedAt,
+			&i.Method,
+			&i.Path,
+			&i.IdempotencyKey,
 		); err != nil {
 			return nil, err
 		}
@@ -281,9 +342,10 @@ SET
     reviewed_by = $3,
     reviewed_at = $4,
     rejection_reason = $5,
+    entity_id = $7,
     updated_at = now()
 WHERE id = $1 AND workspace_id = $6
-RETURNING id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at
+RETURNING id, workspace_id, requester_id, entity_type, entity_id, action, payload, status, reviewed_by, reviewed_at, rejection_reason, created_at, updated_at, client_change_id, base_updated_at, method, path, idempotency_key
 `
 
 type UpdatePendingChangeStatusParams struct {
@@ -293,6 +355,7 @@ type UpdatePendingChangeStatusParams struct {
 	ReviewedAt      pgtype.Timestamptz               `json:"reviewed_at"`
 	RejectionReason *string                          `json:"rejection_reason"`
 	WorkspaceID     uuid.UUID                        `json:"workspace_id"`
+	EntityID        pgtype.UUID                      `json:"entity_id"`
 }
 
 func (q *Queries) UpdatePendingChangeStatus(ctx context.Context, arg UpdatePendingChangeStatusParams) (WarehousePendingChange, error) {
@@ -303,6 +366,7 @@ func (q *Queries) UpdatePendingChangeStatus(ctx context.Context, arg UpdatePendi
 		arg.ReviewedAt,
 		arg.RejectionReason,
 		arg.WorkspaceID,
+		arg.EntityID,
 	)
 	var i WarehousePendingChange
 	err := row.Scan(
@@ -321,6 +385,9 @@ func (q *Queries) UpdatePendingChangeStatus(ctx context.Context, arg UpdatePendi
 		&i.UpdatedAt,
 		&i.ClientChangeID,
 		&i.BaseUpdatedAt,
+		&i.Method,
+		&i.Path,
+		&i.IdempotencyKey,
 	)
 	return i, err
 }

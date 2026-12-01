@@ -358,16 +358,6 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 		pendingChangeRepo,
 		memberRepo,
 		userRepo,
-		itemSvc,
-		categorySvc,
-		locationSvc,
-		containerSvc,
-		inventorySvc,
-		borrowerSvc,
-		loanSvc,
-		labelSvc,
-		maintenanceSvc,
-		wishlistSvc,
 		txManager,
 		broadcaster,
 	)
@@ -505,6 +495,10 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 
 		// Workspace-scoped routes
 		r.Route("/workspaces/{workspace_id}", func(r chi.Router) {
+			// Approving a pending change replays the member's stored request
+			// through this sub-router (see pendingchange.Service.ApproveChange).
+			pendingChangeSvc.SetReplayHandler(r)
+
 			r.Use(appMiddleware.Workspace(appMiddleware.NewMemberAdapter(memberRepo)))
 
 			// Deny viewers (read-only role) any state-changing request. Must run

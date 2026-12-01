@@ -5,16 +5,16 @@
 // data integrity oversight in multi-user collaborative workspaces.
 //
 // Key concepts:
-//   - PendingChange: Represents a change awaiting approval
-//   - Action: The type of operation (create, update, delete)
+//   - PendingChange: a member's write awaiting approval, stored as its Request
+//   - Action: how the change is shown (create, update, delete)
 //   - Status: The approval state (pending, approved, rejected)
-//   - EntityApplier: Interface for applying approved changes to different entity types
 //
 // Workflow:
 //  1. Member submits a change (e.g., create item)
 //  2. Approval middleware intercepts and creates a PendingChange
 //  3. Admin/owner reviews the change
-//  4. Upon approval, the change is applied to the actual entity
+//  4. Upon approval, the stored request is replayed through the workspace
+//     router as the requester (Service.ApproveChange)
 //  5. Upon rejection, the change is discarded with a reason
 //
 // See docs/APPROVAL_PIPELINE.md for complete documentation.
@@ -47,6 +47,17 @@ const (
 	StatusRejected Status = "rejected"
 )
 
+// Request is the member's write as it reached the workspace router. Approving
+// the change replays it (see Service.ApproveChange), so it is the change itself;
+// entityType/entityID/action/payload only describe it for display.
+type Request struct {
+	Method string // POST, PATCH, PUT or DELETE
+	Path   string // workspace-relative, e.g. /items/{id}/archive (may carry ?query)
+	// IdempotencyKey is the member's own Idempotency-Key header, "" when none was
+	// sent (the pending change id is used at replay then).
+	IdempotencyKey string
+}
+
 // PendingChange represents a change that requires approval before being applied
 type PendingChange struct {
 	id              uuid.UUID
@@ -56,6 +67,7 @@ type PendingChange struct {
 	entityID        *uuid.UUID
 	action          Action
 	payload         json.RawMessage
+	request         Request
 	status          Status
 	reviewedBy      *uuid.UUID
 	reviewedAt      *time.Time
@@ -72,6 +84,7 @@ func NewPendingChange(
 	entityID *uuid.UUID,
 	action Action,
 	payload json.RawMessage,
+	req Request,
 ) (*PendingChange, error) {
 	if err := shared.ValidateUUID(workspaceID, "workspace_id"); err != nil {
 		return nil, err
@@ -88,6 +101,9 @@ func NewPendingChange(
 	if len(payload) == 0 {
 		return nil, shared.NewFieldError(shared.ErrInvalidInput, "payload", "payload is required")
 	}
+	if req.Method == "" || req.Path == "" {
+		return nil, shared.NewFieldError(shared.ErrInvalidInput, "request", "method and path are required")
+	}
 
 	now := time.Now()
 	return &PendingChange{
@@ -98,6 +114,7 @@ func NewPendingChange(
 		entityID:    entityID,
 		action:      action,
 		payload:     payload,
+		request:     req,
 		status:      StatusPending,
 		createdAt:   now,
 		updatedAt:   now,
@@ -113,6 +130,7 @@ func Reconstruct(
 	entityID *uuid.UUID,
 	action Action,
 	payload json.RawMessage,
+	req Request,
 	status Status,
 	reviewedBy *uuid.UUID,
 	reviewedAt *time.Time,
@@ -128,6 +146,7 @@ func Reconstruct(
 		entityID:        entityID,
 		action:          action,
 		payload:         payload,
+		request:         req,
 		status:          status,
 		reviewedBy:      reviewedBy,
 		reviewedAt:      reviewedAt,
@@ -145,6 +164,7 @@ func (p *PendingChange) EntityType() string       { return p.entityType }
 func (p *PendingChange) EntityID() *uuid.UUID     { return p.entityID }
 func (p *PendingChange) Action() Action           { return p.action }
 func (p *PendingChange) Payload() json.RawMessage { return p.payload }
+func (p *PendingChange) Request() Request         { return p.request }
 func (p *PendingChange) Status() Status           { return p.status }
 func (p *PendingChange) ReviewedBy() *uuid.UUID   { return p.reviewedBy }
 func (p *PendingChange) ReviewedAt() *time.Time   { return p.reviewedAt }
@@ -167,6 +187,17 @@ func (p *PendingChange) Approve(reviewerID uuid.UUID) error {
 	p.reviewedAt = &now
 	p.updatedAt = now
 	return nil
+}
+
+// ReplayIdempotencyKey is the Idempotency-Key sent with the replay: the member's
+// own key when they sent one, else the change id, so re-approving a change whose
+// approval crashed after the replay returns the original entity instead of a
+// second one (on routes that honour the header).
+func (p *PendingChange) ReplayIdempotencyKey() string {
+	if p.request.IdempotencyKey != "" {
+		return p.request.IdempotencyKey
+	}
+	return p.id.String()
 }
 
 // Reject marks the pending change as rejected

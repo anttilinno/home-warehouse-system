@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { server } from "@/test/msw/server";
-import { pendingChangesApi } from "./pendingChanges";
+import { lifecycleVerb, pendingChangesApi } from "./pendingChanges";
 
 // SYS-01 — pendingChangesApi widened for the /approvals table (Phase 14 Plan 01).
 // The list endpoint is owner/admin-only and returns the BARE { changes, total }
@@ -94,5 +94,18 @@ describe("pendingChangesApi", () => {
 
     expect(url).toContain("/workspaces/ws-1/pending-changes/pc-1/reject");
     expect(body).toEqual({ reason: "dup" });
+  });
+});
+
+describe("lifecycleVerb", () => {
+  it("names the lifecycle action a queued update performs", () => {
+    expect(lifecycleVerb("/items/abc/archive")).toBe("archive");
+    expect(lifecycleVerb("/loans/abc/return?x=1")).toBe("return");
+  });
+
+  it("is undefined for a plain create, update or delete", () => {
+    expect(lifecycleVerb("/items")).toBeUndefined();
+    expect(lifecycleVerb("/items/abc")).toBeUndefined();
+    expect(lifecycleVerb(undefined)).toBeUndefined();
   });
 });

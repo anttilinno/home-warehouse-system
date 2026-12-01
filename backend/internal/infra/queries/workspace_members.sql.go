@@ -27,6 +27,7 @@ func (q *Queries) CountWorkspaceOwners(ctx context.Context, workspaceID uuid.UUI
 const createMember = `-- name: CreateMember :one
 INSERT INTO auth.workspace_members (id, workspace_id, user_id, role, invited_by)
 VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, updated_at = now()
 RETURNING id, workspace_id, user_id, role, invited_by, created_at, updated_at
 `
 
@@ -38,6 +39,7 @@ type CreateMemberParams struct {
 	InvitedBy   pgtype.UUID           `json:"invited_by"`
 }
 
+// Upsert: MemberRepository.Save is both create and update (role change).
 func (q *Queries) CreateMember(ctx context.Context, arg CreateMemberParams) (AuthWorkspaceMember, error) {
 	row := q.db.QueryRow(ctx, createMember,
 		arg.ID,

@@ -7,8 +7,9 @@ import {
   type CreateContainerBody,
   type UpdateContainerBody,
 } from "@/lib/api/container";
-import { HttpError } from "@/lib/api";
+import { HttpError, PendingApprovalError } from "@/lib/api";
 import { retroToast } from "@/components/retro";
+import { toastWriteError, toastPendingApproval } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { MK } from "@/lib/offline/mutationKeys";
 import { newIdemKey } from "@/lib/offline/idempotency";
@@ -110,11 +111,11 @@ export function useContainerMutations() {
       });
       return { snapshots };
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err, _vars, ctx) => {
       ctx?.snapshots.forEach(([key, data]) => {
         qc.setQueryData(key, data);
       });
-      retroToast.error(t`Couldn't save this container.`);
+      toastWriteError(err, t`Couldn't save this container.`);
     },
     // onSettled (the real invalidate) lives in mutationDefaults.ts so a
     // resumed replay (no hook mounted) still refetches. This onSuccess is
@@ -145,7 +146,7 @@ export function useContainerMutations() {
       invalidateContainers();
       retroToast.success(t`Changes saved.`);
     },
-    onError: () => retroToast.error(t`Couldn't save this container.`),
+    onError: (err) => toastWriteError(err, t`Couldn't save this container.`),
   });
 
   const del = useMutation({
@@ -159,6 +160,7 @@ export function useContainerMutations() {
       retroToast.success(t`${a.name} deleted.`);
     },
     onError: (err) => {
+      if (err instanceof PendingApprovalError) return toastPendingApproval();
       // Defensive: a 409 means the server refused the cascade (it currently
       // can't, but surface a clear conflict message if that ever changes).
       if (err instanceof HttpError && err.status === 409) {
