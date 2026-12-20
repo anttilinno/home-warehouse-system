@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Trans } from "@lingui/react/macro";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { get } from "@/lib/api";
 import { Link } from "react-router";
 import { RetroBadge, Window } from "@/components/retro";
 import type { Member, OAuthAccountsResponse } from "@/lib/types";
@@ -61,6 +62,16 @@ export function SettingsLandingPage() {
     .find((d) => d != null);
   const memberCount = membersEntry?.items?.length;
 
+  // Build versions (git short sha) so a deploy is verifiable from the UI:
+  // web = this bundle, api = the running backend (/health). A mismatch means
+  // one side was not redeployed. Technical ids, so deliberately untranslated.
+  const health = useQuery({
+    queryKey: ["health"],
+    queryFn: () => get<{ version: string }>("/health"),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const webVersion = import.meta.env.VITE_APP_VERSION ?? "dev";
+
   return (
     <div className="grid gap-sp-5">
       <Window title={<Trans>ACCOUNT</Trans>} bodyClassName="p-0">
@@ -107,6 +118,10 @@ export function SettingsLandingPage() {
           <LinkRow to="paperless" label={<Trans>Paperless</Trans>} />
         </ul>
       </Window>
+
+      <p className="px-sp-1 font-mono text-12 text-fg-muted">
+        web {webVersion} · api {health.data?.version ?? "…"}
+      </p>
     </div>
   );
 }

@@ -5,6 +5,8 @@
 // string "true" (Vite injects env vars as strings).
 interface ImportMetaEnv {
   readonly VITE_AUTHELIA_ENABLED?: string;
+  // Git short sha baked in at image build (APP_VERSION); "dev" locally.
+  readonly VITE_APP_VERSION?: string;
 }
 
 interface ImportMeta {

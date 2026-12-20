@@ -44,7 +44,7 @@ export function ProfilePage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting, dirtyFields },
+    formState: { errors, isSubmitting, dirtyFields, isDirty },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     values: me.data
@@ -117,7 +117,9 @@ export function ProfilePage() {
             <BevelButton
               type="submit"
               variant="primary"
-              disabled={isSubmitting || me.isPending}
+              // The avatar saves on pick; this only covers name/email, so it stays
+              // disabled until one of them is edited (an idle click looked broken).
+              disabled={!isDirty || isSubmitting || me.isPending}
             >
               <Trans>Save changes</Trans>
             </BevelButton>

@@ -123,6 +123,8 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        VERSION: "${APP_VERSION:-dev}"
     profiles: ["prod"]
     depends_on:
       migrate:
@@ -156,6 +158,8 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        VERSION: "${APP_VERSION:-dev}"
     profiles: ["prod"]
     command: ["./worker"]
     depends_on:
@@ -176,6 +180,8 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        VERSION: "${APP_VERSION:-dev}"
     profiles: ["prod"]
     command: ["./scheduler"]
     depends_on:
@@ -200,6 +206,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_APP_VERSION: "${APP_VERSION:-dev}"
     profiles: ["prod"]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000"]

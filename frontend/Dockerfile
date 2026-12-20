@@ -9,6 +9,9 @@ COPY . .
 # so it can't be committed. Default ON (the homelab deploy fronts the app with
 # Authelia); override with `--build-arg VITE_AUTHELIA_ENABLED=false` where there
 # is no SSO. ENV must be set BEFORE the build RUN so vite sees it.
+# Git short sha shown in Settings (compose passes APP_VERSION).
+ARG VITE_APP_VERSION=dev
+ENV VITE_APP_VERSION=${VITE_APP_VERSION}
 ARG VITE_AUTHELIA_ENABLED=true
 ENV VITE_AUTHELIA_ENABLED=${VITE_AUTHELIA_ENABLED}
 # build runs tsrs -b (oxc Rust port of tsc 7) then vite build (sourcemaps off in prod per vite.config).

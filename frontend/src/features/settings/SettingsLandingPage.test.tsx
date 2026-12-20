@@ -43,6 +43,11 @@ afterEach(() => {
 });
 
 describe("SettingsLandingPage — grouped rows (SETT-01)", () => {
+  it("shows the web + api build versions", async () => {
+    renderPage();
+    expect(await screen.findByText(/web dev · api test/)).toBeInTheDocument();
+  });
+
   it("renders the three group titles", () => {
     renderPage();
     expect(screen.getByText("ACCOUNT")).toBeInTheDocument();

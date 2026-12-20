@@ -107,7 +107,7 @@ describe("useNotificationMutations", () => {
         .catch(() => undefined);
     });
 
-    expect(result.current.markRead.isError).toBe(true);
+    await waitFor(() => expect(result.current.markRead.isError).toBe(true));
     expect(retroToast.error).toHaveBeenCalledTimes(1);
   });
 });

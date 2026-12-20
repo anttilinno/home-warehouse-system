@@ -12,9 +12,11 @@ RUN --mount=type=cache,target=/go/pkg/mod go mod download
 
 COPY . .
 
+# Git short sha reported by /health (compose passes APP_VERSION).
+ARG VERSION=dev
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=1 go build -ldflags="-s -w" -o /bin/server    ./cmd/server && \
+    CGO_ENABLED=1 go build -ldflags="-s -w -X github.com/antti/home-warehouse/go-backend/internal/api/health.Version=${VERSION}" -o /bin/server    ./cmd/server && \
     CGO_ENABLED=1 go build -ldflags="-s -w" -o /bin/worker    ./cmd/worker && \
     CGO_ENABLED=1 go build -ldflags="-s -w" -o /bin/scheduler ./cmd/scheduler && \
     CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/warehouse-mcp ./cmd/mcp

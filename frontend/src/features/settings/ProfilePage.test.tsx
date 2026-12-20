@@ -62,6 +62,10 @@ describe("ProfilePage (SETT-02)", () => {
     expect(screen.getByDisplayValue("seeder@test.local")).toBeInTheDocument();
     // Avatar block present (no-avatar → initials placeholder).
     expect(screen.getByText("SE")).toBeInTheDocument();
+    // Nothing edited yet → Save stays disabled (the avatar saves on pick).
+    expect(
+      screen.getByRole("button", { name: /save changes/i }),
+    ).toBeDisabled();
   });
 
   it("partial PATCH: changing only the name sends full_name and NOT email", async () => {

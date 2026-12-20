@@ -313,6 +313,8 @@ const BARCODE_PRODUCT_FOUND = {
 };
 
 export const handlers = [
+  // Settings landing shows the backend build version from /health.
+  http.get("/api/health", () => HttpResponse.json({ version: "test" })),
   // --- Barcode product lookup (SCAN-10) ---
   http.get("/api/barcode/:barcode", ({ params }) => {
     const barcode = String(params.barcode);

@@ -90,7 +90,10 @@ for (const chunk of Object.keys(budgets)) {
 for (const name of files) {
   const chunk = chunkForFile(name);
   if (!chunk || !(chunk in budgets)) continue; // ignored / unbudgeted
-  const gz = gzipSync(readFileSync(resolve(ASSETS_DIR, name))).length;
+  // Explicit level: bun 1.5's zlib default compresses ~1% worse than node's,
+  // which alone pushed `messages` over its ceiling. Level 9 measures the same
+  // under both runtimes (and approximates what nginx/CDN gzip_static serves).
+  const gz = gzipSync(readFileSync(resolve(ASSETS_DIR, name)), { level: 9 }).length;
   seen[chunk] = true;
   if (chunk === "messages") {
     measured[chunk] = Math.max(measured[chunk], gz); // per-locale: largest single
