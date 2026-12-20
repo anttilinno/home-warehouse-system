@@ -489,7 +489,15 @@ describe("ItemsListPage", () => {
       ),
       http.get("/api/workspaces/:wsId/categories", () =>
         HttpResponse.json({
-          items: [{ id: "cat-tools", name: "Tools", workspace_id: "ws-A" }],
+          items: [
+            { id: "cat-tools", name: "Tools", workspace_id: "ws-A" },
+            {
+              id: "cat-old",
+              name: "Old stuff",
+              workspace_id: "ws-A",
+              is_archived: true,
+            },
+          ],
         }),
       ),
       http.patch(
@@ -510,6 +518,9 @@ describe("ItemsListPage", () => {
     const dialog = await screen.findByRole("dialog");
     const move = within(dialog).getByRole("button", { name: /^move$/i });
     expect(move).toBeDisabled();
+    expect(
+      within(dialog).queryByRole("option", { name: /old stuff/i }),
+    ).not.toBeInTheDocument();
     await user.selectOptions(
       within(dialog).getByRole("combobox", { name: /category/i }),
       "cat-tools",

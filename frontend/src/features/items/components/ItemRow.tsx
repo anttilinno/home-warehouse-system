@@ -90,7 +90,7 @@ export function ItemRow({
         >
           <span aria-hidden="true">{pinned ? "★" : "☆"}</span>
         </button>
-        {item.name}
+        <span>{item.name}</span>
       </td>
       {/* SKU stands in for the second sort header column. */}
       <td className="mono">{item.sku}</td>

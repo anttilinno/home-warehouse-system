@@ -83,6 +83,13 @@ export function ItemsListPage() {
     () => flattenCategoryTree(categoryTree),
     [categoryTree],
   );
+  // The move dialog offers live categories only (as the item form does).
+  const moveOptions = useMemo(() => {
+    const archived = new Set(
+      categoryRows.filter((c) => c.is_archived).map((c) => c.id),
+    );
+    return categoryOptions.filter((o) => !archived.has(o.value));
+  }, [categoryRows, categoryOptions]);
   const filterDefs = useMemo<FilterDef[]>(
     () => [
       {
@@ -364,7 +371,7 @@ export function ItemsListPage() {
       <MoveCategoryDialog
         open={moveOpen}
         count={selectedCount}
-        options={categoryOptions}
+        options={moveOptions}
         onConfirm={confirmMove}
         onClose={() => setMoveOpen(false)}
       />
