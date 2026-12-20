@@ -12,6 +12,7 @@ import { DashboardSideRail } from "./components/DashboardSideRail";
 import { DashboardStatTiles } from "./components/DashboardStatTiles";
 import { RecentActivityCard } from "./components/RecentActivityCard";
 import { HudRow } from "./components/HudRow";
+import { PinnedItemsCard } from "@/features/items/components/PinnedItemsCard";
 
 // Retro-os dashboard (sketch 006): the stat tiles (DashboardStatTiles) + the
 // recent-activity card (RecentActivityCard) over real DashboardStats +
@@ -86,6 +87,8 @@ export function DashboardPage() {
         <div className="mb-sp-5">
           <HudRow stats={s} />
         </div>
+
+        <PinnedItemsCard />
 
         <RecentActivityCard data={activity.data} isError={activity.isError} />
       </div>

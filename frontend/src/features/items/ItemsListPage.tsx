@@ -21,6 +21,7 @@ import { photosApi } from "@/lib/api/photos";
 import type { Item } from "@/lib/types";
 import { useItemsQuery } from "./hooks/useItemsQuery";
 import { useItemMutations } from "./hooks/useItemMutations";
+import { useFavoriteItems } from "./hooks/useFavoriteItems";
 import { ItemsResults } from "./components/ItemsResults";
 import { InventoryScopeTabs } from "./components/InventoryScopeTabs";
 import { ItemsBulkBar } from "./components/ItemsBulkBar";
@@ -59,6 +60,7 @@ export function ItemsListPage() {
   const archiveItem = archive.mutate;
   const restoreItem = restore.mutate;
   const deleteItem = del.mutate;
+  const favorites = useFavoriteItems();
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const totalPages = data?.total_pages ?? 1;
@@ -311,6 +313,8 @@ export function ItemsListPage() {
                 ctrlKey: false,
                 shiftKey: false,
               }),
+            isPinned: favorites.isPinned,
+            onTogglePin: favorites.toggle,
           }}
         />
       </Window>

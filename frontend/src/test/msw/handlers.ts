@@ -409,6 +409,9 @@ export const handlers = [
   // via `server.use(...)`.
 
   // Favorites (F1) + per-entity activity (F2): empty by default.
+  http.get("/api/workspaces/:wsId/favorites", () =>
+    HttpResponse.json({ items: [] }),
+  ),
   http.get("/api/workspaces/:wsId/activity/:type/:id", () =>
     HttpResponse.json({ items: [] }),
   ),

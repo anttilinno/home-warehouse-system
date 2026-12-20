@@ -428,4 +428,38 @@ describe("ItemDetailPage", () => {
     expect(screen.getAllByText("Bob")).toHaveLength(2);
     expect(screen.getByText("Alice")).toBeInTheDocument();
   });
+
+  it("PIN toggles the item favorite and reflects the pinned state", async () => {
+    const user = userEvent.setup();
+    installHandlers({ item: makeItem() });
+    let pinned = false;
+    let body: unknown;
+    server.use(
+      http.get("/api/workspaces/:wsId/favorites", () =>
+        HttpResponse.json({
+          items: pinned
+            ? [
+                {
+                  id: "f-1",
+                  favorite_type: "ITEM",
+                  item_id: ID,
+                  created_at: "",
+                },
+              ]
+            : [],
+        }),
+      ),
+      http.post("/api/workspaces/:wsId/favorites", async ({ request }) => {
+        body = await request.json();
+        pinned = !pinned;
+        return HttpResponse.json({ added: pinned });
+      }),
+    );
+    renderDetail();
+    const pin = await screen.findByRole("button", { name: /^pin$/i });
+    expect(pin).toHaveAttribute("aria-pressed", "false");
+    await user.click(pin);
+    expect(body).toEqual({ favorite_type: "ITEM", target_id: ID });
+    await waitFor(() => expect(pin).toHaveAttribute("aria-pressed", "true"));
+  });
 });

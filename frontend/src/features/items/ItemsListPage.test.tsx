@@ -459,4 +459,24 @@ describe("ItemsListPage", () => {
     renderPage(["/items?q=zzz"]);
     expect(await screen.findByText(/no matches/i)).toBeInTheDocument();
   });
+  it("row star toggles the item pin without navigating", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    server.use(
+      http.get("/api/workspaces/:wsId/items", () =>
+        HttpResponse.json(listOf([makeItem(1)])),
+      ),
+      http.post("/api/workspaces/:wsId/favorites", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ added: true });
+      }),
+    );
+    renderPage();
+    await screen.findByText("Item 1");
+    await user.click(screen.getByRole("button", { name: /^pin$/i }));
+    await waitFor(() =>
+      expect(body).toEqual({ favorite_type: "ITEM", target_id: "it-1" }),
+    );
+    expect(screen.queryByText("DETAIL PAGE")).not.toBeInTheDocument();
+  });
 });
