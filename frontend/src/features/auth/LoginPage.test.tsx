@@ -97,6 +97,13 @@ describe("LoginPage", () => {
     expect(calls).toBe(0);
   });
 
+  it("links to /forgot-password", () => {
+    renderLogin();
+    expect(
+      screen.getByRole("link", { name: /forgot password/i }),
+    ).toHaveAttribute("href", "/forgot-password");
+  });
+
   it("shows the wrong-credentials band on a 401, does not navigate", async () => {
     server.use(
       http.post(LOGIN, () =>
