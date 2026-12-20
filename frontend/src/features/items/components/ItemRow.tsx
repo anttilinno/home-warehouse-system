@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
   BevelButton,
   PixelIcon,
@@ -14,6 +14,8 @@ export interface ItemRowActions {
   onRestore: (id: string) => void;
   onRequestDelete: (item: Item) => void;
   onToggleSelect: (id: string) => void;
+  isPinned: (id: string) => boolean;
+  onTogglePin: (id: string) => void;
 }
 
 // Phase 7 refactor — one items list row. Extracted verbatim from ItemsListPage
@@ -31,10 +33,14 @@ export function ItemRow({
   onRestore,
   onRequestDelete,
   onToggleSelect,
+  isPinned,
+  onTogglePin,
 }: Readonly<
   { item: Item; selected: boolean; categoryName?: string } & ItemRowActions
 >) {
+  const { t } = useLingui();
   const archived = item.is_archived ?? false;
+  const pinned = isPinned(item.id);
 
   return (
     <tr
@@ -67,7 +73,25 @@ export function ItemRow({
           </span>
         )}
       </td>
-      <td className="font-semibold">{item.name}</td>
+      <td className="font-semibold">
+        {/* Pin toggle (F1): its own control, so it stops the row navigate. A
+            constant label + aria-pressed (not "Pin <name>") keeps the row's
+            name-labelled checkbox the only control matching the item name. */}
+        <button
+          type="button"
+          aria-label={t`Pin`}
+          aria-pressed={pinned}
+          title={pinned ? t`Unpin` : t`Pin`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onTogglePin(item.id);
+          }}
+          className={`mr-sp-1 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink ${pinned ? "text-fg-ink" : "text-fg-faint"}`}
+        >
+          <span aria-hidden="true">{pinned ? "★" : "☆"}</span>
+        </button>
+        <span>{item.name}</span>
+      </td>
       {/* SKU stands in for the second sort header column. */}
       <td className="mono">{item.sku}</td>
       <td className={categoryName ? "" : "text-fg-muted"}>

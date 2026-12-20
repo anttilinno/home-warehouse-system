@@ -390,4 +390,76 @@ describe("ItemDetailPage", () => {
     await user.click(screen.getByRole("button", { name: /^edit$/i }));
     expect(await screen.findByText("EDIT PAGE")).toBeInTheDocument();
   });
+  it("HISTORY tab lists the item's changes with actor, archive and restore", async () => {
+    const user = userEvent.setup();
+    installHandlers({ item: makeItem() });
+    let requestedPath = "";
+    const row = (id: string, action: string, user_name?: string) => ({
+      id,
+      workspace_id: WS,
+      action,
+      entity_type: "ITEM",
+      entity_id: ID,
+      entity_name: "",
+      metadata: user_name ? { user_name } : undefined,
+      occurred_at: "2026-06-01T00:00:00Z",
+    });
+    server.use(
+      http.get("/api/workspaces/:wsId/activity/:type/:id", ({ request }) => {
+        requestedPath = new URL(request.url).pathname;
+        // Newest first: restored ← archived ← edited ← created.
+        return HttpResponse.json({
+          items: [
+            row("a4", "CREATE", "Bob"),
+            row("a3", "DELETE", "Bob"),
+            row("a2", "UPDATE", "Alice"),
+            row("a1", "CREATE"),
+          ],
+        });
+      }),
+    );
+    renderDetail();
+    await user.click(await screen.findByRole("tab", { name: /history/i }));
+    expect(await screen.findByText("RESTORED")).toBeInTheDocument();
+    expect(requestedPath).toBe(`/api/workspaces/${WS}/activity/ITEM/${ID}`);
+    expect(screen.getByText("ARCHIVED")).toBeInTheDocument();
+    expect(screen.getByText("UPDATED")).toBeInTheDocument();
+    expect(screen.getByText("CREATED")).toBeInTheDocument();
+    expect(screen.getAllByText("Bob")).toHaveLength(2);
+    expect(screen.getByText("Alice")).toBeInTheDocument();
+  });
+
+  it("PIN toggles the item favorite and reflects the pinned state", async () => {
+    const user = userEvent.setup();
+    installHandlers({ item: makeItem() });
+    let pinned = false;
+    let body: unknown;
+    server.use(
+      http.get("/api/workspaces/:wsId/favorites", () =>
+        HttpResponse.json({
+          items: pinned
+            ? [
+                {
+                  id: "f-1",
+                  favorite_type: "ITEM",
+                  item_id: ID,
+                  created_at: "",
+                },
+              ]
+            : [],
+        }),
+      ),
+      http.post("/api/workspaces/:wsId/favorites", async ({ request }) => {
+        body = await request.json();
+        pinned = !pinned;
+        return HttpResponse.json({ added: pinned });
+      }),
+    );
+    renderDetail();
+    const pin = await screen.findByRole("button", { name: /^pin$/i });
+    expect(pin).toHaveAttribute("aria-pressed", "false");
+    await user.click(pin);
+    expect(body).toEqual({ favorite_type: "ITEM", target_id: ID });
+    await waitFor(() => expect(pin).toHaveAttribute("aria-pressed", "true"));
+  });
 });

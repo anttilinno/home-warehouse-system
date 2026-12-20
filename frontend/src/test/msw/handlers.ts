@@ -408,6 +408,14 @@ export const handlers = [
   // `$schema` key is omitted (tests ignore it — Pitfall 7). Per-case overrides
   // via `server.use(...)`.
 
+  // Favorites (F1) + per-entity activity (F2): empty by default.
+  http.get("/api/workspaces/:wsId/favorites", () =>
+    HttpResponse.json({ items: [] }),
+  ),
+  http.get("/api/workspaces/:wsId/activity/:type/:id", () =>
+    HttpResponse.json({ items: [] }),
+  ),
+
   // Item list / by-barcode (specific routes registered BEFORE :id catch-all).
   http.get("/api/workspaces/:wsId/items/by-barcode/:code", ({ params }) =>
     HttpResponse.json({ ...ITEM, barcode: String(params.code) }),
