@@ -12,7 +12,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/notification"
 	"github.com/antti/home-warehouse/go-backend/internal/infra/queries"
 	"github.com/antti/home-warehouse/go-backend/internal/infra/webpush"
 )
@@ -100,7 +99,15 @@ func (p *MaintenanceReminderProcessor) ProcessTask(ctx context.Context, t *asynq
 		"is_overdue":   payload.IsOverdue,
 	})
 
-	pushUserIDs := p.createMemberNotifications(ctx, q, members, payload, title, body, metadata)
+	pushUserIDs := createDedupedNotifications(ctx, q, members, dedupedNotification{
+		WorkspaceID: payload.WorkspaceID,
+		PrefKey:     maintenancePrefKey,
+		Type:        queries.AuthNotificationTypeEnumMAINTENANCEDUE,
+		DedupeKey:   payload.DedupeKey(),
+		Title:       title,
+		Body:        body,
+		Metadata:    metadata,
+	})
 
 	if len(pushUserIDs) > 0 && p.pushSender != nil && p.pushSender.IsEnabled() {
 		tag := "maintenance-due"
@@ -113,7 +120,7 @@ func (p *MaintenanceReminderProcessor) ProcessTask(ctx context.Context, t *asynq
 			Icon:  "/icon-192.png",
 			Badge: "/favicon-32x32.png",
 			Tag:   tag,
-			URL:   fmt.Sprintf("/dashboard/items/%s", payload.ItemID),
+			URL:   fmt.Sprintf("/items/%s", payload.ItemID),
 			Data: map[string]interface{}{
 				"type":         "maintenance_reminder",
 				"schedule_id":  payload.ScheduleID.String(),
@@ -129,54 +136,6 @@ func (p *MaintenanceReminderProcessor) ProcessTask(ctx context.Context, t *asynq
 
 	log.Printf("Maintenance reminder processed for schedule %s", payload.ScheduleID)
 	return nil
-}
-
-// createMemberNotifications creates an in-app maintenance notification for each
-// eligible workspace member — notifications enabled for the user and not already
-// sent for this schedule occurrence (dedupe) — and returns the users that should
-// also receive a push. Per-user failures are logged and skipped.
-func (p *MaintenanceReminderProcessor) createMemberNotifications(ctx context.Context, q *queries.Queries, members []queries.ListWorkspaceMembersByRoleRow, payload MaintenanceReminderPayload, title, body string, metadata []byte) []uuid.UUID {
-	var pushUserIDs []uuid.UUID
-	for _, m := range members {
-		enabled, err := userPrefEnabled(ctx, q, m.UserID, maintenancePrefKey)
-		if err != nil {
-			log.Printf("Failed to load notification preferences for user %s: %v", m.UserID, err)
-			continue
-		}
-		if !enabled {
-			continue
-		}
-
-		// Dedupe: one notification per schedule occurrence per user.
-		count, err := q.CountNotificationsByDedupeKey(ctx, queries.CountNotificationsByDedupeKeyParams{
-			UserID:           m.UserID,
-			NotificationType: queries.AuthNotificationTypeEnumMAINTENANCEDUE,
-			DedupeKey:        payload.DedupeKey(),
-		})
-		if err != nil {
-			log.Printf("Failed dedupe check for user %s: %v", m.UserID, err)
-			continue
-		}
-		if count > 0 {
-			continue
-		}
-
-		wsID := pgtype.UUID{Bytes: payload.WorkspaceID, Valid: true}
-		if _, err := q.CreateNotification(ctx, queries.CreateNotificationParams{
-			ID:               uuid.New(),
-			UserID:           m.UserID,
-			WorkspaceID:      wsID,
-			NotificationType: queries.AuthNotificationTypeEnum(notification.TypeMaintenanceDue),
-			Title:            title,
-			Message:          body,
-			Metadata:         metadata,
-		}); err != nil {
-			log.Printf("Failed to create maintenance notification for user %s: %v", m.UserID, err)
-			continue
-		}
-		pushUserIDs = append(pushUserIDs, m.UserID)
-	}
-	return pushUserIDs
 }
 
 // maintenanceMessage builds the notification title/body for a payload.

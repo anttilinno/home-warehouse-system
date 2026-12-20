@@ -143,6 +143,9 @@ services:
       GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
       GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
       GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+      VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
+      VAPID_PRIVATE_KEY: "${VAPID_PRIVATE_KEY:-}"
+      VAPID_SUBSCRIBER: "${VAPID_SUBSCRIBER:-}"
     volumes:
       - photo-storage:/data/photos
     healthcheck:
@@ -193,6 +196,9 @@ services:
       DATABASE_URL: "postgresql://wh:wh@postgres-prod:5432/warehouse?sslmode=disable"
       REDIS_URL: "redis:6379"
       PHOTO_STORAGE_DIR: "/data/photos"
+      VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
+      VAPID_PRIVATE_KEY: "${VAPID_PRIVATE_KEY:-}"
+      VAPID_SUBSCRIBER: "${VAPID_SUBSCRIBER:-}"
     volumes:
       - photo-storage:/data/photos
     networks:

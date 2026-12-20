@@ -166,7 +166,7 @@ func (p *RepairReminderProcessor) sendPushNotifications(ctx context.Context, q *
 		Icon:  "/icon-192.png",
 		Badge: "/favicon-32x32.png",
 		Tag:   "repair-reminder",
-		URL:   fmt.Sprintf("/dashboard/inventory/%s", payload.InventoryID),
+		URL:   "/inventory",
 		Data: map[string]interface{}{
 			"type":          "repair_reminder",
 			"repair_log_id": payload.RepairLogID.String(),

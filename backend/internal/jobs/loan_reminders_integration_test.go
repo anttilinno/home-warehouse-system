@@ -12,8 +12,11 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/require"
+
+	"github.com/antti/home-warehouse/go-backend/internal/infra/queries"
 )
 
 func getTestPoolForLoans(t *testing.T) *pgxpool.Pool {
@@ -165,7 +168,9 @@ func TestLoanReminderScheduler_FindsLoansNeedingReminder(t *testing.T) {
 	require.GreaterOrEqual(t, count, 1, "should find at least one loan needing reminder")
 }
 
-func TestLoanReminderScheduler_IgnoresLoansWithoutEmail(t *testing.T) {
+// A borrower without an email must still produce a reminder: the workspace
+// admin push does not depend on the borrower having an address.
+func TestListLoansNeedingReminder_IncludesLoansWithoutEmail(t *testing.T) {
 	pool := getTestPoolForLoans(t)
 	ctx := context.Background()
 
@@ -236,18 +241,16 @@ func TestLoanReminderScheduler_IgnoresLoansWithoutEmail(t *testing.T) {
 	`, loanID, workspaceID, inventoryID, borrowerID, dueDate)
 	require.NoError(t, err)
 
-	// Verify this loan is NOT found by the reminder query (no email)
-	var count int
-	err = pool.QueryRow(ctx, `
-		SELECT COUNT(*) FROM warehouse.loans l
-		JOIN warehouse.borrowers b ON l.borrower_id = b.id
-		WHERE l.id = $1
-		AND l.returned_at IS NULL
-		AND l.due_date <= NOW() + INTERVAL '3 days'
-		AND b.email IS NOT NULL AND b.email != ''
-	`, loanID).Scan(&count)
+	loans, err := queries.New(pool).ListLoansNeedingReminder(ctx, pgtype.Date{Time: time.Now().AddDate(0, 0, 3), Valid: true})
 	require.NoError(t, err)
-	require.Equal(t, 0, count, "should not find loans without borrower email")
+	found := false
+	for _, l := range loans {
+		if l.ID == loanID {
+			found = true
+			require.Nil(t, l.BorrowerEmail)
+		}
+	}
+	require.True(t, found, "loan whose borrower has no email must still need a reminder")
 }
 
 func TestLoanReminderProcessor_WithMockEmailSender_Integration(t *testing.T) {

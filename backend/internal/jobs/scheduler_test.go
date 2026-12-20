@@ -5,11 +5,35 @@ import (
 	"testing"
 	"time"
 
+	"github.com/hibiken/asynq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/antti/home-warehouse/go-backend/internal/jobs"
 )
+
+// =============================================================================
+// Handler routing
+// =============================================================================
+
+// asynq's ServeMux matches by longest prefix: every periodic ":schedule" task
+// must hit its own fan-out handler, not the per-row processor (which would get
+// a nil payload, fail to unmarshal, and silently send nothing).
+func TestRegisterHandlers_ScheduleTasksRouteToFanOut(t *testing.T) {
+	s := jobs.NewScheduler(nil, jobs.DefaultSchedulerConfig("localhost:0"))
+	t.Cleanup(func() { _ = s.Client().Close() })
+	mux := s.RegisterHandlers(nil, nil, jobs.DefaultCleanupConfig(), nil)
+
+	for _, task := range []*asynq.Task{
+		jobs.NewScheduleLoanRemindersTask(),
+		jobs.NewScheduleRepairRemindersTask(),
+		jobs.NewScheduleExpiryRemindersTask(),
+		jobs.NewScheduleMaintenanceRemindersTask(),
+	} {
+		_, pattern := mux.Handler(task)
+		assert.Equal(t, task.Type(), pattern, "schedule task %q routed to the wrong handler", task.Type())
+	}
+}
 
 // =============================================================================
 // SchedulerConfig Tests

@@ -139,46 +139,15 @@ func (p *ExpiryReminderProcessor) ProcessTask(ctx context.Context, t *asynq.Task
 		"window_days":  payload.WindowDays,
 	})
 
-	var pushUserIDs []uuid.UUID
-	for _, m := range members {
-		enabled, err := userPrefEnabled(ctx, q, m.UserID, expiryPrefKey)
-		if err != nil {
-			log.Printf("Failed to load notification preferences for user %s: %v", m.UserID, err)
-			continue
-		}
-		if !enabled {
-			continue
-		}
-
-		// Dedupe: one notification per inventory row per window per user.
-		count, err := q.CountNotificationsByDedupeKey(ctx, queries.CountNotificationsByDedupeKeyParams{
-			UserID:           m.UserID,
-			NotificationType: queries.AuthNotificationTypeEnum(notifType),
-			DedupeKey:        payload.DedupeKey(),
-		})
-		if err != nil {
-			log.Printf("Failed dedupe check for user %s: %v", m.UserID, err)
-			continue
-		}
-		if count > 0 {
-			continue
-		}
-
-		wsID := pgtype.UUID{Bytes: payload.WorkspaceID, Valid: true}
-		if _, err := q.CreateNotification(ctx, queries.CreateNotificationParams{
-			ID:               uuid.New(),
-			UserID:           m.UserID,
-			WorkspaceID:      wsID,
-			NotificationType: queries.AuthNotificationTypeEnum(notifType),
-			Title:            title,
-			Message:          body,
-			Metadata:         metadata,
-		}); err != nil {
-			log.Printf("Failed to create expiry notification for user %s: %v", m.UserID, err)
-			continue
-		}
-		pushUserIDs = append(pushUserIDs, m.UserID)
-	}
+	pushUserIDs := createDedupedNotifications(ctx, q, members, dedupedNotification{
+		WorkspaceID: payload.WorkspaceID,
+		PrefKey:     expiryPrefKey,
+		Type:        queries.AuthNotificationTypeEnum(notifType),
+		DedupeKey:   payload.DedupeKey(),
+		Title:       title,
+		Body:        body,
+		Metadata:    metadata,
+	})
 
 	// Web push to exactly the users that received a fresh in-app
 	// notification (push therefore inherits both the preference toggle and
@@ -190,7 +159,7 @@ func (p *ExpiryReminderProcessor) ProcessTask(ctx context.Context, t *asynq.Task
 			Icon:  "/icon-192.png",
 			Badge: "/favicon-32x32.png",
 			Tag:   "expiry-" + payload.Kind,
-			URL:   "/dashboard/inventory",
+			URL:   "/inventory/expiring",
 			Data: map[string]interface{}{
 				"type":         "expiry_reminder",
 				"inventory_id": payload.InventoryID.String(),
@@ -220,6 +189,66 @@ func expiryMessage(payload ExpiryReminderPayload) (title, body string) {
 	title = "Item Expiring Soon"
 	body = fmt.Sprintf("%s expires on %s", payload.ItemName, dateStr)
 	return title, body
+}
+
+// dedupedNotification is one in-app notification that every eligible
+// workspace member should receive at most once (keyed by DedupeKey, which the
+// caller must also put in Metadata as "dedupe_key").
+type dedupedNotification struct {
+	WorkspaceID uuid.UUID
+	PrefKey     string
+	Type        queries.AuthNotificationTypeEnum
+	DedupeKey   string
+	Title       string
+	Body        string
+	Metadata    []byte
+}
+
+// createDedupedNotifications creates n for each member that has n.PrefKey
+// enabled and has not already received a notification with n.DedupeKey, and
+// returns those users: the push audience, so push inherits both the
+// preference toggle and the send-once semantics. Per-user failures are logged
+// and skipped.
+func createDedupedNotifications(ctx context.Context, q *queries.Queries, members []queries.ListWorkspaceMembersByRoleRow, n dedupedNotification) []uuid.UUID {
+	var userIDs []uuid.UUID
+	for _, m := range members {
+		enabled, err := userPrefEnabled(ctx, q, m.UserID, n.PrefKey)
+		if err != nil {
+			log.Printf("Failed to load notification preferences for user %s: %v", m.UserID, err)
+			continue
+		}
+		if !enabled {
+			continue
+		}
+
+		count, err := q.CountNotificationsByDedupeKey(ctx, queries.CountNotificationsByDedupeKeyParams{
+			UserID:           m.UserID,
+			NotificationType: n.Type,
+			DedupeKey:        n.DedupeKey,
+		})
+		if err != nil {
+			log.Printf("Failed dedupe check for user %s: %v", m.UserID, err)
+			continue
+		}
+		if count > 0 {
+			continue
+		}
+
+		if _, err := q.CreateNotification(ctx, queries.CreateNotificationParams{
+			ID:               uuid.New(),
+			UserID:           m.UserID,
+			WorkspaceID:      pgtype.UUID{Bytes: n.WorkspaceID, Valid: true},
+			NotificationType: n.Type,
+			Title:            n.Title,
+			Message:          n.Body,
+			Metadata:         n.Metadata,
+		}); err != nil {
+			log.Printf("Failed to create %s notification for user %s: %v", n.Type, m.UserID, err)
+			continue
+		}
+		userIDs = append(userIDs, m.UserID)
+	}
+	return userIDs
 }
 
 // userPrefEnabled reports whether the given notification preference key is

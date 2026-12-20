@@ -608,8 +608,7 @@ JOIN warehouse.borrowers b ON l.borrower_id = b.id
 JOIN warehouse.inventory inv ON l.inventory_id = inv.id
 JOIN warehouse.items it ON inv.item_id = it.id
 WHERE l.returned_at IS NULL 
-  AND l.due_date <= $1 
-  AND b.email IS NOT NULL
+  AND l.due_date <= $1
 ORDER BY l.due_date ASC
 `
 
@@ -626,8 +625,9 @@ type ListLoansNeedingReminderRow struct {
 	Sku           string      `json:"sku"`
 }
 
-// Lists loans that are due within the specified date and have borrowers with email addresses.
-// Used by the background job to send reminder notifications.
+// Lists open loans due on or before the specified date (including overdue).
+// Used by the background job to send reminder notifications; the borrower
+// email is optional (only the borrower email reminder needs it).
 func (q *Queries) ListLoansNeedingReminder(ctx context.Context, dueDate pgtype.Date) ([]ListLoansNeedingReminderRow, error) {
 	rows, err := q.db.Query(ctx, listLoansNeedingReminder, dueDate)
 	if err != nil {
