@@ -65,11 +65,13 @@ export function ShortcutChip({
       <span className="inline-flex items-center justify-center border border-border-ink bg-bg-panel-2 px-1 font-mono text-12 font-semibold">
         {shortcutKey}
       </span>
-      <span
-        className={`font-body text-11 font-bold uppercase tracking-10 ${labelClassName}`}
-      >
-        {label}
-      </span>
+      {label && (
+        <span
+          className={`font-body text-11 font-bold uppercase tracking-10 ${labelClassName}`}
+        >
+          {label}
+        </span>
+      )}
     </button>
   );
 }

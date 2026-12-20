@@ -80,7 +80,8 @@ export function F1HelpDialog({
           <Row
             key={row.shortcutKey}
             shortcutKey={row.shortcutKey}
-            label={row.shortcutKey}
+            // Keycap only — the description column already says what it does.
+            label=""
             onActivate={() => {}}
             description={row.description}
           />
@@ -105,7 +106,8 @@ export function F1HelpDialog({
             <Row
               key={s.key}
               shortcutKey={s.key}
-              label={s.label}
+              label=""
+              title={s.label}
               danger={s.danger}
               onActivate={() => {
                 s.action();
@@ -140,12 +142,14 @@ function Group({
 function Row({
   shortcutKey,
   label,
+  title,
   description,
   danger,
   onActivate,
 }: Readonly<{
   shortcutKey: string;
   label: string;
+  title?: string;
   description: ReactNode;
   danger?: boolean;
   onActivate: () => void;
@@ -155,6 +159,7 @@ function Row({
       <ShortcutChip
         shortcutKey={shortcutKey}
         label={label}
+        title={title}
         danger={danger}
         onActivate={onActivate}
       />
