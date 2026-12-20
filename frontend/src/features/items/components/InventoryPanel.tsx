@@ -1,3 +1,4 @@
+import type { MessageDescriptor } from "@lingui/core";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -13,6 +14,7 @@ import {
   STATUS_VARIANT,
 } from "@/features/inventory/inventoryEnums";
 import type { Inventory } from "@/lib/types";
+import { daysFromToday, inDaysLabel } from "@/lib/utils/days";
 
 // Phase 7b Plan 05 — the real per-item inventory panel (INV-08). Replaces the
 // Phase 7 `InventoryPanelStub` AT THE EXACT side-rail slot (UI-SPEC §7) without
@@ -40,29 +42,14 @@ const BEVEL_LINK =
   "inline-flex cursor-pointer items-center justify-center gap-sp-2 border-2 border-border-ink px-[8px] py-[2px] font-body text-11 font-semibold uppercase tracking-4 bg-bg-panel text-fg-ink bevel-raised-ink hover:brightness-103 active:translate-x-px active:translate-y-px active:bg-bg-pressed active:bevel-pressed";
 
 /** Format an RFC3339 date to a days-ahead chip (UI-SPEC §5 near/past rule). */
-function expiryChip(iso: string): {
-  label: string;
-  past: boolean;
-  title: string;
-} | null {
-  const target = new Date(iso);
-  if (Number.isNaN(target.getTime())) return null;
-  const today = new Date();
-  const msPerDay = 24 * 60 * 60 * 1000;
-  // Normalize both to UTC midnight so a same-day expiry reads `in 0d`.
-  const t0 = Date.UTC(
-    today.getUTCFullYear(),
-    today.getUTCMonth(),
-    today.getUTCDate(),
-  );
-  const t1 = Date.UTC(
-    target.getUTCFullYear(),
-    target.getUTCMonth(),
-    target.getUTCDate(),
-  );
-  const days = Math.round((t1 - t0) / msPerDay);
+function expiryChip(
+  t: (d: MessageDescriptor) => string,
+  iso: string,
+): { label: string; past: boolean; title: string } | null {
+  const days = daysFromToday(iso);
+  if (days === null) return null;
   const past = days < 0;
-  const label = past ? `⚠ −${Math.abs(days)}d` : `in ${days}d`;
+  const label = past ? `⚠ −${Math.abs(days)}d` : inDaysLabel(t, days);
   return { label, past, title: iso };
 }
 
@@ -181,7 +168,7 @@ export function InventoryPanel({
             path = loc;
           }
           const expiryIso = entry.expiration_date ?? entry.warranty_expires;
-          const chip = expiryIso ? expiryChip(expiryIso) : null;
+          const chip = expiryIso ? expiryChip(t, expiryIso) : null;
           return (
             <li
               key={entry.id}

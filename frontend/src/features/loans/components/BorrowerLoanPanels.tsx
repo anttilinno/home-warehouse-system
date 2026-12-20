@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "react-router";
 import {
   Window,
@@ -9,6 +9,7 @@ import {
 } from "@/components/retro";
 import type { Loan } from "@/lib/types";
 import { useDateFormat } from "@/lib/format";
+import { daysFromToday, dueInLabel } from "@/lib/utils/days";
 import { useBorrowerLoans } from "@/features/loans/hooks/useBorrowerLoans";
 import { loanStatus } from "@/features/loans/loanStatus";
 import { ReturnLoanDialog } from "@/features/loans/components/ReturnLoanDialog";
@@ -122,8 +123,9 @@ function ActiveLoanRow({ loan }: Readonly<ActiveLoanRowProps>) {
  * `⚠ −{n}d` when overdue, neutral `due in {n}d` otherwise.
  */
 function DueChip({ loan }: Readonly<{ loan: Loan }>) {
+  const { t } = useLingui();
   if (!loan.due_date) return null;
-  const days = daysFromNow(loan.due_date);
+  const days = daysFromToday(loan.due_date) ?? 0;
   if (loan.is_overdue) {
     return (
       <StatusPill variant="danger">
@@ -133,7 +135,7 @@ function DueChip({ loan }: Readonly<{ loan: Loan }>) {
   }
   return (
     <span className="font-mono text-12 tabular-nums text-fg-muted">
-      <Trans>due in {Math.max(days, 0)}d</Trans>
+      {dueInLabel(t, Math.max(days, 0))}
     </span>
   );
 }
@@ -190,12 +192,4 @@ function BorrowerLoanHistory({ history }: Readonly<BorrowerLoanHistoryProps>) {
       </ul>
     </Window>
   );
-}
-
-// Display-only day delta for the due chip MAGNITUDE. The overdue DECISION is
-// server-owned (loan.is_overdue) — this number never drives that branch.
-function daysFromNow(iso: string): number {
-  const due = new Date(iso).getTime();
-  if (Number.isNaN(due)) return 0;
-  return Math.round((due - Date.now()) / 86_400_000);
 }

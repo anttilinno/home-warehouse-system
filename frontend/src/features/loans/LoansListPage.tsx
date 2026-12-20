@@ -20,6 +20,7 @@ import type { Loan } from "@/lib/types";
 import { loansToCsvBlob, triggerCsvDownload } from "./loanCsv";
 import { useLoansQuery, type LoansTab } from "./hooks/useLoansQuery";
 import { LoanRowActions } from "./components/LoanRowActions";
+import { daysFromToday, dueInLabel } from "@/lib/utils/days";
 
 // Phase 8 Plan 02 — the /loans tabbed list surface (LOAN-01). Mirrors
 // InventoryListPage's density / FilterBar / RetroTable composition and its
@@ -39,13 +40,6 @@ const TABS: { id: LoansTab; label: ReactNode }[] = [
   { id: "overdue", label: <Trans>OVERDUE</Trans> },
   { id: "history", label: <Trans>HISTORY</Trans> },
 ];
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Whole-day delta from now to a due date (positive = days remaining). */
-function daysUntil(due: string): number {
-  return Math.round((new Date(due).getTime() - Date.now()) / DAY_MS);
-}
 
 function isoDate(value?: string): string {
   return value ? value.slice(0, 10) : "—";
@@ -129,7 +123,7 @@ export function LoansListPage() {
       return <span className="text-fg-muted">—</span>;
     }
     if (loan.is_overdue) {
-      const overdueBy = Math.abs(daysUntil(loan.due_date));
+      const overdueBy = Math.abs(daysFromToday(loan.due_date) ?? 0);
       return (
         <span className="inline-flex items-center gap-[4px] rounded-chip border border-border-ink bg-danger-bg px-sp-2 py-px font-mono text-12 font-bold tabular-nums text-danger">
           <span aria-hidden="true">⚠</span>
@@ -137,10 +131,10 @@ export function LoansListPage() {
         </span>
       );
     }
-    const inDays = daysUntil(loan.due_date);
+    const inDays = daysFromToday(loan.due_date) ?? 0;
     return (
       <span className="font-mono tabular-nums text-fg-muted">
-        {inDays >= 0 ? t`due in ${inDays}d` : t`due ${isoDate(loan.due_date)}`}
+        {inDays >= 0 ? dueInLabel(t, inDays) : t`due ${isoDate(loan.due_date)}`}
       </span>
     );
   }
