@@ -37,7 +37,7 @@ export const STATUS_VARIANT: Record<InventoryStatus, StatusPillVariant> = {
 // Labels are lingui descriptors — render with t(LABEL[x]) (useLingui) or
 // i18n._(LABEL[x]); they are translated at render, not at import.
 export const CONDITION_LABEL: Record<Condition, MessageDescriptor> = {
-  NEW: msg`New`,
+  NEW: msg({ message: "New", context: "condition" }),
   EXCELLENT: msg`Excellent`,
   GOOD: msg`Good`,
   FAIR: msg`Fair`,

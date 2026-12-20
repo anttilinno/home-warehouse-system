@@ -3394,7 +3394,11 @@ msgid "never"
 msgstr "mitte kunagi"
 
 #: src/components/layout/breadcrumbs.tsx
+msgid "New"
+msgstr "Uus"
+
 #: src/features/inventory/inventoryEnums.ts
+msgctxt "condition"
 msgid "New"
 msgstr "Uus"
 
@@ -4159,7 +4163,7 @@ msgstr "Vali teine asukoht või konteiner."
 
 #: src/features/items/components/ItemRow.tsx
 msgid "Pin"
-msgstr "Kinnita"
+msgstr "Lemmikuks"
 
 #: src/features/items/components/PinButton.tsx
 msgid "PIN"
@@ -4167,7 +4171,7 @@ msgstr "KINNITA"
 
 #: src/features/items/components/PinnedItemsCard.tsx
 msgid "Pinned"
-msgstr "Kinnitatud"
+msgstr "Lemmikud"
 
 #: src/components/layout/breadcrumbs.tsx
 #: src/components/layout/Sidebar.tsx
@@ -5522,7 +5526,7 @@ msgstr "Kas ühendada {0} lahti? Sa ei saa enam sellega sisse logida."
 
 #: src/features/items/components/ItemRow.tsx
 msgid "Unpin"
-msgstr "Eemalda kinnitus"
+msgstr "Eemalda lemmikutest"
 
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx

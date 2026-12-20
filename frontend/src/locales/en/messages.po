@@ -3394,7 +3394,11 @@ msgid "never"
 msgstr "never"
 
 #: src/components/layout/breadcrumbs.tsx
+msgid "New"
+msgstr "New"
+
 #: src/features/inventory/inventoryEnums.ts
+msgctxt "condition"
 msgid "New"
 msgstr "New"
 

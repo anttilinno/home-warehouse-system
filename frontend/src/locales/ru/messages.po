@@ -3394,9 +3394,13 @@ msgid "never"
 msgstr "никогда"
 
 #: src/components/layout/breadcrumbs.tsx
-#: src/features/inventory/inventoryEnums.ts
 msgid "New"
 msgstr "Создать"
+
+#: src/features/inventory/inventoryEnums.ts
+msgctxt "condition"
+msgid "New"
+msgstr "Новое"
 
 #: src/features/command-palette/paletteRoutes.ts
 msgid "New borrower"
