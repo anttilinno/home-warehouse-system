@@ -1,4 +1,5 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Link } from "react-router";
 import {
   RetroBadge,
   type RetroBadgeVariant,
@@ -6,10 +7,42 @@ import {
   Window,
 } from "@/components/retro";
 import type { RecentActivity } from "@/lib/types";
+import { actionLabel, entityHref, entityLabel } from "@/lib/entityLabels";
 import { formatRelativeTime } from "../relativeTime";
 
 // Keys match warehouse.activity_action_enum verbatim (CREATE/UPDATE/DELETE/
 // MOVE/LOAN/RETURN — db/schema.sql); the backend returns action unmapped.
+const ENTITY_LINK =
+  "text-fg-ink underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-2";
+
+// The entity cell: translated type with the name as a secondary line, linked to
+// the entity's page — except after a DELETE, when there is nothing to open.
+function EntityCell({ row }: Readonly<{ row: RecentActivity }>) {
+  const { t } = useLingui();
+  const label = entityLabel(t, row.entity_type);
+  const href =
+    row.action.toUpperCase() === "DELETE"
+      ? undefined
+      : entityHref(row.entity_type, row.entity_id);
+  const name = row.entity_name && (
+    <span className="block text-12 text-fg-muted">{row.entity_name}</span>
+  );
+  if (!href) {
+    return (
+      <>
+        <span className="block">{label}</span>
+        {name}
+      </>
+    );
+  }
+  return (
+    <Link to={href} className={`block ${ENTITY_LINK}`}>
+      <span className="block">{label}</span>
+      {name}
+    </Link>
+  );
+}
+
 const ACTION_BADGES: Record<string, RetroBadgeVariant> = {
   CREATE: "ok",
   UPDATE: "warn",
@@ -28,12 +61,9 @@ export function RecentActivityCard({
   data,
   isError,
 }: Readonly<{ data: RecentActivity[] | undefined; isError: boolean }>) {
+  const { t } = useLingui();
   return (
-    <Window
-      title={<Trans>Recent activity</Trans>}
-      actions={<span className="font-mono text-11">limit=10</span>}
-      bodyClassName=""
-    >
+    <Window title={<Trans>Recent activity</Trans>} bodyClassName="">
       {!data && !isError && (
         <p className="p-sp-4 font-mono text-13 text-fg-muted">
           <Trans>Loading…</Trans>
@@ -76,25 +106,15 @@ export function RecentActivityCard({
                       ACTION_BADGES[row.action.toUpperCase()] ?? "neutral"
                     }
                   >
-                    {row.action}
+                    {actionLabel(t, row.action)}
                   </RetroBadge>
                 </td>
-                {/* Entity type with the entity_name folded in as a secondary
-                    line so no data is lost when the Name column is dropped. */}
                 <td>
-                  <span className="block">{row.entity_type}</span>
-                  {row.entity_name && (
-                    <span className="block text-12 text-fg-muted">
-                      {row.entity_name}
-                    </span>
-                  )}
+                  <EntityCell row={row} />
                 </td>
-                {/* Actor: the raw user_id slug (no actor name on the wire —
-                    RecentActivity carries user_id? only). "—" when absent. */}
-                {/* An id slug is noise on a phone-width table; desktop only. */}
-                <td className="mono max-md:hidden">
-                  {row.user_id ? row.user_id.slice(0, 8) : "—"}
-                </td>
+                {/* Actor: the backend joins auth.users for user_name; "—" for
+                    system rows. Desktop only — phone width is tight. */}
+                <td className="max-md:hidden">{row.user_name || "—"}</td>
               </tr>
             ))}
             {data.length === 0 && (

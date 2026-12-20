@@ -45,12 +45,12 @@ func (m *MockRepository) GetInventoryValueByLocation(ctx context.Context, worksp
 	return args.Get(0).([]queries.GetInventoryValueByLocationRow), args.Error(1)
 }
 
-func (m *MockRepository) GetRecentActivity(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.WarehouseActivityLog, error) {
+func (m *MockRepository) GetRecentActivity(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.GetRecentActivityRow, error) {
 	args := m.Called(ctx, workspaceID, limit)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]queries.WarehouseActivityLog), args.Error(1)
+	return args.Get(0).([]queries.GetRecentActivityRow), args.Error(1)
 }
 
 func (m *MockRepository) GetItemsByCondition(ctx context.Context, workspaceID uuid.UUID) ([]queries.GetItemsByConditionRow, error) {
@@ -395,14 +395,19 @@ func TestService_GetRecentActivity(t *testing.T) {
 		mockSetup func(*MockRepository)
 		wantErr   bool
 		wantCount int
+		// wantUserName: the joined auth.users full_name must reach the DTO.
+		wantUserName string
 	}{
 		{
-			testName: "successful get recent activity with user",
-			limit:    10,
+			testName:     "successful get recent activity with user",
+			limit:        10,
+			wantUserName: "Alice Admin",
 			mockSetup: func(m *MockRepository) {
 				entityName := "Test Item"
-				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.WarehouseActivityLog{
+				userName := "Alice Admin"
+				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.GetRecentActivityRow{
 					{
+						UserName:   &userName,
 						ID:         actID,
 						UserID:     pgtype.UUID{Bytes: userID, Valid: true},
 						Action:     queries.WarehouseActivityActionEnum("CREATE"),
@@ -420,7 +425,7 @@ func TestService_GetRecentActivity(t *testing.T) {
 			testName: "successful get recent activity without user",
 			limit:    10,
 			mockSetup: func(m *MockRepository) {
-				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.WarehouseActivityLog{
+				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.GetRecentActivityRow{
 					{
 						ID:         actID,
 						UserID:     pgtype.UUID{Valid: false},
@@ -438,7 +443,7 @@ func TestService_GetRecentActivity(t *testing.T) {
 			testName: "zero limit defaults to 10",
 			limit:    0,
 			mockSetup: func(m *MockRepository) {
-				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.WarehouseActivityLog{}, nil)
+				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.GetRecentActivityRow{}, nil)
 			},
 			wantErr:   false,
 			wantCount: 0,
@@ -467,6 +472,9 @@ func TestService_GetRecentActivity(t *testing.T) {
 			} else {
 				assert.NoError(t, err)
 				assert.Len(t, activities, tt.wantCount)
+				if tt.wantUserName != "" {
+					assert.Equal(t, tt.wantUserName, *activities[0].UserName)
+				}
 			}
 
 			mockRepo.AssertExpectations(t)
@@ -765,7 +773,7 @@ func TestService_GetAnalyticsSummary(t *testing.T) {
 				m.On("GetInventoryValueByLocation", mock.Anything, workspaceID, int32(10)).Return([]queries.GetInventoryValueByLocationRow{}, nil)
 
 				// Recent activity
-				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.WarehouseActivityLog{}, nil)
+				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.GetRecentActivityRow{}, nil)
 
 				// Condition breakdown
 				m.On("GetItemsByCondition", mock.Anything, workspaceID).Return([]queries.GetItemsByConditionRow{}, nil)
@@ -830,7 +838,7 @@ func TestService_GetAnalyticsSummary(t *testing.T) {
 				m.On("GetLoanStats", mock.Anything, workspaceID).Return(queries.GetLoanStatsRow{}, nil)
 				m.On("GetCategoryStats", mock.Anything, workspaceID, int32(10)).Return([]queries.GetCategoryStatsRow{}, nil)
 				m.On("GetInventoryValueByLocation", mock.Anything, workspaceID, int32(10)).Return([]queries.GetInventoryValueByLocationRow{}, nil)
-				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.WarehouseActivityLog{}, nil)
+				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.GetRecentActivityRow{}, nil)
 				m.On("GetItemsByCondition", mock.Anything, workspaceID).Return(nil, errors.New("database error"))
 			},
 			wantErr: true,
@@ -842,7 +850,7 @@ func TestService_GetAnalyticsSummary(t *testing.T) {
 				m.On("GetLoanStats", mock.Anything, workspaceID).Return(queries.GetLoanStatsRow{}, nil)
 				m.On("GetCategoryStats", mock.Anything, workspaceID, int32(10)).Return([]queries.GetCategoryStatsRow{}, nil)
 				m.On("GetInventoryValueByLocation", mock.Anything, workspaceID, int32(10)).Return([]queries.GetInventoryValueByLocationRow{}, nil)
-				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.WarehouseActivityLog{}, nil)
+				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.GetRecentActivityRow{}, nil)
 				m.On("GetItemsByCondition", mock.Anything, workspaceID).Return([]queries.GetItemsByConditionRow{}, nil)
 				m.On("GetItemsByStatus", mock.Anything, workspaceID).Return(nil, errors.New("database error"))
 			},
@@ -855,7 +863,7 @@ func TestService_GetAnalyticsSummary(t *testing.T) {
 				m.On("GetLoanStats", mock.Anything, workspaceID).Return(queries.GetLoanStatsRow{}, nil)
 				m.On("GetCategoryStats", mock.Anything, workspaceID, int32(10)).Return([]queries.GetCategoryStatsRow{}, nil)
 				m.On("GetInventoryValueByLocation", mock.Anything, workspaceID, int32(10)).Return([]queries.GetInventoryValueByLocationRow{}, nil)
-				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.WarehouseActivityLog{}, nil)
+				m.On("GetRecentActivity", mock.Anything, workspaceID, int32(10)).Return([]queries.GetRecentActivityRow{}, nil)
 				m.On("GetItemsByCondition", mock.Anything, workspaceID).Return([]queries.GetItemsByConditionRow{}, nil)
 				m.On("GetItemsByStatus", mock.Anything, workspaceID).Return([]queries.GetItemsByStatusRow{}, nil)
 				m.On("GetTopBorrowers", mock.Anything, workspaceID, int32(5)).Return(nil, errors.New("database error"))

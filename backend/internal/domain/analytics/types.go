@@ -53,6 +53,7 @@ type RecentActivity struct {
 	EntityType string     `json:"entity_type"`
 	EntityID   uuid.UUID  `json:"entity_id"`
 	EntityName *string    `json:"entity_name,omitempty"`
+	UserName   *string    `json:"user_name,omitempty" doc:"Actor's full name; absent for system rows"`
 	CreatedAt  time.Time  `json:"created_at"`
 }
 
