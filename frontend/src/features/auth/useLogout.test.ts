@@ -77,4 +77,74 @@ describe("useLogout (AUTH-12 frontend half)", () => {
     expect(clearMock).toHaveBeenCalledTimes(1);
     expect(navigateMock).toHaveBeenCalledWith("/login", { replace: true });
   });
+
+  describe("push subscription on a shared device", () => {
+    function installSubscribedDevice() {
+      const unsubscribe = vi.fn().mockResolvedValue(true);
+      vi.stubGlobal("PushManager", function PushManager() {});
+      vi.stubGlobal("Notification", {});
+      Object.defineProperty(navigator, "serviceWorker", {
+        configurable: true,
+        value: {
+          getRegistration: vi.fn().mockResolvedValue({
+            pushManager: {
+              getSubscription: vi.fn().mockResolvedValue({
+                endpoint: "https://push.example/abc",
+                unsubscribe,
+              }),
+            },
+          }),
+        },
+      });
+      return unsubscribe;
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      // biome-ignore lint/performance/noDelete: undo the defineProperty stub
+      delete (navigator as { serviceWorker?: unknown }).serviceWorker;
+    });
+
+    it("unsubscribes this device's push before logging out", async () => {
+      const unsubscribe = installSubscribedDevice();
+      let unsubscribed: unknown = null;
+      server.use(
+        http.post("/api/push/unsubscribe", async ({ request }) => {
+          unsubscribed = await request.json();
+          return new HttpResponse(null, { status: 204 });
+        }),
+        http.post(
+          "/api/auth/logout",
+          () => new HttpResponse(null, { status: 204 }),
+        ),
+      );
+
+      const { result } = renderHook(() => useLogout());
+      await result.current();
+
+      expect(unsubscribed).toEqual({ endpoint: "https://push.example/abc" });
+      expect(unsubscribe).toHaveBeenCalled();
+      expect(navigateMock).toHaveBeenCalledWith("/login", { replace: true });
+    });
+
+    it("still logs out when the push unsubscribe fails", async () => {
+      const unsubscribe = installSubscribedDevice();
+      server.use(
+        http.post("/api/push/unsubscribe", () =>
+          HttpResponse.json({ detail: "boom" }, { status: 500 }),
+        ),
+        http.post(
+          "/api/auth/logout",
+          () => new HttpResponse(null, { status: 204 }),
+        ),
+      );
+
+      const { result } = renderHook(() => useLogout());
+      await result.current();
+
+      expect(unsubscribe).toHaveBeenCalled();
+      expect(getRefreshToken()).toBeNull();
+      expect(navigateMock).toHaveBeenCalledWith("/login", { replace: true });
+    });
+  });
 });

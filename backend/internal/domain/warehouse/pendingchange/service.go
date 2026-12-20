@@ -381,7 +381,7 @@ func (s *Service) notifyApproval(ctx context.Context, change *PendingChange, rev
 			Icon:  "/icon-192.png",
 			Badge: "/favicon-32x32.png",
 			Tag:   "change-approved",
-			URL:   "/dashboard/my-changes",
+			URL:   "/my-changes",
 			Data: map[string]interface{}{
 				"type":        "pending_change_approved",
 				"change_id":   change.ID().String(),
@@ -483,7 +483,7 @@ func (s *Service) RejectChange(ctx context.Context, changeID, workspaceID uuid.U
 			Icon:  "/icon-192.png",
 			Badge: "/favicon-32x32.png",
 			Tag:   "change-rejected",
-			URL:   "/dashboard/my-changes",
+			URL:   "/my-changes",
 			Data: map[string]interface{}{
 				"type":        "pending_change_rejected",
 				"change_id":   change.ID().String(),

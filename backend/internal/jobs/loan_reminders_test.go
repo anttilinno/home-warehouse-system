@@ -12,6 +12,8 @@ import (
 	"github.com/hibiken/asynq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/antti/home-warehouse/go-backend/internal/infra/queries"
 )
 
 // =============================================================================
@@ -934,4 +936,49 @@ func TestTypeLoanReminder_NotEqualToOtherTypes(t *testing.T) {
 	assert.NotEqual(t, TypeRepairReminder, TypeLoanReminder)
 	assert.NotEqual(t, TypeCleanupDeletedRecords, TypeLoanReminder)
 	assert.NotEqual(t, TypeCleanupOldActivity, TypeLoanReminder)
+}
+
+// =============================================================================
+// Loan alert dedupe + message
+// =============================================================================
+
+func TestLoanReminderPayload_DedupeKey(t *testing.T) {
+	loanID := uuid.New()
+	due := time.Date(2026, 3, 4, 0, 0, 0, 0, time.UTC)
+	soon := LoanReminderPayload{LoanID: loanID, DueDate: due}
+	overdue := LoanReminderPayload{LoanID: loanID, DueDate: due, IsOverdue: true}
+	extended := LoanReminderPayload{LoanID: loanID, DueDate: due.AddDate(0, 0, 7), IsOverdue: true}
+
+	assert.Equal(t, "loan:"+loanID.String()+":due:2026-03-04", soon.DedupeKey())
+	// Daily runs reuse the key (send once); going overdue or a new due date
+	// opens a fresh slot.
+	assert.Equal(t, soon.DedupeKey(), LoanReminderPayload{LoanID: loanID, DueDate: due}.DedupeKey())
+	assert.NotEqual(t, soon.DedupeKey(), overdue.DedupeKey())
+	assert.NotEqual(t, overdue.DedupeKey(), extended.DedupeKey())
+}
+
+func TestLoanMessage(t *testing.T) {
+	p := LoanReminderPayload{ItemName: "Drill", BorrowerName: "Ann", DueDate: time.Date(2026, 3, 4, 0, 0, 0, 0, time.UTC)}
+	typ, title, body := loanMessage(p)
+	assert.Equal(t, queries.AuthNotificationTypeEnumLOANDUESOON, typ)
+	assert.Equal(t, "Loan Due Soon", title)
+	assert.Equal(t, "Drill borrowed by Ann is due on Mar 4, 2026", body)
+
+	p.IsOverdue = true
+	typ, title, body = loanMessage(p)
+	assert.Equal(t, queries.AuthNotificationTypeEnumLOANOVERDUE, typ)
+	assert.Equal(t, "Loan Overdue", title)
+	assert.Equal(t, "Drill borrowed by Ann was due on Mar 4, 2026", body)
+}
+
+// A borrower without an email is no longer filtered out upstream, so the
+// processor must skip the borrower email rather than send to "".
+func TestLoanReminderProcessor_ProcessTask_SkipsEmailWithoutAddress(t *testing.T) {
+	sender := &mockEmailSender{}
+	processor := NewLoanReminderProcessor(nil, sender, nil)
+	payloadBytes, err := json.Marshal(LoanReminderPayload{LoanID: uuid.New(), ItemName: "Saw", DueDate: time.Now()})
+	require.NoError(t, err)
+
+	require.NoError(t, processor.ProcessTask(context.Background(), asynq.NewTask(TypeLoanReminder, payloadBytes)))
+	assert.Empty(t, sender.sentEmails)
 }

@@ -246,7 +246,9 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 
 	// Initialize web push sender (optional - only if VAPID keys are configured)
 	var pushSender *webpush.Sender
+	var vapidPublicKey string // exposed via /push/status only when sending works
 	if cfg.VAPIDPublicKey != "" && cfg.VAPIDPrivateKey != "" {
+		vapidPublicKey = cfg.VAPIDPublicKey
 		pushSender = webpush.NewSender(
 			cfg.VAPIDPublicKey,
 			cfg.VAPIDPrivateKey,
@@ -509,7 +511,7 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 		notification.RegisterRoutes(protectedAPI, notificationSvc)
 
 		// Register push subscription routes (user-level)
-		pushsubscription.RegisterRoutes(protectedAPI, pushSubscriptionSvc)
+		pushsubscription.RegisterRoutes(protectedAPI, pushSubscriptionSvc, vapidPublicKey)
 
 		// Workspace-scoped routes
 		r.Route("/workspaces/{workspace_id}", func(r chi.Router) {
