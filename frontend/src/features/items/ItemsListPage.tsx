@@ -13,6 +13,7 @@ import {
   retroToast,
 } from "@/components/retro";
 import { useShortcuts } from "@/components/shortcuts";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { useCategoriesQuery } from "@/features/taxonomy/hooks/useCategoriesQuery";
 import type { TreeNode } from "@/features/taxonomy/lib/buildTree";
@@ -49,7 +50,7 @@ function flattenCategoryTree(nodes: TreeNode<Category>[]): FilterOption[] {
 export function ItemsListPage() {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
+  const { currentWorkspaceId: wsId } = useWorkspace();
   const [, setSearchParams] = useSearchParams();
 
   const { data, isLoading, isError, state } = useItemsQuery();
@@ -67,9 +68,6 @@ export function ItemsListPage() {
   const items = useMemo(() => data?.items ?? [], [data]);
   const totalPages = data?.total_pages ?? 1;
   const currentPage = data?.page ?? state.page;
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // ── Filter definitions (the generic filter system). Category is a single-select
   // enum built from the workspace category tree (indented); insured + needs-review
@@ -280,7 +278,7 @@ export function ItemsListPage() {
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
       <Window
-        title={t`ITEMS — ${workspaceName}`}
+        title={<WorkspaceTitle>{t`ITEMS`}</WorkspaceTitle>}
         titlebarVariant="mint"
         bodyClassName=""
         actions={

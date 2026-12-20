@@ -11,6 +11,7 @@ import {
   retroToast,
 } from "@/components/retro";
 import { useShortcuts } from "@/components/shortcuts";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import type { Condition, Inventory, InventoryStatus } from "@/lib/types";
 import {
@@ -41,7 +42,7 @@ export function InventoryListPage() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const [, setSearchParams] = useSearchParams();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
+  const { currentWorkspaceId: wsId } = useWorkspace();
 
   const { updateQuantity, updateStatus, updateCondition, archive, restore } =
     useInventoryMutations();
@@ -52,9 +53,6 @@ export function InventoryListPage() {
   const setCondition = updateCondition.mutate;
   const archiveEntry = archive.mutate;
   const restoreEntry = restore.mutate;
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // ── URL-backed filters + saved views (design 1c). Status/condition are enum
   // defs (client-side); search + committed terms go to the server as ?q.
@@ -144,7 +142,10 @@ export function InventoryListPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`STOCK — ${workspaceName}`} titlebarVariant="mint">
+      <Window
+        title={<WorkspaceTitle>{t`STOCK`}</WorkspaceTitle>}
+        titlebarVariant="mint"
+      >
         <InventoryScopeTabs />
         <ViewBar
           {...viewBar}

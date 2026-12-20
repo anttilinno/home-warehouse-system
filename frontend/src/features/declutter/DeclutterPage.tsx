@@ -12,7 +12,7 @@ import {
   retroToast,
   Window,
 } from "@/components/retro";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import type { DeclutterGroupBy, DeclutterItem } from "@/lib/api/declutter";
 import { formatCents } from "@/lib/utils/money";
 import { declutterToCsvBlob, triggerCsvDownload } from "./declutterCsv";
@@ -77,10 +77,6 @@ function groupRows(
 
 export function DeclutterPage() {
   const { t } = useLingui();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   const [groupBy, setGroupBy] = useState<DeclutterGroupBy>("none");
 
@@ -158,7 +154,7 @@ export function DeclutterPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`DECLUTTER — ${workspaceName}`}>
+      <Window title={<WorkspaceTitle>{t`DECLUTTER`}</WorkspaceTitle>}>
         <div className="flex flex-wrap items-end justify-between gap-sp-2 p-sp-3">
           <div className="w-[200px]">
             <RetroSelect

@@ -15,7 +15,7 @@ import {
   retroToast,
 } from "@/components/retro";
 import { useShortcuts } from "@/components/shortcuts";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import type { Loan } from "@/lib/types";
 import { loansToCsvBlob, triggerCsvDownload } from "./loanCsv";
 import { useLoansQuery, type LoansTab } from "./hooks/useLoansQuery";
@@ -58,12 +58,8 @@ export function LoansListPage() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const [, setSearchParams] = useSearchParams();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
 
   const { items, isLoading, isError, tab } = useLoansQuery();
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // ── URL-backed search + saved views (design 1c). The query + committed terms
   // filter item/borrower name on the client (the endpoint has no search param).
@@ -303,7 +299,10 @@ export function LoansListPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`LOANS — ${workspaceName}`} titlebarVariant="mint">
+      <Window
+        title={<WorkspaceTitle>{t`LOANS`}</WorkspaceTitle>}
+        titlebarVariant="mint"
+      >
         <RetroTabs tabs={tabs} value={tab} onChange={setTab} />
         <div className="mt-sp-3">{tableContent}</div>
       </Window>
