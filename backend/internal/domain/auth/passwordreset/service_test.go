@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -174,6 +175,17 @@ func TestReset_BadOrExpiredTokenLeavesPasswordAlone(t *testing.T) {
 	assert.Empty(t, r.sessions.revoked)
 }
 
+func TestReset_OverlongPasswordDoesNotBurnToken(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	require.NoError(t, r.svc.RequestReset(ctx, "ada@example.com"))
+	token := r.mailedToken(t)
+
+	assert.ErrorIs(t, r.svc.Reset(ctx, token, strings.Repeat("x", 73)), passwordreset.ErrPasswordLength)
+	require.NoError(t, r.svc.Reset(ctx, token, "brandnewpass"), "the link must survive a rejected password")
+	assert.True(t, r.user.CheckPassword("brandnewpass"))
+}
+
 func newHandler(r *rig) *testutil.HandlerTestSetup {
 	setup := testutil.NewHandlerTestSetup()
 	passwordreset.NewHandler(r.svc).RegisterPublicRoutes(setup.API)
@@ -198,8 +210,10 @@ func TestHandler_ResetPassword(t *testing.T) {
 	require.NoError(t, r.svc.RequestReset(context.Background(), "ada@example.com"))
 	token := url.QueryEscape(r.mailedToken(t))
 
-	// Short password is rejected by validation BEFORE the token is consumed.
+	// Short / overlong passwords are rejected BEFORE the token is consumed.
 	rec := setup.Post("/auth/reset-password", `{"token":"`+token+`","password":"short"}`)
+	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
+	rec = setup.Post("/auth/reset-password", `{"token":"`+token+`","password":"`+strings.Repeat("x", 73)+`"}`)
 	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
 
 	rec = setup.Post("/auth/reset-password", `{"token":"`+token+`","password":"brandnewpass"}`)

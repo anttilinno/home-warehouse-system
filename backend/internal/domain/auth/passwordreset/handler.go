@@ -58,6 +58,9 @@ func (h *Handler) resetPassword(ctx context.Context, input *ResetPasswordInput) 
 		return nil, nil
 	case errors.Is(err, ErrInvalidToken):
 		return nil, huma.Error400BadRequest("reset link is invalid or has expired")
+	case errors.Is(err, ErrPasswordLength):
+		// Not 400: the frontend reads 400 as "this link is dead".
+		return nil, huma.Error422UnprocessableEntity(err.Error())
 	default:
 		return nil, appMiddleware.MapDomainError(err)
 	}

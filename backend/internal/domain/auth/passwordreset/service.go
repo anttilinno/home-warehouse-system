@@ -21,8 +21,12 @@ import (
 // TokenTTL is how long a reset link stays valid.
 const TokenTTL = time.Hour
 
-// ErrInvalidToken covers unknown, used and expired tokens alike.
-var ErrInvalidToken = errors.New("invalid or expired reset token")
+var (
+	// ErrInvalidToken covers unknown, used and expired tokens alike.
+	ErrInvalidToken = errors.New("invalid or expired reset token")
+	// ErrPasswordLength: 8 is the app minimum, 72 bytes is bcrypt's cap.
+	ErrPasswordLength = errors.New("password must be 8 to 72 bytes")
+)
 
 // TokenStore persists reset tokens. Only hashes are stored.
 type TokenStore interface {
@@ -91,9 +95,12 @@ func (s *Service) RequestReset(ctx context.Context, email string) error {
 }
 
 // Reset sets a new password from a valid token, burns the token and signs
-// the user out everywhere. The caller must have validated the password length
-// already (the DTO does): a rejected password after Consume would burn the link.
+// the user out everywhere. The password is checked before Consume: a password
+// rejected after it would burn the link.
 func (s *Service) Reset(ctx context.Context, token, newPassword string) error {
+	if n := len(newPassword); n < 8 || n > 72 {
+		return ErrPasswordLength
+	}
 	userID, err := s.tokens.Consume(ctx, session.HashToken(token))
 	if err != nil {
 		return err

@@ -1,8 +1,10 @@
 package email
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -40,4 +42,18 @@ func TestResendSender_ErrorStatus(t *testing.T) {
 	s := NewResendSender("bad", "n", "a@b.test")
 	s.BaseURL = srv.URL
 	assert.Error(t, s.Send(context.Background(), "x@y.test", "s", "b"))
+}
+
+// The body holds the secret reset link: it may reach the log only under DEBUG.
+func TestLogSender_LogsBodyOnlyInDebug(t *testing.T) {
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	defer slog.SetDefault(prev)
+
+	require.NoError(t, LogSender{Debug: false}.Send(context.Background(), "a@b.test", "s", "SECRET-LINK"))
+	assert.NotContains(t, buf.String(), "SECRET-LINK")
+
+	require.NoError(t, LogSender{Debug: true}.Send(context.Background(), "a@b.test", "s", "SECRET-LINK"))
+	assert.Contains(t, buf.String(), "SECRET-LINK")
 }

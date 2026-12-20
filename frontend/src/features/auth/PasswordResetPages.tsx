@@ -121,7 +121,8 @@ export function ForgotPasswordPage() {
 
 const resetSchema = z
   .object({
-    password: z.string().min(8),
+    // 72 = bcrypt's cap (bytes; chars is close enough client-side).
+    password: z.string().min(8).max(72),
     confirm: z.string().min(1),
   })
   .refine((v) => v.password === v.confirm, {
@@ -180,7 +181,7 @@ export function ResetPasswordPage() {
             type="password"
             mono
             autoComplete="new-password"
-            error={errors.password && t`Use at least 8 characters.`}
+            error={errors.password && t`Use 8 to 72 characters.`}
             {...register("password")}
           />
           <RetroInput

@@ -116,9 +116,7 @@ describe("ResetPasswordPage", () => {
     const user = userEvent.setup();
     renderAt("/reset-password?token=abc123");
     await fill(user, "short");
-    expect(
-      await screen.findByText(/at least 8 characters/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/8 to 72 characters/i)).toBeInTheDocument();
     await user.clear(screen.getByLabelText(/new password/i));
     await user.clear(screen.getByLabelText(/confirm password/i));
     await fill(user, "brandnewpass", "different1");
