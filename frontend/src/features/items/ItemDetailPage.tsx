@@ -32,6 +32,7 @@ import {
 import { ItemLabels } from "./components/ItemLabels";
 import { InventoryPanel } from "./components/InventoryPanel";
 import { ItemAttachmentPanel } from "./components/ItemAttachmentPanel";
+import { ItemChangesList } from "./components/ItemChangesList";
 import { PaperlessLinkDialog } from "./components/PaperlessLinkDialog";
 import { useItemMovements } from "./hooks/useItemMovements";
 import { MovementsPanel } from "@/features/inventory/components/MovementsPanel";
@@ -216,7 +217,10 @@ export function ItemDetailPage() {
       label: <Trans>HISTORY</Trans>,
       content: (
         <div className="flex flex-col gap-sp-4">
-          <LoanHistoryList history={historyLoans} />
+          <ItemChangesList wsId={wsId as string} itemId={item.id} />
+          <div className="border-t-2 border-border-ink pt-sp-3">
+            <LoanHistoryList history={historyLoans} />
+          </div>
           <div className="flex flex-col gap-sp-2 border-t-2 border-border-ink pt-sp-3">
             <MovementsPanel
               movements={itemMovements.movements}
