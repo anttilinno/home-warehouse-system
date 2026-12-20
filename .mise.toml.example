@@ -214,7 +214,7 @@ run = "cd frontend && bun install"
 
 [tasks.fe-lint]
 description = "Run frontend linter"
-run = "cd frontend && bun run lint:imports && bun run lint:tsc"
+run = "cd frontend && bun run lint:imports && bun run lint:tsrs"
 
 # Database Seeder
 [tasks.seed]

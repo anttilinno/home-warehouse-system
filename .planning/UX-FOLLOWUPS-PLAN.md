@@ -74,7 +74,7 @@ desktop density stays. Watch the 56px TabBar: content padding
 
 ## How to verify
 
-- Unit + gates: `bun run lint:tsc`, `bun run lint:complexity`,
+- Unit + gates: `bun run lint:tsrs`, `bun run lint:complexity`,
   `bun run lint:dead`, `bunx vitest run`.
 - Audit: the throwaway Playwright audit spec (axe + hard rules + tap targets +
   overflow per route at two widths) is not checked in. Recreate it from this

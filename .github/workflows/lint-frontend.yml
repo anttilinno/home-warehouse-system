@@ -78,7 +78,7 @@ jobs:
         with:
           bun-version: 1.5.0
       - run: cd frontend && bun install --frozen-lockfile
-      - run: cd frontend && bun run lint:tsc
+      - run: cd frontend && bun run lint:tsrs
 
   test-frontend:
     runs-on: ubuntu-latest
