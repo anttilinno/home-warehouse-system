@@ -6,6 +6,14 @@ import { describe, expect, it } from "vitest";
 // package root (vitest cwd) — import.meta.url is http-scheme under jsdom.
 const css = readFileSync(join(process.cwd(), "src/styles/globals.css"), "utf8");
 
+describe("dark selected table row", () => {
+  it("remaps --fg-muted so muted cells keep on-accent contrast", () => {
+    expect(css).toMatch(
+      /\[data-theme="dark"\] \.rtable tbody tr\[aria-selected="true"\] \{\s*--fg-muted: var\(--fg-on-accent\)/,
+    );
+  });
+});
+
 describe("Russian display face", () => {
   it("swaps Silkscreen (latin-only) for IBM Plex Mono under :lang(ru) only", () => {
     expect(css).toMatch(

@@ -118,6 +118,11 @@ body {
 [data-theme="dark"] .rtable tbody tr[aria-selected="true"] td {
   color: var(--fg-on-accent);
 }
+/* …and a cell's own text-fg-muted (dates, SKUs) would override that colour
+   at 3.28:1 on the dark selection fill — remap the token inside the row. */
+[data-theme="dark"] .rtable tbody tr[aria-selected="true"] {
+  --fg-muted: var(--fg-on-accent);
+}
 
 [data-theme="dark"] .shadow-hard {
   box-shadow: 3px 3px 0 0 #001318;

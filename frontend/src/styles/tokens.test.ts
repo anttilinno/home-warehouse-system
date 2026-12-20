@@ -145,6 +145,12 @@ describe("dark-mode tokens meet WCAG AA (>= 4.5:1)", () => {
       ["fg-muted", "dark"],
       ["info-bg", "dark"],
     ],
+    // Selected-row text, muted cells included (globals.css remaps --fg-muted
+    // to fg-on-accent inside a selected row: fg-muted itself is 3.28:1 here).
+    [
+      ["fg-on-accent", "dark"],
+      ["selection-fill", "dark"],
+    ],
     // "active now" mint text on the selected row.
     [
       ["accent-mint-deep", "dark"],
