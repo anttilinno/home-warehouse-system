@@ -26,8 +26,6 @@ const ACTION_LABELS: Record<string, MessageDescriptor> = {
   MOVE: msg`Moved`,
   LOAN: msg`Loaned`,
   RETURN: msg`Returned`,
-  ARCHIVE: msg`Archived`,
-  RESTORE: msg`Restored`,
 };
 
 type Translate = (d: MessageDescriptor) => string;

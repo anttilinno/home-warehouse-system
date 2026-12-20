@@ -166,6 +166,31 @@ describe("ApprovalsPage", () => {
     expect(screen.queryByText("Drill v2")).toBeNull();
   });
 
+  it("previews a legacy {old_values, new_values} payload without a GET", async () => {
+    const current = vi.fn(() => HttpResponse.json({}));
+    server.use(
+      listHandler([
+        {
+          ...row("pc-1", "Alex"),
+          payload: {
+            old_values: { name: "Old shelf" },
+            new_values: { name: "New shelf" },
+          },
+        },
+      ]),
+      http.get("/api/workspaces/:ws/items/:id", current),
+    );
+    renderPage();
+
+    const r1 = (await screen.findByText("Alex")).closest("tr")!;
+    await userEvent.click(
+      within(r1).getByRole("button", { name: "Show change" }),
+    );
+    expect(screen.getByText("Old shelf")).toHaveClass("line-through");
+    expect(screen.getByText("New shelf")).toBeInTheDocument();
+    expect(current).not.toHaveBeenCalled();
+  });
+
   it("previews a create's payload fields without reading a current entity", async () => {
     server.use(
       listHandler([
