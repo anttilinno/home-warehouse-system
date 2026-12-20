@@ -52,9 +52,11 @@ export const pushApi = {
   },
 
   async enable(vapidPublicKey: string): Promise<EnablePushResult> {
+    // Permission first: it must run inside the click's user activation, which
+    // some browsers drop across an earlier await.
+    if ((await Notification.requestPermission()) !== "granted") return "denied";
     const reg = await registration();
     if (!reg) return "no-worker";
-    if ((await Notification.requestPermission()) !== "granted") return "denied";
     const sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: vapidKeyToBytes(vapidPublicKey),

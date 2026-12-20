@@ -158,7 +158,7 @@ func (p *ExpiryReminderProcessor) ProcessTask(ctx context.Context, t *asynq.Task
 			Body:  body,
 			Icon:  "/icon-192.png",
 			Badge: "/favicon-32x32.png",
-			Tag:   "expiry-" + payload.Kind,
+			Tag:   "expiry-" + payload.Kind + "-" + payload.InventoryID.String(),
 			URL:   "/inventory/expiring",
 			Data: map[string]interface{}{
 				"type":         "expiry_reminder",

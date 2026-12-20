@@ -30,7 +30,12 @@ self.addEventListener("notificationclick", (event) => {
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((wins) => {
         const win = wins.find((w) => w.url.startsWith(self.location.origin));
-        if (win) return win.focus().then(() => win.navigate(url));
+        // navigate() rejects for a client this SW doesn't control yet.
+        if (win)
+          return win
+            .focus()
+            .then(() => win.navigate(url))
+            .catch(() => self.clients.openWindow(url));
         return self.clients.openWindow(url);
       }),
   );

@@ -95,11 +95,12 @@ func (p *LoanReminderProcessor) ProcessTask(ctx context.Context, t *asynq.Task) 
 		}
 	}
 
-	// Alert workspace owners/admins (in-app notification + web push).
-	if p.pushSender != nil && p.pushSender.IsEnabled() {
+	// Alert workspace owners/admins: in-app notification, plus web push when
+	// configured (same as the expiry/maintenance jobs).
+	if p.pool != nil {
 		if err := p.notifyMembers(ctx, payload); err != nil {
-			// Log but don't fail the task if push fails
-			log.Printf("Failed to send push notification for loan %s: %v", payload.LoanID, err)
+			// Log but don't fail the task if alerting fails
+			log.Printf("Failed to alert members for loan %s: %v", payload.LoanID, err)
 		}
 	}
 
@@ -119,7 +120,8 @@ func loanMessage(payload LoanReminderPayload) (notifType queries.AuthNotificatio
 }
 
 // notifyMembers creates deduplicated in-app notifications for workspace
-// owners/admins with loan_alerts enabled and pushes to exactly those users.
+// owners/admins with loan_alerts enabled and, when web push is configured,
+// pushes to exactly those users.
 func (p *LoanReminderProcessor) notifyMembers(ctx context.Context, payload LoanReminderPayload) error {
 	q := queries.New(p.pool)
 
@@ -150,7 +152,7 @@ func (p *LoanReminderProcessor) notifyMembers(ctx context.Context, payload LoanR
 		Body:        body,
 		Metadata:    metadata,
 	})
-	if len(userIDs) == 0 {
+	if len(userIDs) == 0 || p.pushSender == nil || !p.pushSender.IsEnabled() {
 		return nil
 	}
 

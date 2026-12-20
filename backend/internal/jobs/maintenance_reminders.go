@@ -110,10 +110,9 @@ func (p *MaintenanceReminderProcessor) ProcessTask(ctx context.Context, t *asynq
 	})
 
 	if len(pushUserIDs) > 0 && p.pushSender != nil && p.pushSender.IsEnabled() {
-		tag := "maintenance-due"
-		if payload.IsOverdue {
-			tag = "maintenance-overdue"
-		}
+		// Per-schedule tag: same-morning alerts must not replace each other
+		// on the device; a schedule's overdue alert replaces its due one.
+		tag := "maintenance-" + payload.ScheduleID.String()
 		message := webpush.PushMessage{
 			Title: title,
 			Body:  body,
