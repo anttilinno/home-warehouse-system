@@ -44,7 +44,7 @@ export function ProfilePage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting, dirtyFields, isDirty },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     values: me.data
@@ -68,8 +68,12 @@ export function ProfilePage() {
     const body: { full_name?: string; email?: string } = {};
     if (dirtyFields.full_name) body.full_name = values.full_name;
     if (dirtyFields.email) body.email = values.email;
-    // Nothing changed — no request.
-    if (Object.keys(body).length === 0) return;
+    // Nothing changed — no request, but say so: the avatar saves on pick, so
+    // an idle click here after a photo change otherwise looks broken.
+    if (Object.keys(body).length === 0) {
+      retroToast.info(t`Nothing to change.`);
+      return;
+    }
     try {
       await update.mutateAsync(body);
       // Re-baseline the form so the next edit's dirty set is fresh.
@@ -117,9 +121,7 @@ export function ProfilePage() {
             <BevelButton
               type="submit"
               variant="primary"
-              // The avatar saves on pick; this only covers name/email, so it stays
-              // disabled until one of them is edited (an idle click looked broken).
-              disabled={!isDirty || isSubmitting || me.isPending}
+              disabled={isSubmitting || me.isPending}
             >
               <Trans>Save changes</Trans>
             </BevelButton>

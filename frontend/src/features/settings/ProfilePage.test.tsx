@@ -62,10 +62,6 @@ describe("ProfilePage (SETT-02)", () => {
     expect(screen.getByDisplayValue("seeder@test.local")).toBeInTheDocument();
     // Avatar block present (no-avatar → initials placeholder).
     expect(screen.getByText("SE")).toBeInTheDocument();
-    // Nothing edited yet → Save stays disabled (the avatar saves on pick).
-    expect(
-      screen.getByRole("button", { name: /save changes/i }),
-    ).toBeDisabled();
   });
 
   it("partial PATCH: changing only the name sends full_name and NOT email", async () => {
@@ -90,6 +86,27 @@ describe("ProfilePage (SETT-02)", () => {
     await waitFor(() => expect(patchBody).not.toBeNull());
     expect(patchBody).toHaveProperty("full_name", "Seed Two");
     expect(patchBody).not.toHaveProperty("email");
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+  });
+
+  it("Save with nothing edited sends no PATCH and says so", async () => {
+    let patched = false;
+    server.use(
+      http.get(ME_PATH, () => HttpResponse.json(ME)),
+      http.patch(ME_PATH, () => {
+        patched = true;
+        return HttpResponse.json(ME);
+      }),
+    );
+
+    renderPage();
+    await screen.findByDisplayValue("Seed Er");
+    await userEvent.click(
+      screen.getByRole("button", { name: /save changes/i }),
+    );
+
+    expect(await screen.findByText("Nothing to change.")).toBeInTheDocument();
+    expect(patched).toBe(false);
   });
 
   it("409 on email conflict surfaces an inline danger band", async () => {

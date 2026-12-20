@@ -3504,6 +3504,10 @@ msgstr "Nothing pending"
 msgid "NOTHING PENDING"
 msgstr "NOTHING PENDING"
 
+#: src/features/settings/ProfilePage.tsx
+msgid "Nothing to change."
+msgstr "Nothing to change."
+
 #: src/features/analytics/charts/RetroChartFrame.tsx
 msgid "Nothing to chart for this range yet."
 msgstr "Nothing to chart for this range yet."

@@ -3504,6 +3504,10 @@ msgstr "Ничего на рассмотрении"
 msgid "NOTHING PENDING"
 msgstr "НИЧЕГО НА РАССМОТРЕНИИ"
 
+#: src/features/settings/ProfilePage.tsx
+msgid "Nothing to change."
+msgstr "Нечего изменять."
+
 #: src/features/analytics/charts/RetroChartFrame.tsx
 msgid "Nothing to chart for this range yet."
 msgstr "За этот период пока нечего отобразить на графике."
