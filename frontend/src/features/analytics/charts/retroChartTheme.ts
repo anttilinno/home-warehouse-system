@@ -1,3 +1,5 @@
+import { useMediaQuery } from "@/lib/useMediaQuery";
+
 // Sketch 009 — the SINGLE source of truth for the retro chart marks.
 //
 // Every chart mark (bar, area, donut slice, line marker) is a flat pastel FILL
@@ -17,6 +19,9 @@ export interface SeriesColor {
   fill: string;
   /** Deep companion for colored value text on white/cream (AA ≥4.5:1). */
   deep: string;
+  /** Second lap of the palette: the same pastel striped with its deep
+   * companion, so a 6th-10th category stays distinguishable. */
+  hatched?: boolean;
 }
 
 export const SERIES: readonly SeriesColor[] = [
@@ -27,11 +32,36 @@ export const SERIES: readonly SeriesColor[] = [
   { fill: "#e7ddca", deep: "#5b5b66" }, // series-5 sand   (overflow only / fg-muted)
 ] as const;
 
-/** Walk the ordered palette; the 6th+ category reuses series-5 (sand). */
+/** Walk the ordered palette; categories 6-10 repeat it HATCHED (fill striped
+ * with its deep companion) so 7 conditions/statuses never share a look; the
+ * 11th+ falls back to series-5 (sand). */
 export function seriesAt(i: number): SeriesColor {
   if (i < SERIES.length) return SERIES[i];
+  if (i < SERIES.length * 2)
+    return { ...SERIES[i - SERIES.length], hatched: true };
   return SERIES[SERIES.length - 1];
 }
+
+const HATCH_PX = 6;
+const STRIPE_PX = 2;
+
+/** SVG fill for series `i`: the pastel, or the hatch <pattern> rendered by
+ * <SeriesHatchDefs id={patternId}> in the same chart. */
+export function seriesFill(i: number, patternId: string): string {
+  return seriesAt(i).hatched ? `url(#${patternId}-${i})` : seriesAt(i).fill;
+}
+
+/** Legend swatch background matching the mark (same stripe geometry). */
+export function seriesSwatchStyle(i: number) {
+  const { fill, deep, hatched } = seriesAt(i);
+  return {
+    background: hatched
+      ? `repeating-linear-gradient(45deg, ${deep} 0 ${STRIPE_PX}px, ${fill} ${STRIPE_PX}px ${HATCH_PX}px)`
+      : fill,
+  };
+}
+
+export const HATCH_GEOMETRY = { size: HATCH_PX, stripe: STRIPE_PX } as const;
 
 /** Named single-series accents (single-series charts take the title-bar accent). */
 export const SERIES_BLUE = SERIES[0];
@@ -93,6 +123,57 @@ export function categoryLabelStyle(ink: string) {
 /** Props for the recharts <CartesianGrid> so the rule matches the table sand. */
 export function gridProps(grid: string) {
   return { stroke: grid, strokeWidth: 1 } as const;
+}
+
+// Horizontal bar charts (category / location / borrowers): every category gets
+// its own row (recharts otherwise skips y ticks that don't fit the fixed
+// height), and the right margin is a gutter sized to the longest value label so
+// "€18,940.00" is never clipped at the panel edge.
+const BAR_ROW_PX = 28;
+const BAR_CHROME_PX = 48; // x-axis ticks + top/bottom margins
+const MIN_BAR_HEIGHT = 220;
+const VALUE_CHAR_PX = 7.5; // 12px Plex Mono ≈ 0.6em per glyph
+const VALUE_GUTTER_PAD = 12; // LabelList offset + breathing room
+
+const LABEL_CHAR_PX = 7.8; // 12px Plex Sans semibold, average glyph
+const NARROW_AXIS_SCALE = 0.7; // phones: give the bars + gutter more room
+
+export function barChartLayout(
+  valueLabels: readonly string[],
+  yAxisWidth: number,
+  narrow = false,
+) {
+  const longest = Math.max(0, ...valueLabels.map((l) => l.length));
+  const yWidth = Math.round(
+    narrow ? yAxisWidth * NARROW_AXIS_SCALE : yAxisWidth,
+  );
+  return {
+    yWidth,
+    /** truncateLabel budget that fits yWidth. */
+    maxChars: Math.floor(yWidth / LABEL_CHAR_PX),
+    height: Math.max(
+      MIN_BAR_HEIGHT,
+      valueLabels.length * BAR_ROW_PX + BAR_CHROME_PX,
+    ),
+    margin: {
+      top: 8,
+      right: Math.ceil(longest * VALUE_CHAR_PX) + VALUE_GUTTER_PAD,
+      bottom: 8,
+      left: 8,
+    },
+  };
+}
+
+/** barChartLayout that narrows the category axis below the sm breakpoint. */
+export function useBarChartLayout(
+  valueLabels: readonly string[],
+  yAxisWidth: number,
+) {
+  return barChartLayout(
+    valueLabels,
+    yAxisWidth,
+    useMediaQuery("(max-width: 639px)"),
+  );
 }
 
 /**
