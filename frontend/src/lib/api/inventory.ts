@@ -14,13 +14,14 @@ import type {
 // responses carry NO absolute URLs, so — unlike items.ts — there is NO
 // toProxyUrl mapper and no mapItem-style mapper here.
 
-// GET /inventory accepts page + limit, plus `archived` (the show_archived
-// preference). No server-side facet filter — any other facet is client-side or
-// via the scoped reads, per 07b-RESEARCH.
+// GET /inventory accepts page + limit, `archived` (the show_archived
+// preference) and `q` (AND of whitespace-split terms, substring-matched over
+// item name / SKU / location name). Status/condition facets stay client-side.
 export interface InventoryListParams {
   page?: number;
   limit?: number;
   archived?: boolean;
+  q?: string;
 }
 
 function buildQuery(params: InventoryListParams): string {
@@ -28,6 +29,7 @@ function buildQuery(params: InventoryListParams): string {
   if (params.page) qs.set("page", String(params.page));
   if (params.limit) qs.set("limit", String(params.limit));
   if (params.archived) qs.set("archived", "true");
+  if (params.q) qs.set("q", params.q);
   return qs.toString();
 }
 

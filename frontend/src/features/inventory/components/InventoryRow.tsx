@@ -53,7 +53,13 @@ export function InventoryRow({
       <td className="font-semibold">
         {name ?? <span className="text-fg-muted">—</span>}
       </td>
-      <td className="text-fg-muted">—</td>
+      <td className="text-fg-muted">
+        {entry.location_name
+          ? [entry.location_name, entry.container_name]
+              .filter(Boolean)
+              .join(" / ")
+          : "—"}
+      </td>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: mouse-only guard to stop the row navigate; keyboard users focus the nested inline-edit control directly */}
       <td className="text-right" onClick={(e) => e.stopPropagation()}>
         <InlineEditCell

@@ -42,6 +42,7 @@ const INVENTORY = {
       id: "inv-1",
       workspace_id: "ws-A",
       item_id: "it-1",
+      item_name: "Cordless Drill",
       location_id: "loc-1",
       quantity: 3,
       condition: "GOOD",
@@ -54,6 +55,7 @@ const INVENTORY = {
       id: "inv-2",
       workspace_id: "ws-A",
       item_id: "it-1",
+      item_name: "Cordless Drill",
       location_id: "loc-2",
       quantity: 1,
       condition: "FAIR",
@@ -66,6 +68,7 @@ const INVENTORY = {
       id: "inv-3",
       workspace_id: "ws-A",
       item_id: "it-2",
+      item_name: "Ladder",
       location_id: "loc-1",
       quantity: 5,
       condition: "NEW",
@@ -76,16 +79,6 @@ const INVENTORY = {
     },
   ],
   total: 3,
-  page: 1,
-  total_pages: 1,
-};
-
-const ITEMS = {
-  items: [
-    { id: "it-1", name: "Cordless Drill", sku: "SKU-1" },
-    { id: "it-2", name: "Ladder", sku: "SKU-2" },
-  ],
-  total: 2,
   page: 1,
   total_pages: 1,
 };
@@ -133,7 +126,6 @@ function sourceHandlers(opts?: {
     http.get("/api/workspaces/:wsId/inventory", () =>
       HttpResponse.json(opts?.inventory ?? INVENTORY),
     ),
-    http.get("/api/workspaces/:wsId/items", () => HttpResponse.json(ITEMS)),
     http.get("/api/workspaces/:wsId/borrowers", () =>
       HttpResponse.json(opts?.borrowers ?? BORROWERS),
     ),

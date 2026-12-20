@@ -64,7 +64,6 @@ export function InventoryResults({
   isLoading,
   isError,
   visible,
-  itemName,
   hasFilters,
   onAdd,
   onClearAll,
@@ -79,7 +78,6 @@ export function InventoryResults({
   isLoading: boolean;
   isError: boolean;
   visible: Inventory[];
-  itemName: (id: string) => string | undefined;
   hasFilters: boolean;
   onAdd: () => void;
   onClearAll: () => void;
@@ -192,7 +190,7 @@ export function InventoryResults({
             <InventoryRow
               key={entry.id}
               entry={entry}
-              name={itemName(entry.item_id)}
+              name={entry.item_name}
               {...rowActions}
             />
           ))}
