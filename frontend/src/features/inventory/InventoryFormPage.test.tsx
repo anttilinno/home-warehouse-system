@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -131,22 +131,33 @@ beforeAll(() => {
   i18n.activate("en");
 });
 
+// The item / location / container pickers are type-ahead comboboxes: open one
+// and click the option whose label matches.
+async function pick(
+  user: ReturnType<typeof userEvent.setup>,
+  label: RegExp,
+  option: RegExp,
+) {
+  await user.click(screen.getByLabelText(label));
+  await user.click(await screen.findByRole("option", { name: option }));
+}
+
 describe("InventoryFormPage — create", () => {
   it("renders ADD ENTRY and populates the pickers", async () => {
+    const user = userEvent.setup();
     server.use(...pickerHandlers());
     renderForm(["/inventory/new"]);
     expect(
       screen.getByRole("heading", { name: /add entry/i }),
     ).toBeInTheDocument();
 
-    const itemSelect = screen.getByLabelText(/^item/i);
-    await waitFor(() =>
-      expect(
-        within(itemSelect).getByText(/cordless drill/i),
-      ).toBeInTheDocument(),
-    );
+    await user.click(screen.getByLabelText(/^item/i));
     expect(
-      within(screen.getByLabelText(/^location/i)).getByText(/garage/i),
+      await screen.findByRole("option", { name: /cordless drill — sku-1/i }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByLabelText(/^location/i));
+    expect(
+      await screen.findByRole("option", { name: /garage/i }),
     ).toBeInTheDocument();
     // Status select is present on create.
     expect(screen.getByLabelText(/^status/i)).toBeInTheDocument();
@@ -163,14 +174,9 @@ describe("InventoryFormPage — create", () => {
       }),
     );
     renderForm(["/inventory/new"]);
-    await waitFor(() =>
-      expect(
-        within(screen.getByLabelText(/^item/i)).getByText(/cordless drill/i),
-      ).toBeInTheDocument(),
-    );
 
-    await user.selectOptions(screen.getByLabelText(/^item/i), "it-1");
-    await user.selectOptions(screen.getByLabelText(/^location/i), "loc-1");
+    await pick(user, /^item/i, /cordless drill/i);
+    await pick(user, /^location/i, /garage/i);
     await user.clear(screen.getByLabelText(/quantity/i));
     await user.type(screen.getByLabelText(/quantity/i), "3");
     await user.selectOptions(screen.getByLabelText(/condition/i), "GOOD");
@@ -191,14 +197,56 @@ describe("InventoryFormPage — create", () => {
     await waitFor(() => expect(lastPath).toBe("/items/it-1"));
   });
 
-  it("?item= prefills the Item select", async () => {
-    server.use(...pickerHandlers());
-    renderForm(["/inventory/new?item=it-2"]);
-    await waitFor(() =>
-      expect((screen.getByLabelText(/^item/i) as HTMLSelectElement).value).toBe(
-        "it-2",
+  it("reaches an item past the first-100 baseline via /items/search (K2)", async () => {
+    const user = userEvent.setup();
+    let searched: string | null = null;
+    let sentBody: Record<string, unknown> | undefined;
+    server.use(
+      ...pickerHandlers(),
+      http.get("/api/workspaces/:wsId/items/search", ({ request }) => {
+        searched = new URL(request.url).searchParams.get("q");
+        return HttpResponse.json({
+          items: [{ id: "it-250", name: "Wheelbarrow", sku: "SKU-250" }],
+          total: 1,
+          page: 1,
+          total_pages: 1,
+        });
+      }),
+      http.post("/api/workspaces/:wsId/inventory", async ({ request }) => {
+        sentBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ ...ENTRY, item_id: "it-250" });
+      }),
+    );
+    renderForm(["/inventory/new"]);
+
+    await user.type(screen.getByLabelText(/^item/i), "wheel");
+    await user.click(
+      await screen.findByRole("option", { name: /wheelbarrow — sku-250/i }),
+    );
+    expect(searched).toBe("wheel");
+    await pick(user, /^location/i, /garage/i);
+    await user.click(screen.getByRole("button", { name: /save entry/i }));
+    await waitFor(() => expect(sentBody?.item_id).toBe("it-250"));
+  });
+
+  it("?item= prefills the Item picker (resolving an item outside the baseline)", async () => {
+    server.use(
+      ...pickerHandlers(),
+      http.get("/api/workspaces/:wsId/items/:id", () =>
+        HttpResponse.json({
+          id: "it-250",
+          name: "Wheelbarrow",
+          sku: "SKU-250",
+        }),
       ),
     );
+    renderForm(["/inventory/new?item=it-250"]);
+    await waitFor(() =>
+      expect(screen.getByLabelText(/^item/i)).toHaveValue(
+        "Wheelbarrow — SKU-250",
+      ),
+    );
+    expect(screen.getByLabelText(/^item/i)).toBeDisabled();
   });
 
   it("disables an empty picker with the add-one-first hint", async () => {
@@ -227,11 +275,6 @@ describe("InventoryFormPage — create", () => {
       }),
     );
     renderForm(["/inventory/new"]);
-    await waitFor(() =>
-      expect(
-        within(screen.getByLabelText(/^item/i)).getByText(/cordless drill/i),
-      ).toBeInTheDocument(),
-    );
     // Leave item unselected; submit.
     await user.click(screen.getByRole("button", { name: /save entry/i }));
     expect(await screen.findByText(/item is required/i)).toBeInTheDocument();
@@ -258,10 +301,9 @@ describe("InventoryFormPage — edit", () => {
       screen.getByRole("heading", { name: /edit entry/i }),
     ).toBeInTheDocument();
     await waitFor(() =>
-      expect(
-        (screen.getByLabelText(/^location/i) as HTMLSelectElement).value,
-      ).toBe("loc-1"),
+      expect(screen.getByLabelText(/^location/i)).toHaveValue("Garage"),
     );
+    expect(screen.getByLabelText(/^container/i)).toHaveValue("Bin A");
     // Status field is NOT rendered in edit mode.
     expect(screen.queryByLabelText(/^status/i)).not.toBeInTheDocument();
 

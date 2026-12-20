@@ -5,9 +5,9 @@ import {
   type SearchDomain,
 } from "../hooks/useTaxonomySearch";
 
-// Phase 10 Plan 03 — Taxonomy-ONLY type-ahead picker. Do NOT import into shipped
-// item/inventory/loan forms (RESEARCH OQ4 RISK — those use the native-select
-// usePickerOptions path; the SSE/search wiring here is taxonomy-specific).
+// Phase 10 Plan 03 — type-ahead picker over the /search endpoints (items,
+// locations, containers). Originally taxonomy-only; the inventory form adopted
+// it because native selects fed by a limit=100 read silently capped the choice.
 //
 // Composes RetroCombobox with useTaxonomySearch(domain, query): the debounced
 // /search results layer on top of an optional `fallbackOptions` baseline (the

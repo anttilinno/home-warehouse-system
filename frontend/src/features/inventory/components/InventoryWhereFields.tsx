@@ -1,16 +1,35 @@
-import { type Control, Controller, type FieldErrors } from "react-hook-form";
+import { useMemo } from "react";
+import {
+  type Control,
+  Controller,
+  type FieldErrors,
+  useWatch,
+} from "react-hook-form";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { RetroSelect } from "@/components/retro";
+import { useQuery } from "@tanstack/react-query";
+import type { RetroComboboxOption } from "@/components/retro";
+import { SearchPicker } from "@/features/taxonomy/components/SearchPicker";
+import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { itemsApi } from "@/lib/api/items";
 import type { InventoryFormInput } from "../schema";
-import type { usePickerOptions } from "../hooks/usePickerOptions";
+import {
+  itemLabel,
+  type PickerOption,
+  type usePickerOptions,
+} from "../hooks/usePickerOptions";
 
 type Pickers = ReturnType<typeof usePickerOptions>;
 
+const toOptions = (opts: PickerOption[]): RetroComboboxOption[] =>
+  opts.map((o) => ({ value: o.id, label: o.label }));
+
 // Phase 7b refactor — the inventory form's "What & where" group: the Item /
-// Location / Container native selects plus the empty-source disabled hints.
-// Extracted from InventoryFormPage to lift the empty/locked picker computations
-// and the per-select error reads out of the page body. The item select locks to
-// a ?item= deep link on create; empty sources disable with an add-one-first hint.
+// Location / Container pickers plus the empty-source disabled hints. Each is a
+// type-ahead SearchPicker: the first-100 usePickerOptions rows are the baseline
+// shown before typing, and typing queries the domain's /search endpoint, so
+// rows past the first 100 are reachable (K2 — the native selects capped them).
+// The item picker locks to a ?item= deep link on create; empty sources disable
+// with an add-one-first hint.
 export function InventoryWhereFields({
   control,
   errors,
@@ -25,9 +44,37 @@ export function InventoryWhereFields({
   prefillItem: string;
 }>) {
   const { t } = useLingui();
+  const { currentWorkspaceId: wsId } = useWorkspace();
   const itemsEmpty = !pickers.isLoading && pickers.items.length === 0;
   const locationsEmpty = !pickers.isLoading && pickers.locations.length === 0;
   const itemLocked = !isEdit && prefillItem.length > 0;
+
+  // The selected item may sit past the first-100 baseline (edit mode, ?item=
+  // deep link) — fetch it so the combobox can still show its label.
+  const itemId = useWatch({ control, name: "item_id" });
+  const missing =
+    !!itemId &&
+    !pickers.isLoading &&
+    !pickers.items.some((o) => o.id === itemId);
+  const selectedItem = useQuery({
+    queryKey: ["items", wsId as string, "detail", itemId],
+    queryFn: () => itemsApi.get(wsId as string, itemId),
+    enabled: !!wsId && missing,
+  });
+  const itemOptions = useMemo(() => {
+    const base = toOptions(pickers.items);
+    const sel = selectedItem.data;
+    return sel ? [...base, { value: sel.id, label: itemLabel(sel) }] : base;
+  }, [pickers.items, selectedItem.data]);
+  const locationOptions = useMemo(
+    () => toOptions(pickers.locations),
+    [pickers.locations],
+  );
+  const noContainer = t`— No container`;
+  const containerOptions = useMemo(
+    () => [{ value: "", label: noContainer }, ...toOptions(pickers.containers)],
+    [pickers.containers, noContainer],
+  );
 
   return (
     <div className="flex flex-col gap-sp-3">
@@ -35,21 +82,16 @@ export function InventoryWhereFields({
         control={control}
         name="item_id"
         render={({ field }) => (
-          <RetroSelect
+          <SearchPicker
             label={<Trans>Item</Trans>}
-            required
-            aria-required="true"
+            domain="items"
+            value={field.value}
+            onChange={field.onChange}
+            fallbackOptions={itemOptions}
             error={errors.item_id?.message}
             disabled={itemsEmpty || itemLocked}
-            {...field}
-          >
-            <option value="">{t`— Select an item`}</option>
-            {pickers.items.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </RetroSelect>
+            placeholder={t`Type an item name…`}
+          />
         )}
       />
       {itemsEmpty && (
@@ -62,21 +104,16 @@ export function InventoryWhereFields({
         control={control}
         name="location_id"
         render={({ field }) => (
-          <RetroSelect
+          <SearchPicker
             label={<Trans>Location</Trans>}
-            required
-            aria-required="true"
+            domain="locations"
+            value={field.value}
+            onChange={field.onChange}
+            fallbackOptions={locationOptions}
             error={errors.location_id?.message}
             disabled={locationsEmpty}
-            {...field}
-          >
-            <option value="">{t`— Select a location`}</option>
-            {pickers.locations.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </RetroSelect>
+            placeholder={t`Type a location…`}
+          />
         )}
       />
       {locationsEmpty && (
@@ -89,19 +126,14 @@ export function InventoryWhereFields({
         control={control}
         name="container_id"
         render={({ field }) => (
-          <RetroSelect
+          <SearchPicker
             label={<Trans>Container</Trans>}
-            error={errors.container_id?.message}
-            {...field}
+            domain="containers"
             value={field.value ?? ""}
-          >
-            <option value="">{t`— No container`}</option>
-            {pickers.containers.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </RetroSelect>
+            onChange={field.onChange}
+            fallbackOptions={containerOptions}
+            error={errors.container_id?.message}
+          />
         )}
       />
     </div>
