@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import { i18n } from "@/lib/i18n";
 
 // Activate the source locale for the whole unit-test run. main.tsx does this at

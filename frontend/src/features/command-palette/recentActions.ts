@@ -19,12 +19,7 @@ const MAX_RECENT = 10;
 
 /** What a palette row points at — drives the navigation it replays. */
 export type RecentKind =
-  | "route"
-  | "workspace"
-  | "item"
-  | "borrower"
-  | "location"
-  | "container";
+  "route" | "workspace" | "item" | "borrower" | "location" | "container";
 
 export interface RecentEntry {
   /** Stable opaque id (route path, workspace id, or entity id). */

@@ -70,14 +70,17 @@ describe("RequireAuth", () => {
   it.each([
     ["/", ""],
     ["/items/42?ws=w", "?next=%2Fitems%2F42%3Fws%3Dw"],
-  ])("redirect from %s carries next only for a deep link", async (from, search) => {
-    server.use(
-      http.get(WS_PATH, () => new HttpResponse(null, { status: 401 })),
-    );
-    renderGuard(from);
-    const login = await screen.findByText("login sentinel");
-    expect(login).toHaveAttribute("data-search", search);
-  });
+  ])(
+    "redirect from %s carries next only for a deep link",
+    async (from, search) => {
+      server.use(
+        http.get(WS_PATH, () => new HttpResponse(null, { status: 401 })),
+      );
+      renderGuard(from);
+      const login = await screen.findByText("login sentinel");
+      expect(login).toHaveAttribute("data-search", search);
+    },
+  );
 
   it("redirects to /login on 403 (never reaches retry surface)", async () => {
     server.use(

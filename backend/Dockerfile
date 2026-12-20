@@ -1,5 +1,5 @@
 # ---- Builder ----
-FROM golang:1.26-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 # Base image pins GOTOOLCHAIN=local; allow fetching the go.mod-required toolchain.
 ENV GOTOOLCHAIN=auto
@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/warehouse-mcp ./cmd/mcp
 
 # ---- Runtime ----
-FROM alpine:3.22 AS app
+FROM alpine:3.25 AS app
 
 RUN apk add --no-cache libwebp ca-certificates tzdata \
     && addgroup -S app && adduser -S app -G app

@@ -21,23 +21,22 @@ function fileOf(type: string, size: number, name = "photo"): File {
 const MB = 1024 * 1024;
 
 describe("validateUploadFile", () => {
-  it.each([
-    ["image/jpeg"],
-    ["image/png"],
-    ["image/webp"],
-  ])("accepts %s within the size cap", (type) => {
-    expect(validateUploadFile(fileOf(type, MB))).toEqual({ ok: true });
-  });
+  it.each([["image/jpeg"], ["image/png"], ["image/webp"]])(
+    "accepts %s within the size cap",
+    (type) => {
+      expect(validateUploadFile(fileOf(type, MB))).toEqual({ ok: true });
+    },
+  );
 
-  it.each([
-    ["image/heic"],
-    ["image/heif"],
-  ])("rejects HEIC family (%s) with the exact UI-SPEC type message", (type) => {
-    expect(validateUploadFile(fileOf(type, MB))).toEqual({
-      ok: false,
-      reason: "That file type isn't allowed.",
-    });
-  });
+  it.each([["image/heic"], ["image/heif"]])(
+    "rejects HEIC family (%s) with the exact UI-SPEC type message",
+    (type) => {
+      expect(validateUploadFile(fileOf(type, MB))).toEqual({
+        ok: false,
+        reason: "That file type isn't allowed.",
+      });
+    },
+  );
 
   it("rejects a non-image MIME with the type message", () => {
     expect(validateUploadFile(fileOf("application/pdf", MB))).toEqual({

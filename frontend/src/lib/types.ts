@@ -280,13 +280,7 @@ export interface Loan {
 
 // Condition enum (7, fixed). Order matches entity.go for form select options.
 export type Condition =
-  | "NEW"
-  | "EXCELLENT"
-  | "GOOD"
-  | "FAIR"
-  | "POOR"
-  | "DAMAGED"
-  | "FOR_REPAIR";
+  "NEW" | "EXCELLENT" | "GOOD" | "FAIR" | "POOR" | "DAMAGED" | "FOR_REPAIR";
 
 // Status enum (7, fixed). Order matches entity.go for form select options.
 export type InventoryStatus =
@@ -418,11 +412,7 @@ export interface RepairPhoto {
 
 // Repair attachment kind (5, fixed) — the `attachment_type` link field.
 export type AttachmentType =
-  | "PHOTO"
-  | "MANUAL"
-  | "RECEIPT"
-  | "WARRANTY"
-  | "OTHER";
+  "PHOTO" | "MANUAL" | "RECEIPT" | "WARRANTY" | "OTHER";
 
 // RepairAttachment (LINK-ONLY — registers an existing file_id; no byte storage
 // path, OQ3). List rows carry the resolved file metadata.

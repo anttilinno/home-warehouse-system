@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { renderHook, act } from "@testing-library/react";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -267,6 +267,6 @@ describe("useItemFormMutations", () => {
         .createItem(resolve({ name: "Drill" }))
         .catch(() => undefined);
     });
-    expect(result.current.create.isError).toBe(true);
+    await waitFor(() => expect(result.current.create.isError).toBe(true));
   });
 });

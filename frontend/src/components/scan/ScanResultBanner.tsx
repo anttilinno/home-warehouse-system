@@ -20,11 +20,7 @@ import { shortCodeEntityPath, type ShortCodeMatch } from "@/lib/api/shortCodes";
 // (a code cached from a prior online scan still resolves to match/not-found
 // from the persisted query cache, even offline — see ScanPage's bannerStatus).
 export type ScanBannerStatus =
-  | "loading"
-  | "match"
-  | "not-found"
-  | "error"
-  | "offline";
+  "loading" | "match" | "not-found" | "error" | "offline";
 
 export interface ScanResultBannerProps {
   status: ScanBannerStatus;

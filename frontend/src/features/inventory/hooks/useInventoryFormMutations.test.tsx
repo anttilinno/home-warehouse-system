@@ -209,28 +209,27 @@ describe("useInventoryFormMutations", () => {
     });
   });
 
-  it.each([
-    "item_id",
-    "location_id",
-    "container_id",
-  ])("blocks create when %s is an unsynced offline temp id", async (field) => {
-    setWsId("ws-A");
-    const { wrapper } = makeHarness();
-    let posted = false;
-    server.use(
-      http.post("/api/workspaces/:wsId/inventory", () => {
-        posted = true;
-        return HttpResponse.json({ id: "inv-1" });
-      }),
-    );
-    const { result } = renderHook(() => useInventoryFormMutations(), {
-      wrapper,
-    });
-    await expect(
-      result.current.createEntry(resolve({ [field]: "offline-abc" })),
-    ).rejects.toThrow(/unsynced/);
-    expect(posted).toBe(false);
-  });
+  it.each(["item_id", "location_id", "container_id"])(
+    "blocks create when %s is an unsynced offline temp id",
+    async (field) => {
+      setWsId("ws-A");
+      const { wrapper } = makeHarness();
+      let posted = false;
+      server.use(
+        http.post("/api/workspaces/:wsId/inventory", () => {
+          posted = true;
+          return HttpResponse.json({ id: "inv-1" });
+        }),
+      );
+      const { result } = renderHook(() => useInventoryFormMutations(), {
+        wrapper,
+      });
+      await expect(
+        result.current.createEntry(resolve({ [field]: "offline-abc" })),
+      ).rejects.toThrow(/unsynced/);
+      expect(posted).toBe(false);
+    },
+  );
 
   it("surfaces an error when create fails", async () => {
     setWsId("ws-A");
@@ -246,7 +245,7 @@ describe("useInventoryFormMutations", () => {
     await act(async () => {
       await result.current.createEntry(resolve()).catch(() => undefined);
     });
-    expect(result.current.create.isError).toBe(true);
+    await waitFor(() => expect(result.current.create.isError).toBe(true));
   });
 
   it("offline: pauses the create, optimistically inserts the row, drains on reconnect (C-create)", async () => {

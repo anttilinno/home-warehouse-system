@@ -76,7 +76,7 @@ describe("App PersistQueryClientProvider wiring", () => {
       .spyOn(queryClient, "resumePausedMutations")
       .mockResolvedValue(undefined);
 
-    (capturedProps?.onSuccess as () => void)();
+    (capturedProps!.onSuccess as () => void)();
 
     expect(resumeSpy).toHaveBeenCalledTimes(1);
     resumeSpy.mockRestore();

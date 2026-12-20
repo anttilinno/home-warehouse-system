@@ -16,11 +16,7 @@ import { get, postMultipart } from "@/lib/api";
 //     HttpError on a non-2xx response.
 
 export type ImportJobStatus =
-  | "pending"
-  | "processing"
-  | "completed"
-  | "failed"
-  | "cancelled";
+  "pending" | "processing" | "completed" | "failed" | "cancelled";
 
 // PLURAL importjob EntityType (verified upload_handler.go:70-81) — includes
 // `inventory`, excludes label/company.
