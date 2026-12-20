@@ -42,12 +42,12 @@ func (m *MockRepository) FindByItem(ctx context.Context, workspaceID, itemID uui
 	return args.Get(0).([]*Inventory), args.Error(1)
 }
 
-func (m *MockRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*Inventory, error) {
+func (m *MockRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]ListedInventory, error) {
 	args := m.Called(ctx, workspaceID, locationID)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]*Inventory), args.Error(1)
+	return args.Get(0).([]ListedInventory), args.Error(1)
 }
 
 func (m *MockRepository) FindByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*Inventory, error) {
@@ -1707,10 +1707,10 @@ func TestService_ListByLocation(t *testing.T) {
 		{
 			testName: "list with results",
 			setupMock: func(m *MockRepository) {
-				invs := []*Inventory{
-					{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 10},
-					{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 5},
-					{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 3},
+				invs := []ListedInventory{
+					{Inventory: &Inventory{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 10}, ItemName: "Drill"},
+					{Inventory: &Inventory{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 5}, ItemName: "Saw"},
+					{Inventory: &Inventory{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 3}, ItemName: "Hammer"},
 				}
 				m.On("FindByLocation", ctx, workspaceID, locationID).Return(invs, nil)
 			},

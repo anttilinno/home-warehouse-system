@@ -210,7 +210,7 @@ func (r *InventoryRepository) FindByItem(ctx context.Context, workspaceID, itemI
 	return inventories, nil
 }
 
-func (r *InventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*inventory.Inventory, error) {
+func (r *InventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]inventory.ListedInventory, error) {
 	rows, err := r.q(ctx).ListInventoryByLocation(ctx, queries.ListInventoryByLocationParams{
 		WorkspaceID: workspaceID,
 		LocationID:  locationID,
@@ -219,9 +219,15 @@ func (r *InventoryRepository) FindByLocation(ctx context.Context, workspaceID, l
 		return nil, err
 	}
 
-	inventories := make([]*inventory.Inventory, 0, len(rows))
+	inventories := make([]inventory.ListedInventory, 0, len(rows))
 	for _, row := range rows {
-		inventories = append(inventories, r.rowToInventory(row))
+		inventories = append(inventories, inventory.ListedInventory{
+			Inventory:     r.rowToInventory(row.WarehouseInventory),
+			ItemName:      row.ItemName,
+			ItemSKU:       row.ItemSku,
+			LocationName:  row.LocationName,
+			ContainerName: row.ContainerName,
+		})
 	}
 
 	return inventories, nil
