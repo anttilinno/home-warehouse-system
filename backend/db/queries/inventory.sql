@@ -81,9 +81,16 @@ WHERE workspace_id = $1 AND item_id = $2 AND is_archived = false
 ORDER BY created_at DESC;
 
 -- name: ListInventoryByLocation :many
-SELECT * FROM warehouse.inventory
-WHERE workspace_id = $1 AND location_id = $2 AND is_archived = false
-ORDER BY created_at DESC;
+-- Location detail: entries stored directly here, with item/container names
+-- joined (same read model as ListInventory) so the page needs no name lookups.
+SELECT sqlc.embed(i), it.name AS item_name, it.sku AS item_sku,
+       l.name AS location_name, c.name AS container_name
+FROM warehouse.inventory i
+JOIN warehouse.items it ON it.id = i.item_id
+JOIN warehouse.locations l ON l.id = i.location_id
+LEFT JOIN warehouse.containers c ON c.id = i.container_id
+WHERE i.workspace_id = $1 AND i.location_id = $2 AND i.is_archived = false
+ORDER BY i.created_at DESC;
 
 -- name: ListInventoryByContainer :many
 SELECT * FROM warehouse.inventory

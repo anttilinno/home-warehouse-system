@@ -140,7 +140,7 @@ function FiltersSection({
 }: Readonly<{ defs: FilterDef[]; filters: FilterState }>) {
   return (
     <>
-      <div className="px-sp-2 pt-sp-1 pb-px text-10 font-bold uppercase tracking-8 text-fg-muted">
+      <div className="px-sp-2 pt-sp-1 pb-px text-11 font-bold uppercase tracking-8 text-fg-muted">
         <Trans>FILTERS</Trans>
       </div>
       {defs.map((def) => {
@@ -269,7 +269,7 @@ export function ViewMenu({
           </div>
         )}
 
-        <div className="px-sp-2 pt-sp-1 pb-px text-10 font-bold uppercase tracking-8 text-fg-muted">
+        <div className="px-sp-2 pt-sp-1 pb-px text-11 font-bold uppercase tracking-8 text-fg-muted">
           <Trans>VIEWS</Trans>
         </div>
         <button

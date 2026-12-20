@@ -131,7 +131,7 @@ function Group({
 }>) {
   return (
     <section className="flex flex-col gap-sp-2">
-      <h3 className="border-b border-dotted border-fg-faint pb-[3px] font-body text-10 font-bold uppercase tracking-14 text-fg-muted">
+      <h3 className="border-b border-dotted border-fg-faint pb-[3px] font-body text-11 font-bold uppercase tracking-14 text-fg-muted">
         {label}
       </h3>
       <div className="flex flex-col gap-sp-1">{children}</div>

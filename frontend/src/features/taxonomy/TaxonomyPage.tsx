@@ -2,7 +2,7 @@ import { useCallback, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Window, RetroTabs } from "@/components/retro";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import { CategoriesTab } from "./components/CategoriesTab";
 import { LocationsTab } from "./components/LocationsTab";
 import { ContainersTab } from "./components/ContainersTab";
@@ -43,26 +43,22 @@ function isTaxTab(value: string | null): value is TaxTab {
 export function TaxonomyPage() {
   const { t } = useLingui();
   const [params, setSearchParams] = useSearchParams();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
 
   const raw = params.get("tab");
   const tab: TaxTab = isTaxTab(raw) ? raw : "categories";
 
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
-
   const titleFor = (id: TaxTab): string => {
     switch (id) {
       case "categories":
-        return t`CATEGORIES — ${workspaceName}`;
+        return t`CATEGORIES`;
       case "locations":
-        return t`LOCATIONS — ${workspaceName}`;
+        return t`LOCATIONS`;
       case "containers":
-        return t`CONTAINERS — ${workspaceName}`;
+        return t`CONTAINERS`;
       case "labels":
-        return t`LABELS — ${workspaceName}`;
+        return t`LABELS`;
       case "companies":
-        return t`COMPANIES — ${workspaceName}`;
+        return t`COMPANIES`;
     }
   };
 
@@ -102,7 +98,10 @@ export function TaxonomyPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={titleFor(tab)} titlebarVariant="mint">
+      <Window
+        title={<WorkspaceTitle>{titleFor(tab)}</WorkspaceTitle>}
+        titlebarVariant="mint"
+      >
         {/* Tabs hidden on mobile — categories/locations/containers each have a
             Sidebar (mobile menu) entry, and the Window title names the active
             view, so the in-page strip is redundant and only forces a scroll. */}

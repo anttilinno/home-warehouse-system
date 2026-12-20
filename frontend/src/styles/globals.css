@@ -57,6 +57,20 @@ body {
   line-height: 1.5;
 }
 
+/* Silkscreen is latin-only: Russian display text fell back to the system
+   monospace. Under ru (<html lang> follows the active locale, lib/i18n.ts) the
+   display face swaps to IBM Plex Mono, which ships cyrillic — still uppercase,
+   per-element tracking (tracking-2) kept. Unlayered so it beats the
+   font-display utility; et keeps Silkscreen (its glyphs are latin-ext). */
+:lang(ru) {
+  --font-display: var(--font-mono);
+}
+:lang(ru) .font-display {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 /* Square-corners reset (design hard rule 4: "Radii 0 everywhere except
    badges 2px"). tokens.css zeroes Tailwind's default --radius-* scale so the
    rounded-* utilities collapse to 0; this catches raw border-radius set
@@ -103,6 +117,11 @@ body {
 [data-theme="dark"] .hover\:bg-titlebar-butter:hover,
 [data-theme="dark"] .rtable tbody tr[aria-selected="true"] td {
   color: var(--fg-on-accent);
+}
+/* …and a cell's own text-fg-muted (dates, SKUs) would override that colour
+   at 3.28:1 on the dark selection fill — remap the token inside the row. */
+[data-theme="dark"] .rtable tbody tr[aria-selected="true"] {
+  --fg-muted: var(--fg-on-accent);
 }
 
 [data-theme="dark"] .shadow-hard {
@@ -429,6 +448,27 @@ body {
       padding: 0;
       margin: 0 10px 4px 0;
       border-bottom: 0;
+    }
+    /* Cells are inline-blocks with gaps here, so a per-cell stripe/hover/
+       selection paints a patchwork. Paint the row; cells stay transparent. */
+    .rtable tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+    .rtable tbody tr:hover,
+    .rtable tbody tr[data-active-row="true"] {
+      background: var(--info-bg);
+    }
+    .rtable tbody tr[aria-selected="true"] {
+      background: var(--selection-fill);
+      border-bottom-color: var(--border-ink);
+    }
+    .rtable tbody tr td,
+    .rtable tbody tr:nth-child(even) td,
+    .rtable tbody tr.bg-danger-bg td,
+    .rtable tbody tr:hover td,
+    .rtable tbody tr[aria-selected="true"] td,
+    .rtable tbody tr[data-active-row="true"] td {
+      background: transparent;
     }
   }
 }

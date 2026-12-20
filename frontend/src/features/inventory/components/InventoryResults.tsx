@@ -51,7 +51,7 @@ function SortableTh({
         type="button"
         aria-label={ariaLabel}
         onClick={() => onSort(sortKey)}
-        className="cursor-pointer font-bold uppercase tracking-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink"
+        className="relative cursor-pointer font-bold uppercase tracking-7 before:absolute before:inset-x-0 before:-inset-y-[4px] before:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink"
       >
         {label}
         <span aria-hidden="true">{sortGlyph(sortKey)}</span>

@@ -9,6 +9,7 @@ import {
   RetroEmptyState,
 } from "@/components/retro";
 import type { ExpiringEntry } from "@/lib/types";
+import { daysFromToday, inDaysLabel } from "@/lib/utils/days";
 import { InventoryScopeTabs } from "@/features/items/components/InventoryScopeTabs";
 import {
   useExpiringQuery,
@@ -30,25 +31,13 @@ import {
 // never the sole signal (UI-SPEC §5, R12). Single list sorted by date asc
 // (most-overdue first).
 
-// Compute whole-day delta between a YYYY-MM-DD date and today (date-only, no
-// time component — the projection's `date` has no clock).
-function daysDeltaFrom(dateStr: string, today: Date): number {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const target = Date.UTC(y, (m ?? 1) - 1, d ?? 1);
-  const now = Date.UTC(
-    today.getUTCFullYear(),
-    today.getUTCMonth(),
-    today.getUTCDate(),
-  );
-  return Math.round((target - now) / 86_400_000);
-}
-
 function WhenChip({ delta }: Readonly<{ delta: number }>) {
+  const { t } = useLingui();
   if (delta >= 0) {
     // Near future (and today) — butter warning chip.
     return (
       <span className="inline-flex items-center rounded-chip border border-border-ink bg-titlebar-butter px-sp-2 py-px font-mono text-11 font-bold tabular-nums text-fg-ink">
-        {delta === 0 ? <Trans>today</Trans> : <Trans>in {delta}d</Trans>}
+        {inDaysLabel(t, delta)}
       </span>
     );
   }
@@ -75,7 +64,7 @@ export function ExpiringPage() {
     const today = new Date();
     const items: (ExpiringEntry & { delta: number })[] = (
       data?.items ?? []
-    ).map((e) => ({ ...e, delta: daysDeltaFrom(e.date, today) }));
+    ).map((e) => ({ ...e, delta: daysFromToday(e.date, today) ?? 0 }));
     items.sort((a, b) => {
       if (a.date < b.date) return -1;
       if (a.date > b.date) return 1;

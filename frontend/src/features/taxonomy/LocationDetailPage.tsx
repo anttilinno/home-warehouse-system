@@ -12,7 +12,6 @@ import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { labelPrintPath } from "@/features/labels/labelPrintPath";
 import { HttpError } from "@/lib/api";
 import { inventoryApi } from "@/lib/api/inventory";
-import { itemsApi } from "@/lib/api/items";
 import { locationApi, type LocationCrumb } from "@/lib/api/location";
 import { useContainersQuery } from "./hooks/useContainersQuery";
 import { useLocationsQuery } from "./hooks/useLocationsQuery";
@@ -23,7 +22,7 @@ import { LocationPhotoStrip } from "./components/LocationPhotoStrip";
 // phone captured, sub-locations, containers, and the inventory stored directly
 // at this location. Children + containers come from the cached taxonomy lists
 // (same 100-row ceiling as the Locations/Containers tabs); inventory is the
-// scoped by-location read, with item names joined from the shared items page.
+// scoped by-location read, which carries server-joined item/container names.
 
 const LINK = "text-fg-ink underline-offset-2 hover:underline";
 
@@ -70,26 +69,15 @@ function Trail({ crumbs }: Readonly<{ crumbs: LocationCrumb[] }>) {
 function LocationInventory({
   wsId,
   locationId,
-  containerName,
 }: Readonly<{
   wsId: string;
   locationId: string;
-  containerName: (id: string) => string | undefined;
 }>) {
   const entriesQuery = useQuery({
     queryKey: ["inventory", wsId, "by-location", locationId],
     queryFn: () => inventoryApi.byLocation(wsId, locationId),
     enabled: Boolean(wsId),
   });
-  // Same key as InventoryListPage's join → shared cache (100-item ceiling).
-  const itemsQuery = useQuery({
-    queryKey: ["items", wsId, { limit: 100, page: 1 }],
-    queryFn: () => itemsApi.list(wsId, { limit: 100, page: 1 }),
-    enabled: Boolean(wsId),
-    retry: false,
-  });
-  const itemName = (id: string) =>
-    itemsQuery.data?.items.find((i) => i.id === id)?.name;
 
   const entries = (entriesQuery.data ?? []).filter((e) => !e.is_archived);
   if (entriesQuery.isLoading) {
@@ -126,12 +114,10 @@ function LocationInventory({
           <tr key={e.id}>
             <td>
               <Link to={`/items/${e.item_id}`} className={LINK}>
-                {itemName(e.item_id) ?? "—"}
+                {e.item_name || "—"}
               </Link>
             </td>
-            <td className="text-fg-muted">
-              {(e.container_id && containerName(e.container_id)) || "—"}
-            </td>
+            <td className="text-fg-muted">{e.container_name || "—"}</td>
             <td className="mono text-right">{e.quantity}</td>
           </tr>
         ))}
@@ -179,8 +165,6 @@ export function LocationDetailPage() {
     () => containers.filter((c) => c.location_id === id && !c.is_archived),
     [containers, id],
   );
-  const containerName = (cid: string) =>
-    containers.find((c) => c.id === cid)?.name;
 
   const location = locationQuery.data;
   const notFound =
@@ -321,11 +305,7 @@ export function LocationDetailPage() {
           )}
 
           <Section title={<Trans>Inventory</Trans>}>
-            <LocationInventory
-              wsId={wsId}
-              locationId={location.id}
-              containerName={containerName}
-            />
+            <LocationInventory wsId={wsId} locationId={location.id} />
           </Section>
         </div>
       </Window>

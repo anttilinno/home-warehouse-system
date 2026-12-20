@@ -53,7 +53,7 @@ export function ItemChangesList({
 
   return (
     <div className="flex flex-col gap-sp-2">
-      <p className="text-10 font-bold uppercase tracking-14 text-fg-muted">
+      <p className="text-11 font-bold uppercase tracking-14 text-fg-muted">
         <Trans>Changes</Trans>
       </p>
       {query.isLoading && (

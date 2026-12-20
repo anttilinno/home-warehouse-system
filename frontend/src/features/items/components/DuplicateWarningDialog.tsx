@@ -91,7 +91,7 @@ export function DuplicateWarningDialog({
                   <PixelIcon name="image" size={32} />
                 </span>
               )}
-              <span className="absolute bottom-[2px] right-[2px] rounded-chip border border-border-ink bg-bg-panel px-[4px] py-px font-mono text-10 tabular-nums text-fg-ink">
+              <span className="absolute bottom-[2px] right-[2px] rounded-chip border border-border-ink bg-bg-panel px-[4px] py-px font-mono text-11 tabular-nums text-fg-ink">
                 {d.similarity_pct}%
               </span>
             </div>

@@ -256,7 +256,7 @@ export function InventoryFormPage() {
                 >
                   {CONDITIONS.map((c) => (
                     <option key={c} value={c}>
-                      {CONDITION_LABEL[c]}
+                      {t(CONDITION_LABEL[c])}
                     </option>
                   ))}
                 </RetroSelect>
@@ -277,7 +277,7 @@ export function InventoryFormPage() {
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
-                        {STATUS_LABEL[s]}
+                        {t(STATUS_LABEL[s])}
                       </option>
                     ))}
                   </RetroSelect>

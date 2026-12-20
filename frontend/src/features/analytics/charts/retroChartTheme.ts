@@ -94,7 +94,7 @@ export function axisTickStyle(muted: string) {
   return {
     fontFamily: "var(--font-mono)",
     fontVariantNumeric: "tabular-nums" as const,
-    fontSize: 10,
+    fontSize: 11,
     fill: muted,
   };
 }

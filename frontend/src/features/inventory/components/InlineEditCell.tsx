@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { MessageDescriptor } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
 import { RetroInput, RetroSelect, StatusPill } from "@/components/retro";
 import type { Condition, InventoryStatus } from "@/lib/types";
@@ -123,13 +124,15 @@ export function InlineEditCell(props: InlineEditCellProps) {
     } else if (field === "status") {
       const s = props.value;
       display = (
-        <StatusPill variant={STATUS_VARIANT[s]}>{STATUS_LABEL[s]}</StatusPill>
+        <StatusPill variant={STATUS_VARIANT[s]}>
+          {t(STATUS_LABEL[s])}
+        </StatusPill>
       );
     } else {
       const c = props.value;
       display = (
         <StatusPill variant={CONDITION_VARIANT[c]}>
-          {CONDITION_LABEL[c]}
+          {t(CONDITION_LABEL[c])}
         </StatusPill>
       );
     }
@@ -155,7 +158,7 @@ export function InlineEditCell(props: InlineEditCellProps) {
             enterEdit();
           }
         }}
-        className={`inline-flex items-center gap-sp-1 border border-transparent bg-transparent px-[2px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink ${cursorClass}`}
+        className={`relative inline-flex items-center gap-sp-1 before:absolute before:-inset-[2px] before:content-[''] max-md:min-h-[44px] max-md:min-w-[44px] border border-transparent bg-transparent px-[2px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink ${cursorClass}`}
       >
         {display}
       </button>
@@ -210,7 +213,7 @@ export function InlineEditCell(props: InlineEditCellProps) {
     >
       {options.map((opt) => (
         <option key={opt} value={opt}>
-          {(labels as Record<string, string>)[opt]}
+          {t((labels as Record<string, MessageDescriptor>)[opt])}
         </option>
       ))}
     </RetroSelect>

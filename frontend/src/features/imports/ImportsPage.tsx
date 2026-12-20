@@ -8,6 +8,7 @@ import {
   retroToast,
   Window,
 } from "@/components/retro";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import {
   IMPORT_ENTITY_TYPES,
@@ -37,8 +38,6 @@ const ADMIN_ROLES = new Set(["owner", "admin"]);
 export function ImportsPage() {
   const { t } = useLingui();
   const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   const role = workspaces?.find((w) => w.id === wsId)?.role;
   const isAdmin = role != null && ADMIN_ROLES.has(role);
@@ -91,7 +90,10 @@ export function ImportsPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`IMPORTS — ${workspaceName}`} titlebarVariant="mint">
+      <Window
+        title={<WorkspaceTitle>{t`IMPORTS`}</WorkspaceTitle>}
+        titlebarVariant="mint"
+      >
         <div className="p-sp-4">
           {/* 1. IMPORT — admin-gated multipart upload (the async job path). */}
           <section className="flex flex-col gap-sp-3 border-b border-table-rule pb-sp-4">

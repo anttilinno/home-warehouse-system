@@ -44,12 +44,15 @@ WHERE workspace_id = $1 AND parent_location IS NULL AND is_archived = false
 ORDER BY name;
 
 -- name: SearchLocations :many
+-- Typeahead: whole words (plainto_tsquery) OR the prefix form built by
+-- postgres.prefixTSQuery ("dril" → 'dril':*), so a partly typed word matches.
 SELECT * FROM warehouse.locations
-WHERE workspace_id = $1
+WHERE workspace_id = sqlc.arg('workspace_id')
   AND is_archived = false
-  AND search_vector @@ plainto_tsquery('english', $2)
-ORDER BY ts_rank(search_vector, plainto_tsquery('english', $2)) DESC
-LIMIT $3;
+  AND (search_vector @@ plainto_tsquery('english', sqlc.arg('query')::text)
+       OR search_vector @@ to_tsquery('english', sqlc.arg('prefix_query')::text))
+ORDER BY ts_rank(search_vector, to_tsquery('english', sqlc.arg('prefix_query')::text)) DESC
+LIMIT sqlc.arg('row_limit');
 
 -- name: DeleteLocation :exec
 DELETE FROM warehouse.locations WHERE id = $1 AND workspace_id = $2;

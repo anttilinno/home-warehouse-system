@@ -104,9 +104,9 @@ func (m *MockInventoryRepository) FindByItem(ctx context.Context, workspaceID, i
 	return args.Get(0).([]*inventory.Inventory), args.Error(1)
 }
 
-func (m *MockInventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*inventory.Inventory, error) {
+func (m *MockInventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]inventory.ListedInventory, error) {
 	args := m.Called(ctx, workspaceID, locationID)
-	return args.Get(0).([]*inventory.Inventory), args.Error(1)
+	return args.Get(0).([]inventory.ListedInventory), args.Error(1)
 }
 
 func (m *MockInventoryRepository) FindByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*inventory.Inventory, error) {

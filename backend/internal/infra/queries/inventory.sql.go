@@ -566,9 +566,14 @@ func (q *Queries) ListInventoryByItem(ctx context.Context, arg ListInventoryByIt
 }
 
 const listInventoryByLocation = `-- name: ListInventoryByLocation :many
-SELECT id, workspace_id, item_id, location_id, container_id, quantity, condition, status, date_acquired, purchase_price, currency_code, warranty_expires, expiration_date, notes, last_used_at, is_archived, created_at, updated_at FROM warehouse.inventory
-WHERE workspace_id = $1 AND location_id = $2 AND is_archived = false
-ORDER BY created_at DESC
+SELECT i.id, i.workspace_id, i.item_id, i.location_id, i.container_id, i.quantity, i.condition, i.status, i.date_acquired, i.purchase_price, i.currency_code, i.warranty_expires, i.expiration_date, i.notes, i.last_used_at, i.is_archived, i.created_at, i.updated_at, it.name AS item_name, it.sku AS item_sku,
+       l.name AS location_name, c.name AS container_name
+FROM warehouse.inventory i
+JOIN warehouse.items it ON it.id = i.item_id
+JOIN warehouse.locations l ON l.id = i.location_id
+LEFT JOIN warehouse.containers c ON c.id = i.container_id
+WHERE i.workspace_id = $1 AND i.location_id = $2 AND i.is_archived = false
+ORDER BY i.created_at DESC
 `
 
 type ListInventoryByLocationParams struct {
@@ -576,34 +581,48 @@ type ListInventoryByLocationParams struct {
 	LocationID  uuid.UUID `json:"location_id"`
 }
 
-func (q *Queries) ListInventoryByLocation(ctx context.Context, arg ListInventoryByLocationParams) ([]WarehouseInventory, error) {
+type ListInventoryByLocationRow struct {
+	WarehouseInventory WarehouseInventory `json:"warehouse_inventory"`
+	ItemName           string             `json:"item_name"`
+	ItemSku            string             `json:"item_sku"`
+	LocationName       string             `json:"location_name"`
+	ContainerName      *string            `json:"container_name"`
+}
+
+// Location detail: entries stored directly here, with item/container names
+// joined (same read model as ListInventory) so the page needs no name lookups.
+func (q *Queries) ListInventoryByLocation(ctx context.Context, arg ListInventoryByLocationParams) ([]ListInventoryByLocationRow, error) {
 	rows, err := q.db.Query(ctx, listInventoryByLocation, arg.WorkspaceID, arg.LocationID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []WarehouseInventory{}
+	items := []ListInventoryByLocationRow{}
 	for rows.Next() {
-		var i WarehouseInventory
+		var i ListInventoryByLocationRow
 		if err := rows.Scan(
-			&i.ID,
-			&i.WorkspaceID,
-			&i.ItemID,
-			&i.LocationID,
-			&i.ContainerID,
-			&i.Quantity,
-			&i.Condition,
-			&i.Status,
-			&i.DateAcquired,
-			&i.PurchasePrice,
-			&i.CurrencyCode,
-			&i.WarrantyExpires,
-			&i.ExpirationDate,
-			&i.Notes,
-			&i.LastUsedAt,
-			&i.IsArchived,
-			&i.CreatedAt,
-			&i.UpdatedAt,
+			&i.WarehouseInventory.ID,
+			&i.WarehouseInventory.WorkspaceID,
+			&i.WarehouseInventory.ItemID,
+			&i.WarehouseInventory.LocationID,
+			&i.WarehouseInventory.ContainerID,
+			&i.WarehouseInventory.Quantity,
+			&i.WarehouseInventory.Condition,
+			&i.WarehouseInventory.Status,
+			&i.WarehouseInventory.DateAcquired,
+			&i.WarehouseInventory.PurchasePrice,
+			&i.WarehouseInventory.CurrencyCode,
+			&i.WarehouseInventory.WarrantyExpires,
+			&i.WarehouseInventory.ExpirationDate,
+			&i.WarehouseInventory.Notes,
+			&i.WarehouseInventory.LastUsedAt,
+			&i.WarehouseInventory.IsArchived,
+			&i.WarehouseInventory.CreatedAt,
+			&i.WarehouseInventory.UpdatedAt,
+			&i.ItemName,
+			&i.ItemSku,
+			&i.LocationName,
+			&i.ContainerName,
 		); err != nil {
 			return nil, err
 		}

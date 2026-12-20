@@ -6,7 +6,7 @@ import {
   RetroBadge,
   type RetroBadgeVariant,
 } from "@/components/retro";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import type { MyChangeDTO } from "@/lib/api/myChanges";
 import { lifecycleVerb } from "@/lib/api/pendingChanges";
 import { useMyChanges } from "./hooks/useMyChanges";
@@ -39,17 +39,13 @@ const STATUS_VARIANT: Record<MyChangeDTO["status"], RetroBadgeVariant> = {
 
 export function MyChangesPage() {
   const { t } = useLingui();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
   const { rows, isLoading, isError } = useMyChanges();
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   const showEmpty = !isLoading && !isError && rows.length === 0;
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`MY CHANGES — ${workspaceName}`}>
+      <Window title={<WorkspaceTitle>{t`MY CHANGES`}</WorkspaceTitle>}>
         {isLoading && (
           <p className="p-sp-4 font-mono text-13 text-fg-muted">
             <Trans>Loading…</Trans>

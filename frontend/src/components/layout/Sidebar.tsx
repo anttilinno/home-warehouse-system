@@ -180,7 +180,7 @@ function NavGroup({
           aria-expanded={open}
           aria-controls={listId}
           title={rail ? title : undefined}
-          className="relative flex w-full items-center gap-sp-2 before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-[''] border-b border-dotted border-fg-faint pb-[3px] max-md:py-sp-3 text-10 font-bold uppercase tracking-14 text-fg-muted hover:text-fg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-2"
+          className="relative flex w-full items-center gap-sp-2 before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-[''] border-b border-dotted border-fg-faint pb-[3px] max-md:py-sp-3 text-11 font-bold uppercase tracking-14 text-fg-muted hover:text-fg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-2"
         >
           <span
             aria-hidden="true"
@@ -339,7 +339,7 @@ export function Sidebar({
             // Pending approvals must stay visible even when System is collapsed.
             collapsedBadge={
               pendingApprovals ? (
-                <span className="font-mono text-10 leading-none tabular-nums border border-border-ink bg-selection-fill px-[3px] py-px text-fg-ink">
+                <span className="font-mono text-11 leading-none tabular-nums border border-border-ink bg-selection-fill px-[3px] py-px text-fg-ink">
                   {pendingApprovals}
                 </span>
               ) : undefined

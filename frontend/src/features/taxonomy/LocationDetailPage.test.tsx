@@ -62,6 +62,9 @@ describe("LocationDetailPage", () => {
               item_id: "it-1",
               location_id: "loc-1",
               container_id: "cont-1",
+              // Server-joined names (no items-page lookup: item #101+ works).
+              item_name: "Item Beyond Page One",
+              container_name: "Toolbox A",
               quantity: 3,
               condition: "GOOD",
               status: "AVAILABLE",
@@ -88,8 +91,11 @@ describe("LocationDetailPage", () => {
     expect(
       await screen.findByRole("link", { name: "Toolbox A" }),
     ).toBeVisible();
-    // Stock row: qty from by-location, container name joined.
+    // Stock row: qty + server-joined item/container names from by-location.
     expect(await screen.findByText("3")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Item Beyond Page One" }),
+    ).toHaveAttribute("href", "/items/it-1");
     expect(screen.getAllByText("Toolbox A")).toHaveLength(2);
     expect(
       screen.getByRole("button", { name: "PRINT LABEL" }),

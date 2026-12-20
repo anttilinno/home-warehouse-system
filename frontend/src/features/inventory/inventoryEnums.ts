@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
 import type { StatusPillVariant } from "@/components/retro/feedback/StatusPill";
 import type { Condition, InventoryStatus } from "@/lib/types";
 
@@ -32,24 +34,26 @@ export const STATUS_VARIANT: Record<InventoryStatus, StatusPillVariant> = {
   MISSING: "danger",
 };
 
-export const CONDITION_LABEL: Record<Condition, string> = {
-  NEW: "New",
-  EXCELLENT: "Excellent",
-  GOOD: "Good",
-  FAIR: "Fair",
-  POOR: "Poor",
-  DAMAGED: "Damaged",
-  FOR_REPAIR: "For repair",
+// Labels are lingui descriptors — render with t(LABEL[x]) (useLingui) or
+// i18n._(LABEL[x]); they are translated at render, not at import.
+export const CONDITION_LABEL: Record<Condition, MessageDescriptor> = {
+  NEW: msg`New`,
+  EXCELLENT: msg`Excellent`,
+  GOOD: msg`Good`,
+  FAIR: msg`Fair`,
+  POOR: msg`Poor`,
+  DAMAGED: msg`Damaged`,
+  FOR_REPAIR: msg`For repair`,
 };
 
-export const STATUS_LABEL: Record<InventoryStatus, string> = {
-  AVAILABLE: "Available",
-  IN_USE: "In use",
-  RESERVED: "Reserved",
-  ON_LOAN: "On loan",
-  IN_TRANSIT: "In transit",
-  DISPOSED: "Disposed",
-  MISSING: "Missing",
+export const STATUS_LABEL: Record<InventoryStatus, MessageDescriptor> = {
+  AVAILABLE: msg`Available`,
+  IN_USE: msg`In use`,
+  RESERVED: msg`Reserved`,
+  ON_LOAN: msg`On loan`,
+  IN_TRANSIT: msg`In transit`,
+  DISPOSED: msg`Disposed`,
+  MISSING: msg`Missing`,
 };
 
 // Ordered arrays for <select> options — order matches entity.go (07b-RESEARCH).

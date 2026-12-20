@@ -54,7 +54,7 @@ export function NotificationsBell() {
         {hasUnread && (
           <RetroBadge
             variant="danger"
-            className="!absolute -right-[6px] -top-[6px] !px-sp-1 !py-0 !text-9 !leading-none"
+            className="!absolute -right-[6px] -top-[6px] !px-sp-1 !py-0 !text-11 !leading-none"
           >
             {badgeLabel}
           </RetroBadge>

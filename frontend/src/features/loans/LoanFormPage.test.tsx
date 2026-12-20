@@ -118,18 +118,63 @@ function pastDate(): string {
   return d.toISOString().slice(0, 10);
 }
 
+// An entry past the first-page baseline: only the ?q search returns it.
+const FAR_ENTRY = {
+  ...INVENTORY.items[2],
+  id: "inv-250",
+  item_id: "it-250",
+  item_name: "Wheelbarrow",
+  location_name: "Shed",
+};
+
 function sourceHandlers(opts?: {
   inventory?: typeof INVENTORY;
   borrowers?: typeof BORROWERS;
 }) {
   return [
-    http.get("/api/workspaces/:wsId/inventory", () =>
-      HttpResponse.json(opts?.inventory ?? INVENTORY),
+    http.get("/api/workspaces/:wsId/inventory", ({ request }) => {
+      const q = new URL(request.url).searchParams.get("q");
+      if (q) {
+        return HttpResponse.json({
+          items: q.toLowerCase().startsWith("wheel") ? [FAR_ENTRY] : [],
+          total: 1,
+          page: 1,
+          total_pages: 1,
+        });
+      }
+      return HttpResponse.json(opts?.inventory ?? INVENTORY);
+    }),
+    http.get("/api/workspaces/:wsId/inventory/by-item/:itemId", ({ params }) =>
+      HttpResponse.json({
+        items: INVENTORY.items.filter((e) => e.item_id === params.itemId),
+      }),
+    ),
+    http.get("/api/workspaces/:wsId/items/:id", ({ params }) =>
+      HttpResponse.json({
+        id: params.id,
+        name: params.id === "it-2" ? "Ladder" : "Cordless Drill",
+      }),
     ),
     http.get("/api/workspaces/:wsId/borrowers", () =>
       HttpResponse.json(opts?.borrowers ?? BORROWERS),
     ),
   ];
+}
+
+// The entry + borrower pickers are type-ahead comboboxes: open one and click
+// the option whose label matches.
+async function pick(
+  user: ReturnType<typeof userEvent.setup>,
+  label: RegExp,
+  option: RegExp,
+) {
+  await user.click(screen.getByRole("combobox", { name: label }));
+  await user.click(await screen.findByRole("option", { name: option }));
+}
+
+async function pickEntryAndBorrower(user: ReturnType<typeof userEvent.setup>) {
+  await pick(user, /inventory entry/i, /cordless drill.*qty 3/i);
+  await pick(user, /borrower/i, /alex/i);
 }
 
 function renderForm(initialEntries: string[]) {
@@ -168,20 +213,49 @@ beforeAll(() => {
 
 describe("LoanFormPage", () => {
   it("renders NEW LOAN and populates the inventory + borrower pickers", async () => {
+    const user = userEvent.setup();
     server.use(...sourceHandlers());
     renderForm(["/loans/new"]);
     expect(
       screen.getByRole("heading", { name: /new loan/i }),
     ).toBeInTheDocument();
 
-    const invSelect = screen.getByLabelText(/inventory entry/i);
-    await waitFor(() =>
-      expect(
-        within(invSelect).getAllByText(/cordless drill/i).length,
-      ).toBeGreaterThan(0),
+    await user.click(
+      screen.getByRole("combobox", { name: /inventory entry/i }),
     );
-    const borSelect = screen.getByLabelText(/borrower/i);
-    expect(within(borSelect).getByText(/alex/i)).toBeInTheDocument();
+    expect(
+      await screen.findAllByRole("option", { name: /cordless drill/i }),
+    ).toHaveLength(2);
+    // Same item: the condition (and location, when joined) tells entries apart.
+    expect(
+      screen.getByRole("option", { name: /cordless drill · qty 1 · fair/i }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("combobox", { name: /borrower/i }));
+    expect(
+      await screen.findByRole("option", { name: /alex/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("reaches an entry past the first-page baseline by typing (search)", async () => {
+    const user = userEvent.setup();
+    let sentBody: Record<string, unknown> | undefined;
+    server.use(
+      ...sourceHandlers(),
+      http.post("/api/workspaces/:wsId/loans", async ({ request }) => {
+        sentBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(CREATED_LOAN);
+      }),
+    );
+    renderForm(["/loans/new"]);
+    const entry = screen.getByRole("combobox", { name: /inventory entry/i });
+    await user.click(entry);
+    await user.type(entry, "wheel");
+    await user.click(
+      await screen.findByRole("option", { name: /wheelbarrow — shed/i }),
+    );
+    await pick(user, /borrower/i, /alex/i);
+    await user.click(screen.getByRole("button", { name: /create loan/i }));
+    await waitFor(() => expect(sentBody?.inventory_id).toBe("inv-250"));
   });
 
   it("submits inventory_id (NOT item_id), borrower_id, quantity 1, due_date + notes", async () => {
@@ -195,19 +269,8 @@ describe("LoanFormPage", () => {
       }),
     );
     renderForm(["/loans/new"]);
-    await waitFor(() =>
-      expect(
-        within(screen.getByLabelText(/inventory entry/i)).getAllByText(
-          /cordless drill/i,
-        ).length,
-      ).toBeGreaterThan(0),
-    );
 
-    await user.selectOptions(
-      screen.getByLabelText(/inventory entry/i),
-      "inv-1",
-    );
-    await user.selectOptions(screen.getByLabelText(/borrower/i), "bor-1");
+    await pickEntryAndBorrower(user);
     const due = futureDate();
     await user.type(screen.getByLabelText(/due date/i), due);
     await user.type(screen.getByLabelText(/notes/i), "Handle with care");
@@ -239,18 +302,7 @@ describe("LoanFormPage", () => {
       ),
     );
     renderForm(["/loans/new"]);
-    await waitFor(() =>
-      expect(
-        within(screen.getByLabelText(/inventory entry/i)).getAllByText(
-          /cordless drill/i,
-        ).length,
-      ).toBeGreaterThan(0),
-    );
-    await user.selectOptions(
-      screen.getByLabelText(/inventory entry/i),
-      "inv-1",
-    );
-    await user.selectOptions(screen.getByLabelText(/borrower/i), "bor-1");
+    await pickEntryAndBorrower(user);
     await user.type(screen.getByLabelText(/due date/i), futureDate());
     await user.click(screen.getByRole("button", { name: /create loan/i }));
 
@@ -291,19 +343,8 @@ describe("LoanFormPage", () => {
       }),
     );
     renderForm(["/loans/new"]);
-    await waitFor(() =>
-      expect(
-        within(screen.getByLabelText(/inventory entry/i)).getAllByText(
-          /cordless drill/i,
-        ).length,
-      ).toBeGreaterThan(0),
-    );
 
-    await user.selectOptions(
-      screen.getByLabelText(/inventory entry/i),
-      "inv-1",
-    );
-    await user.selectOptions(screen.getByLabelText(/borrower/i), "bor-1");
+    await pickEntryAndBorrower(user);
     await user.type(screen.getByLabelText(/due date/i), pastDate());
     await user.click(screen.getByRole("button", { name: /create loan/i }));
 
@@ -317,7 +358,9 @@ describe("LoanFormPage", () => {
     server.use(...sourceHandlers({ borrowers: { items: [] } }));
     renderForm(["/loans/new"]);
     await waitFor(() =>
-      expect(screen.getByLabelText(/borrower/i)).toBeDisabled(),
+      expect(
+        screen.getByRole("combobox", { name: /borrower/i }),
+      ).toBeDisabled(),
     );
     expect(
       screen.getByText(/no borrowers yet — add one first/i),
@@ -332,7 +375,9 @@ describe("LoanFormPage", () => {
     );
     renderForm(["/loans/new"]);
     await waitFor(() =>
-      expect(screen.getByLabelText(/inventory entry/i)).toBeDisabled(),
+      expect(
+        screen.getByRole("combobox", { name: /inventory entry/i }),
+      ).toBeDisabled(),
     );
     expect(
       screen.getByText(/no inventory entries yet — add one first/i),

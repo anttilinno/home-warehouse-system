@@ -57,7 +57,7 @@ export function MovementsPanel({
 
   return (
     <div className="bg-bg-panel-2">
-      <h4 className="mx-sp-3 mb-sp-1 pt-sp-2 text-10 font-bold uppercase tracking-14 text-fg-muted">
+      <h4 className="mx-sp-3 mb-sp-1 pt-sp-2 text-11 font-bold uppercase tracking-14 text-fg-muted">
         <Trans>Movements</Trans>
       </h4>
       <ul>

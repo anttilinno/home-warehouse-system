@@ -7,13 +7,13 @@ import {
   RetroEmptyState,
   StatusPill,
 } from "@/components/retro";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import type { DueSchedule } from "@/lib/types";
 import { useMaintenanceDueQuery } from "./hooks/useMaintenanceQuery";
 import { CompleteMaintenanceDialog } from "./components/CompleteMaintenanceDialog";
 
 // Phase 10b Plan 04 — the /maintenance/due attention surface (MNT-02). A MINT
-// Window (inventory-family list) titled `DUE MAINTENANCE — {workspace}`, backed
+// Window (inventory-family list) titled `DUE MAINTENANCE — {workspace}` (suffix md+ via WorkspaceTitle), backed
 // by useMaintenanceDueQuery (the Phase-13 feed hook). RetroTable columns Item /
 // Schedule / Next due / Status + a COMPLETE action.
 //
@@ -29,11 +29,7 @@ function isoDate(value?: string): string {
 
 export function MaintenanceDuePage() {
   const { t } = useLingui();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
   const { items, isLoading, isError } = useMaintenanceDueQuery();
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   const [completeTarget, setCompleteTarget] = useState<DueSchedule | null>(
     null,
@@ -61,7 +57,7 @@ export function MaintenanceDuePage() {
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
       <Window
-        title={t`DUE MAINTENANCE — ${workspaceName}`}
+        title={<WorkspaceTitle>{t`DUE MAINTENANCE`}</WorkspaceTitle>}
         titlebarVariant="mint"
         bodyClassName=""
       >

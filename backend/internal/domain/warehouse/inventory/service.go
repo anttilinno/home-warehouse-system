@@ -28,7 +28,7 @@ type ServiceInterface interface {
 	Restore(ctx context.Context, id, workspaceID uuid.UUID) error
 	List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]ListedInventory, int, error)
 	ListByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error)
-	ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*Inventory, error)
+	ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]ListedInventory, error)
 	ListByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*Inventory, error)
 	GetAvailable(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error)
 	GetTotalQuantity(ctx context.Context, workspaceID, itemID uuid.UUID) (int, error)
@@ -330,7 +330,7 @@ func (s *Service) ListByItem(ctx context.Context, workspaceID, itemID uuid.UUID)
 	return s.repo.FindByItem(ctx, workspaceID, itemID)
 }
 
-func (s *Service) ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*Inventory, error) {
+func (s *Service) ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]ListedInventory, error) {
 	return s.repo.FindByLocation(ctx, workspaceID, locationID)
 }
 

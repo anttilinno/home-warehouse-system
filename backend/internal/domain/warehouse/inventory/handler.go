@@ -110,14 +110,7 @@ func listInventory(svc ServiceInterface) func(context.Context, *ListInventoryInp
 			return nil, huma.Error500InternalServerError(msgFailedToListInventory)
 		}
 
-		responses := make([]InventoryResponse, len(inventories))
-		for i, inv := range inventories {
-			responses[i] = toInventoryResponse(inv.Inventory)
-			responses[i].ItemName = inv.ItemName
-			responses[i].ItemSKU = inv.ItemSKU
-			responses[i].LocationName = inv.LocationName
-			responses[i].ContainerName = inv.ContainerName
-		}
+		responses := toListedInventoryResponses(inventories)
 
 		return &ListInventoryOutput{
 			Body: InventoryListResponse{
@@ -180,7 +173,7 @@ func listInventoryByLocation(svc ServiceInterface) func(context.Context, *GetByL
 			return nil, huma.Error500InternalServerError(msgFailedToListInventory)
 		}
 
-		return &ListInventoryOutput{Body: InventoryListResponse{Items: toInventoryResponses(items)}}, nil
+		return &ListInventoryOutput{Body: InventoryListResponse{Items: toListedInventoryResponses(items)}}, nil
 	}
 }
 
@@ -466,6 +459,19 @@ func toInventoryResponses(items []*Inventory) []InventoryResponse {
 	return responses
 }
 
+// toListedInventoryResponses maps the list read model, display names included.
+func toListedInventoryResponses(items []ListedInventory) []InventoryResponse {
+	responses := make([]InventoryResponse, len(items))
+	for i, inv := range items {
+		responses[i] = toInventoryResponse(inv.Inventory)
+		responses[i].ItemName = inv.ItemName
+		responses[i].ItemSKU = inv.ItemSKU
+		responses[i].LocationName = inv.LocationName
+		responses[i].ContainerName = inv.ContainerName
+	}
+	return responses
+}
+
 func toInventoryResponse(inv *Inventory) InventoryResponse {
 	return InventoryResponse{
 		ID:              inv.ID(),
@@ -623,11 +629,12 @@ type InventoryResponse struct {
 	IsArchived      bool       `json:"is_archived"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
-	// Display names, populated only by the GET /inventory list (joined there).
-	ItemName      string  `json:"item_name,omitempty" doc:"Item name (list endpoint only)"`
-	ItemSKU       string  `json:"item_sku,omitempty" doc:"Item SKU (list endpoint only)"`
-	LocationName  string  `json:"location_name,omitempty" doc:"Location name (list endpoint only)"`
-	ContainerName *string `json:"container_name,omitempty" doc:"Container name (list endpoint only)"`
+	// Display names, populated only by GET /inventory and
+	// GET /inventory/by-location (joined there).
+	ItemName      string  `json:"item_name,omitempty" doc:"Item name (list and by-location endpoints only)"`
+	ItemSKU       string  `json:"item_sku,omitempty" doc:"Item SKU (list and by-location endpoints only)"`
+	LocationName  string  `json:"location_name,omitempty" doc:"Location name (list and by-location endpoints only)"`
+	ContainerName *string `json:"container_name,omitempty" doc:"Container name (list and by-location endpoints only)"`
 }
 
 // Types for the expiring inventory endpoint.

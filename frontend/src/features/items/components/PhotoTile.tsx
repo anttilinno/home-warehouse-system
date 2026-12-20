@@ -79,7 +79,7 @@ export function PhotoTile({
         showSetPrimary &&
         !selecting && (
           <BevelButton
-            className="absolute left-[2px] top-[2px] !px-[6px] !py-[1px] !text-10 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+            className="absolute left-[2px] top-[2px] !px-[6px] !py-[1px] !text-11 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
             onClick={() => onSetPrimary(photo.id)}
           >
             <Trans>★ SET PRIMARY</Trans>
@@ -94,7 +94,7 @@ export function PhotoTile({
             {showReorder && (
               <>
                 <BevelButton
-                  className="!px-[5px] !py-px !text-10"
+                  className="!px-[5px] !py-px !text-11"
                   aria-label={t`Move ${label} earlier`}
                   title={t`Move ${label} earlier`}
                   disabled={index === 0}
@@ -103,7 +103,7 @@ export function PhotoTile({
                   <PixelIcon name="chevron-left" size={16} />
                 </BevelButton>
                 <BevelButton
-                  className="!px-[5px] !py-px !text-10"
+                  className="!px-[5px] !py-px !text-11"
                   aria-label={t`Move ${label} later`}
                   title={t`Move ${label} later`}
                   disabled={index === total - 1}
@@ -116,7 +116,7 @@ export function PhotoTile({
           </span>
           <span className="flex gap-[2px]">
             <BevelButton
-              className="!px-[5px] !py-px !text-10"
+              className="!px-[5px] !py-px !text-11"
               aria-label={t`Edit caption for ${photo.filename}`}
               title={t`Edit caption for ${photo.filename}`}
               onClick={() => onEditCaption(photo)}
@@ -125,7 +125,7 @@ export function PhotoTile({
             </BevelButton>
             <BevelButton
               variant="danger"
-              className="!px-[5px] !py-px !text-10"
+              className="!px-[5px] !py-px !text-11"
               aria-label={t`Delete ${photo.filename}`}
               title={t`Delete ${photo.filename}`}
               onClick={() => onDelete(photo)}

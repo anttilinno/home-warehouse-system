@@ -244,9 +244,10 @@ func (r *ItemRepository) FindByCategory(ctx context.Context, workspaceID, catego
 
 func (r *ItemRepository) Search(ctx context.Context, workspaceID uuid.UUID, query string, limit int) ([]*item.Item, error) {
 	rows, err := r.queries.SearchItems(ctx, queries.SearchItemsParams{
-		WorkspaceID:    workspaceID,
-		PlaintoTsquery: query,
-		Limit:          int32(limit),
+		WorkspaceID: workspaceID,
+		Query:       query,
+		PrefixQuery: prefixTSQuery(query),
+		RowLimit:    int32(limit),
 	})
 	if err != nil {
 		return nil, err

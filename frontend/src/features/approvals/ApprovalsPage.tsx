@@ -13,6 +13,7 @@ import {
 import { RetroConfirmDialog } from "@/components/retro/overlay";
 import { useTableSelection } from "@/components/retro/data";
 import { useShortcuts } from "@/components/shortcuts";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { ApprovalRow } from "./components/ApprovalRow";
 import { useApprovalsList } from "./hooks/useApprovalsList";
@@ -83,16 +84,13 @@ export function ApprovalsPage() {
     reasonRequired: () => retroToast.error(t`A reason is required to reject.`),
   };
 
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
+  const { currentWorkspaceId: wsId } = useWorkspace();
   const queryClient = useQueryClient();
 
   const { rows, total, isLoading, isError, isForbidden } = useApprovalsList();
   const sel = useTableSelection(rows);
   const approve = useApproveChange();
   const reject = useRejectChange();
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // ── Reject-reason dialog (the server requires a non-empty reason; gather one
   // for the whole batch via a small confirm dialog with a sunken input).
@@ -206,7 +204,7 @@ export function ApprovalsPage() {
     return (
       <div className="mx-auto min-w-0 max-w-[1280px]">
         <Window
-          title={t`APPROVALS — ${workspaceName}`}
+          title={<WorkspaceTitle>{t`APPROVALS`}</WorkspaceTitle>}
           titlebarVariant="butter"
         >
           <div className="p-sp-4">
@@ -230,7 +228,10 @@ export function ApprovalsPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`APPROVALS — ${workspaceName}`} titlebarVariant="butter">
+      <Window
+        title={<WorkspaceTitle>{t`APPROVALS`}</WorkspaceTitle>}
+        titlebarVariant="butter"
+      >
         {isLoading && (
           <p className="p-sp-4 font-mono text-13 text-fg-muted">
             <Trans>Loading…</Trans>

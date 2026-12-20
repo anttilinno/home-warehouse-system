@@ -118,7 +118,7 @@ export function TopBar({ online, onOpenSearch }: Readonly<TopBarProps>) {
         <span className="truncate">
           <Trans>Search…</Trans>
         </span>
-        <kbd className="ml-auto hidden flex-none border border-border-ink bg-bg-panel px-sp-1 font-mono text-10 text-fg-ink sm:inline">
+        <kbd className="ml-auto hidden flex-none border border-border-ink bg-bg-panel px-sp-1 font-mono text-11 text-fg-ink sm:inline">
           {SEARCH_HINT}
         </kbd>
       </button>

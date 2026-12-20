@@ -251,10 +251,16 @@ func (ns NullWarehouseAttachmentTypeEnum) Value() (driver.Value, error) {
 type WarehouseFavoriteTypeEnum string
 
 const (
-	WarehouseFavoriteTypeEnumITEM      WarehouseFavoriteTypeEnum = "ITEM"
-	WarehouseFavoriteTypeEnumLOCATION  WarehouseFavoriteTypeEnum = "LOCATION"
-	WarehouseFavoriteTypeEnumCONTAINER WarehouseFavoriteTypeEnum = "CONTAINER"
-	WarehouseFavoriteTypeEnumINVENTORY WarehouseFavoriteTypeEnum = "INVENTORY"
+	WarehouseFavoriteTypeEnumITEM        WarehouseFavoriteTypeEnum = "ITEM"
+	WarehouseFavoriteTypeEnumLOCATION    WarehouseFavoriteTypeEnum = "LOCATION"
+	WarehouseFavoriteTypeEnumCONTAINER   WarehouseFavoriteTypeEnum = "CONTAINER"
+	WarehouseFavoriteTypeEnumINVENTORY   WarehouseFavoriteTypeEnum = "INVENTORY"
+	WarehouseFavoriteTypeEnumCATEGORY    WarehouseFavoriteTypeEnum = "CATEGORY"
+	WarehouseFavoriteTypeEnumBORROWER    WarehouseFavoriteTypeEnum = "BORROWER"
+	WarehouseFavoriteTypeEnumLABEL       WarehouseFavoriteTypeEnum = "LABEL"
+	WarehouseFavoriteTypeEnumMAINTENANCE WarehouseFavoriteTypeEnum = "MAINTENANCE"
+	WarehouseFavoriteTypeEnumWISHLIST    WarehouseFavoriteTypeEnum = "WISHLIST"
+	WarehouseFavoriteTypeEnumLOAN        WarehouseFavoriteTypeEnum = "LOAN"
 )
 
 func (e *WarehouseFavoriteTypeEnum) Scan(src interface{}) error {

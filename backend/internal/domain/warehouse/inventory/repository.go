@@ -17,7 +17,8 @@ type Repository interface {
 	// substring) in the item name, SKU or location name; "" = no filter.
 	List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]ListedInventory, int, error)
 	FindByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error)
-	FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*Inventory, error)
+	// FindByLocation returns the location's active entries with display names.
+	FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]ListedInventory, error)
 	FindByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*Inventory, error)
 	FindAvailable(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error)
 	GetTotalQuantity(ctx context.Context, workspaceID, itemID uuid.UUID) (int, error)
@@ -31,7 +32,8 @@ type Repository interface {
 }
 
 // ListedInventory is the list read model: an entry plus the names of the item,
-// location and container it references (joined in the list query).
+// location and container it references (joined in the list and by-location
+// queries).
 type ListedInventory struct {
 	*Inventory
 	ItemName      string

@@ -32,7 +32,7 @@ export function RetroEmptyState({
   return (
     <div className="flex flex-col items-center gap-sp-2 px-sp-4 py-sp-5 text-center">
       {eyebrow && (
-        <p className="text-10 font-bold uppercase tracking-14 text-fg-muted">
+        <p className="text-11 font-bold uppercase tracking-14 text-fg-muted">
           {eyebrow}
         </p>
       )}

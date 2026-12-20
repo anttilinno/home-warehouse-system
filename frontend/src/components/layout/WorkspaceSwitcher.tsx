@@ -91,7 +91,7 @@ export function WorkspaceSwitcher() {
         role="listbox"
         minWidth={220}
       >
-        <p className="px-sp-3 py-[4px] text-10 font-bold uppercase tracking-14 text-fg-muted">
+        <p className="px-sp-3 py-[4px] text-11 font-bold uppercase tracking-14 text-fg-muted">
           <Trans>Workspaces</Trans>
         </p>
 
