@@ -70,10 +70,17 @@ export function InventoryWhereFields({
     () => toOptions(pickers.locations),
     [pickers.locations],
   );
+  // "— No container" is offered only once a container is picked (to clear it):
+  // as the "" option it would otherwise BE the empty field's input text, and
+  // typing would append to it. Empty shows the same words as a placeholder.
   const noContainer = t`— No container`;
   const containerOptions = useMemo(
-    () => [{ value: "", label: noContainer }, ...toOptions(pickers.containers)],
-    [pickers.containers, noContainer],
+    () => toOptions(pickers.containers),
+    [pickers.containers],
+  );
+  const containerOptionsWithNone = useMemo(
+    () => [{ value: "", label: noContainer }, ...containerOptions],
+    [containerOptions, noContainer],
   );
 
   return (
@@ -131,8 +138,11 @@ export function InventoryWhereFields({
             domain="containers"
             value={field.value ?? ""}
             onChange={field.onChange}
-            fallbackOptions={containerOptions}
+            fallbackOptions={
+              field.value ? containerOptionsWithNone : containerOptions
+            }
             error={errors.container_id?.message}
+            placeholder={noContainer}
           />
         )}
       />

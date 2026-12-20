@@ -282,6 +282,43 @@ describe("InventoryFormPage — create", () => {
   });
 });
 
+describe("InventoryFormPage — container picker", () => {
+  it("an empty Container field types a fresh query (no '— No container' text)", async () => {
+    const user = userEvent.setup();
+    server.use(...pickerHandlers());
+    renderForm(["/inventory/new"]);
+    const input = screen.getByLabelText(/^container/i);
+    expect(input).toHaveValue("");
+    await user.type(input, "bin");
+    expect(input).toHaveValue("bin");
+    expect(
+      await screen.findByRole("option", { name: /bin a/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("a picked container can be cleared back to none", async () => {
+    const user = userEvent.setup();
+    let sentBody: Record<string, unknown> | undefined;
+    server.use(
+      ...pickerHandlers(),
+      http.post("/api/workspaces/:wsId/inventory", async ({ request }) => {
+        sentBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(ENTRY);
+      }),
+    );
+    renderForm(["/inventory/new"]);
+    await pick(user, /^item/i, /cordless drill/i);
+    await pick(user, /^location/i, /garage/i);
+    await pick(user, /^container/i, /bin a/i);
+    expect(screen.getByLabelText(/^container/i)).toHaveValue("Bin A");
+    await pick(user, /^container/i, /no container/i);
+    expect(screen.getByLabelText(/^container/i)).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: /save entry/i }));
+    await waitFor(() => expect(sentBody).toBeDefined());
+    expect(sentBody?.container_id).toBeUndefined();
+  });
+});
+
 describe("InventoryFormPage — edit", () => {
   it("loads the entry, omits Status, and PATCHes without status", async () => {
     const user = userEvent.setup();
