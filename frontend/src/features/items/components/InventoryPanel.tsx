@@ -108,7 +108,7 @@ export function InventoryPanel({
         aria-label="Inventory"
         className="flex flex-col items-center gap-sp-2 border-2 border-border-ink bg-bg-panel-2 bevel-sunken px-sp-4 py-sp-5 text-center"
       >
-        <p className="text-10 font-bold uppercase tracking-14 text-fg-muted">
+        <p className="text-11 font-bold uppercase tracking-14 text-fg-muted">
           <Trans>INVENTORY</Trans>
         </p>
         <p className="font-mono text-12 text-fg-muted">
@@ -125,7 +125,7 @@ export function InventoryPanel({
         aria-label="Inventory"
         className="flex flex-col items-center gap-sp-2 border-2 border-border-ink bg-bg-panel-2 bevel-sunken px-sp-4 py-sp-5 text-center"
       >
-        <p className="text-10 font-bold uppercase tracking-14 text-fg-muted">
+        <p className="text-11 font-bold uppercase tracking-14 text-fg-muted">
           <Trans>INVENTORY</Trans>
         </p>
         <span aria-hidden="true" className="text-32 leading-none text-fg-faint">
@@ -148,7 +148,7 @@ export function InventoryPanel({
     >
       {/* Header: INVENTORY eyebrow + ⊕ ADD. */}
       <div className="flex items-center justify-between gap-sp-2">
-        <p className="text-10 font-bold uppercase tracking-14 text-fg-muted">
+        <p className="text-11 font-bold uppercase tracking-14 text-fg-muted">
           <Trans>INVENTORY</Trans>
         </p>
         <Link to={newHref} className={BEVEL_LINK}>
@@ -158,7 +158,7 @@ export function InventoryPanel({
 
       {/* IN STOCK total summary. */}
       <div className="flex items-baseline gap-sp-2 border-b-2 border-border-ink pb-sp-2">
-        <span className="text-10 font-bold uppercase tracking-14 text-fg-muted">
+        <span className="text-11 font-bold uppercase tracking-14 text-fg-muted">
           <Trans>IN STOCK</Trans>
         </span>
         <span className="font-display text-16 font-bold text-fg-ink">

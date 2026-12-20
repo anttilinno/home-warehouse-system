@@ -461,7 +461,7 @@ function DetailsTab({
 
       {/* Labels row. */}
       <div className="flex flex-col gap-sp-2 border-t-2 border-border-ink pt-sp-3">
-        <p className="text-10 font-bold uppercase tracking-14 text-fg-muted">
+        <p className="text-11 font-bold uppercase tracking-14 text-fg-muted">
           <Trans>Labels</Trans>
         </p>
         <ItemLabels wsId={wsId} itemId={item.id} />

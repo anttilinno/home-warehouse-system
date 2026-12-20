@@ -12,7 +12,7 @@ export interface TabBarProps {
 }
 
 const TAB =
-  "flex flex-1 flex-col items-center justify-center gap-[2px] py-sp-1 text-10 font-bold uppercase tracking-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:-outline-offset-2";
+  "flex min-w-0 flex-1 flex-col items-center justify-center gap-[2px] py-sp-1 text-11 font-bold uppercase tracking-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:-outline-offset-2";
 const TAB_ACTIVE = `${TAB} bg-selection-fill text-fg-ink`;
 const TAB_IDLE = `${TAB} text-fg-muted`;
 
@@ -50,7 +50,7 @@ function Tab({
       className={active ? TAB_ACTIVE : TAB_IDLE}
     >
       <PixelIcon name={icon} size={18} />
-      <span>{label}</span>
+      <span className="max-w-full truncate px-[2px]">{label}</span>
     </Link>
   );
 }
@@ -92,7 +92,7 @@ export function TabBar({ onOpenMore }: Readonly<TabBarProps>) {
         className={tab === "more" ? TAB_ACTIVE : TAB_IDLE}
       >
         <PixelIcon name="menu" size={18} />
-        <span>
+        <span className="max-w-full truncate px-[2px]">
           <Trans>More</Trans>
         </span>
       </button>

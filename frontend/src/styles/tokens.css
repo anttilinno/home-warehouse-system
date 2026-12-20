@@ -176,9 +176,8 @@
      Replaces the former scatter of text-[Npx] arbitraries (D-04: class names
      mirror the value, so text-12 == 12px). The lint guard
      scripts/check-arbitrary-typography.mjs blocks any new text-[ ] in *.tsx.
-     A future design pass may thin this scale; values are exact for now so the
-     migration carries zero visual change. */
-  --text-9: 9px;
+     Readable text floors at 11px (design manifest: 11-12px uppercase labels);
+     text-10 survives only for the 14px close-box glyphs. */
   --text-10: 10px;
   --text-11: 11px;
   --text-12: 12px;

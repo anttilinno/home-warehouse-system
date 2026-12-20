@@ -121,7 +121,7 @@ export function HudRow({ stats }: Readonly<HudRowProps>) {
           <span className="text-11 font-semibold uppercase tracking-6 text-fg-muted">
             <Trans>Capacity</Trans>
           </span>
-          <span className="font-mono text-10 text-fg-muted">
+          <span className="font-mono text-11 text-fg-muted">
             {/* Target is a client placeholder — honestly flagged (gap #1). */}
             <Trans>target {CAPACITY_TARGET_PLACEHOLDER} · data pending</Trans>
           </span>
@@ -169,7 +169,7 @@ export function HudRow({ stats }: Readonly<HudRowProps>) {
           <span className="text-11 font-semibold uppercase tracking-6 text-fg-muted">
             <Trans>14-day activity</Trans>
           </span>
-          <span className="font-mono text-10 text-fg-muted">
+          <span className="font-mono text-11 text-fg-muted">
             <Trans>data pending</Trans>
           </span>
         </div>

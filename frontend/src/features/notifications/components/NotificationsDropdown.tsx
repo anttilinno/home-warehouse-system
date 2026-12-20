@@ -79,7 +79,7 @@ export function NotificationsDropdown({
                 {n.title}
               </p>
               <p className="text-12 text-fg-muted">{n.message}</p>
-              <p className="mt-px font-mono text-10 uppercase tracking-8 text-fg-muted">
+              <p className="mt-px font-mono text-11 uppercase tracking-8 text-fg-muted">
                 {formatDate(n.created_at)} {formatTime(n.created_at)}
               </p>
             </div>
