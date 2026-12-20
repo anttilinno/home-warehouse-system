@@ -36,6 +36,7 @@ import { ConditionDonutChart } from "./ConditionDonutChart";
 import { StatusStackChart } from "./StatusStackChart";
 import { TopBorrowersChart } from "./TopBorrowersChart";
 import { MonthlyLoanActivityChart } from "./MonthlyLoanActivityChart";
+import { barChartLayout, seriesAt } from "../charts/retroChartTheme";
 
 function renderChart(ui: React.ReactNode) {
   return render(<I18nProvider i18n={i18n}>{ui}</I18nProvider>);
@@ -82,18 +83,22 @@ const locations: LocationInventoryValue[] = [
   },
 ];
 
+// Wire values are the raw enums (all 7 conditions → the palette must lap).
 const conditions: ConditionBreakdown[] = [
-  { condition: "New", count: 295 },
-  { condition: "Good", count: 238 },
-  { condition: "Fair", count: 130 },
-  { condition: "Poor", count: 57 },
+  { condition: "NEW", count: 295 },
+  { condition: "EXCELLENT", count: 240 },
+  { condition: "GOOD", count: 238 },
+  { condition: "FAIR", count: 130 },
+  { condition: "POOR", count: 57 },
+  { condition: "DAMAGED", count: 9 },
+  { condition: "FOR_REPAIR", count: 4 },
 ];
 
 const statuses: StatusBreakdown[] = [
-  { status: "available", count: 540 },
-  { status: "on_loan", count: 108 },
-  { status: "maintenance", count: 48 },
-  { status: "retired", count: 24 },
+  { status: "AVAILABLE", count: 540 },
+  { status: "ON_LOAN", count: 108 },
+  { status: "IN_TRANSIT", count: 48 },
+  { status: "MISSING", count: 1 },
 ];
 
 const borrowers: TopBorrower[] = [
@@ -118,6 +123,21 @@ describe("CategoryValueChart", () => {
     expect(screen.getAllByText("Power tools").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Cables / AV").length).toBeGreaterThan(0);
     expect(container.querySelector("svg")).toBeTruthy();
+  });
+
+  it("gives every category its own labelled row (no skipped y ticks)", () => {
+    const many: CategoryStats[] = Array.from({ length: 20 }, (_, i) => ({
+      id: `c${i}`,
+      name: `Cat ${i}`,
+      item_count: 1,
+      inventory_count: 1,
+      total_value: 1000 * (i + 1),
+    }));
+    const { container } = renderChart(<CategoryValueChart data={many} />);
+    // 20 rows × 28px + 48px chrome — not the fixed 220px that skipped ticks.
+    expect(container.querySelector('div[style*="height: 608px"]')).toBeTruthy();
+    for (const c of many)
+      expect(screen.getAllByText(c.name).length).toBeGreaterThan(0);
   });
 
   it("renders the empty state for an empty dataset", () => {
@@ -160,8 +180,20 @@ describe("ConditionDonutChart", () => {
       screen.getByRole("heading", { name: /condition/i }),
     ).toBeInTheDocument();
     const legend = screen.getByTestId("condition-legend");
+    // Raw enums are shown as their display labels.
     expect(within(legend).getByText("New")).toBeInTheDocument();
-    expect(within(legend).getByText("Poor")).toBeInTheDocument();
+    expect(within(legend).getByText("For repair")).toBeInTheDocument();
+    expect(within(legend).queryByText("FOR_REPAIR")).toBeNull();
+    // 7 conditions → 7 distinct swatches (palette laps hatched past 5).
+    const swatches = [...legend.querySelectorAll("span[aria-hidden]")].map(
+      (s) => (s as HTMLElement).style.background,
+    );
+    expect(new Set(swatches).size).toBe(7);
+    // The hatched slices reference a pattern defined in the same SVG.
+    const patterns = container.querySelectorAll("svg pattern");
+    expect(patterns.length).toBe(2);
+    const id = patterns[0].getAttribute("id");
+    expect(container.querySelector(`[fill="url(#${id})"]`)).toBeTruthy();
     // one <Cell> per condition → recharts paints path/sector marks
     expect(container.querySelectorAll("svg path").length).toBeGreaterThan(0);
   });
@@ -181,8 +213,10 @@ describe("StatusStackChart", () => {
       screen.getByRole("heading", { name: /status/i }),
     ).toBeInTheDocument();
     const legend = screen.getByTestId("status-legend");
-    expect(within(legend).getByText(/available/i)).toBeInTheDocument();
-    expect(within(legend).getByText(/retired/i)).toBeInTheDocument();
+    expect(within(legend).getByText("Available")).toBeInTheDocument();
+    expect(within(legend).getByText("On loan")).toBeInTheDocument();
+    expect(within(legend).getByText("In transit")).toBeInTheDocument();
+    expect(within(legend).queryByText("ON_LOAN")).toBeNull();
   });
 
   it("renders the empty state for an empty dataset", () => {
@@ -232,5 +266,30 @@ describe("MonthlyLoanActivityChart", () => {
     expect(
       screen.getByRole("heading", { name: /no data/i }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("retroChartTheme", () => {
+  it("never repeats a series look within the first 10 categories", () => {
+    const looks = Array.from({ length: 10 }, (_, i) => {
+      const s = seriesAt(i);
+      return `${s.fill}|${s.hatched ? "hatch" : "solid"}`;
+    });
+    expect(new Set(looks).size).toBe(10);
+  });
+
+  it("reserves a right gutter wide enough for the longest value label", () => {
+    const short = barChartLayout(["€5"], 110);
+    const long = barChartLayout(["€5", "€18,940.00"], 110);
+    expect(long.margin.right).toBeGreaterThanOrEqual(10 * 7);
+    expect(long.margin.right).toBeGreaterThan(short.margin.right);
+  });
+
+  it("narrows the category axis on phones", () => {
+    const wide = barChartLayout([], 110);
+    const narrow = barChartLayout([], 110, true);
+    expect(narrow.yWidth).toBeLessThan(wide.yWidth);
+    expect(narrow.maxChars).toBeLessThan(wide.maxChars);
+    expect(wide.maxChars).toBe(14);
   });
 });
