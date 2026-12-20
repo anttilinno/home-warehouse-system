@@ -299,7 +299,7 @@ export function RetroTree({
               onKeyDown={(e) => onKeyDown(e, row)}
               onClick={() => hasChildren && toggle(node.id)}
               data-focused={node.id === focusId ? "true" : undefined}
-              className={`group relative flex cursor-default items-center gap-sp-1 py-[3px] pr-sp-2 hover:bg-bg-panel-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-[-2px] ${
+              className={`group relative flex cursor-default items-center gap-sp-1 py-[3px] max-md:py-[4px] pr-sp-2 hover:bg-bg-panel-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-[-2px] ${
                 node.id === focusId ? "bg-titlebar-butter" : ""
               }`}
             >
@@ -328,7 +328,7 @@ export function RetroTree({
                     e.stopPropagation();
                     toggle(node.id);
                   }}
-                  className="w-[12px] shrink-0 text-center text-12 leading-none text-fg-ink"
+                  className="relative w-[12px] shrink-0 text-center text-12 leading-none text-fg-ink before:absolute before:-inset-x-[6px] before:-inset-y-[4px] before:content-['']"
                 >
                   {isOpen ? (
                     <PixelIcon name="chevron-down" size={16} />

@@ -155,7 +155,7 @@ export function InlineEditCell(props: InlineEditCellProps) {
             enterEdit();
           }
         }}
-        className={`inline-flex items-center gap-sp-1 border border-transparent bg-transparent px-[2px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink ${cursorClass}`}
+        className={`relative inline-flex items-center gap-sp-1 before:absolute before:-inset-[2px] before:content-[''] max-md:min-h-[44px] max-md:min-w-[44px] border border-transparent bg-transparent px-[2px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink ${cursorClass}`}
       >
         {display}
       </button>

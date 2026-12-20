@@ -430,6 +430,27 @@ body {
       margin: 0 10px 4px 0;
       border-bottom: 0;
     }
+    /* Cells are inline-blocks with gaps here, so a per-cell stripe/hover/
+       selection paints a patchwork. Paint the row; cells stay transparent. */
+    .rtable tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+    .rtable tbody tr:hover,
+    .rtable tbody tr[data-active-row="true"] {
+      background: var(--info-bg);
+    }
+    .rtable tbody tr[aria-selected="true"] {
+      background: var(--selection-fill);
+      border-bottom-color: var(--border-ink);
+    }
+    .rtable tbody tr td,
+    .rtable tbody tr:nth-child(even) td,
+    .rtable tbody tr.bg-danger-bg td,
+    .rtable tbody tr:hover td,
+    .rtable tbody tr[aria-selected="true"] td,
+    .rtable tbody tr[data-active-row="true"] td {
+      background: transparent;
+    }
   }
 }
 
