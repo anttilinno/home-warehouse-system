@@ -20,6 +20,7 @@ import { itemsApi } from "@/lib/api/items";
 import { photosApi } from "@/lib/api/photos";
 import type { Item } from "@/lib/types";
 import type { Category } from "@/lib/api/category";
+import { labelPrintPath } from "@/features/labels/labelPrintPath";
 import { useItemMutations } from "./hooks/useItemMutations";
 import { PhotoGallery } from "./components/PhotoGallery";
 import { PhotoLightbox } from "./components/PhotoLightbox";
@@ -292,6 +293,11 @@ export function ItemDetailPage() {
                   }}
                 >
                   <Trans>Link Paperless document</Trans>
+                </BevelButton>
+                <BevelButton
+                  onClick={() => navigate(labelPrintPath("item", [item.id]))}
+                >
+                  <Trans>PRINT LABEL</Trans>
                 </BevelButton>
                 <BevelButton
                   variant="danger"
