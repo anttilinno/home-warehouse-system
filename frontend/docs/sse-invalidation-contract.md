@@ -83,6 +83,7 @@ does nothing until a phase registers it.
 | `maintenance` | `["maintenance"]` | activity-log tap follow-up |
 | `wishlist` | `["wishlist"]` | activity-log tap follow-up |
 | `label` | `["labels"]` | SSE coverage gap fix |
+| `company` | `["companies"]` | F4 Companies tab |
 | `repairlog` | `["repairs"]` | SSE coverage gap fix |
 | `repair_photo` | `["repairs"]` | SSE coverage gap fix |
 | `repairattachment` | `["repairs"]` | SSE coverage gap fix |

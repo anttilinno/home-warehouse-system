@@ -83,6 +83,7 @@ describe("TaxonomyPage", () => {
       screen.getByRole("tab", { name: /containers/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /labels/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /companies/i })).toBeInTheDocument();
     // Categories selected by default → its tree (or toolbar) renders.
     expect(screen.getByRole("tab", { name: /categories/i })).toHaveAttribute(
       "aria-selected",

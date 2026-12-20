@@ -65,6 +65,12 @@ export const labelSchema = z.object({
   description,
 });
 
+export const companySchema = z.object({
+  name,
+  website: z.string().trim().max(2000).optional().default(""),
+  notes: description,
+});
+
 export type CategoryFormInput = z.input<typeof categorySchema>;
 export type CategoryFormValues = z.infer<typeof categorySchema>;
 export type LocationFormInput = z.input<typeof locationSchema>;
@@ -73,3 +79,5 @@ export type ContainerFormInput = z.input<typeof containerSchema>;
 export type ContainerFormValues = z.infer<typeof containerSchema>;
 export type LabelFormInput = z.input<typeof labelSchema>;
 export type LabelFormValues = z.infer<typeof labelSchema>;
+export type CompanyFormInput = z.input<typeof companySchema>;
+export type CompanyFormValues = z.infer<typeof companySchema>;

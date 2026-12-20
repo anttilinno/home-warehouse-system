@@ -23,6 +23,7 @@ export const INVALIDATION_MAP: Record<string, readonly (readonly unknown[])[]> =
     maintenance: [["maintenance"]],
     wishlist: [["wishlist"]],
     label: [["labels"]],
+    company: [["companies"]],
     repairlog: [["repairs"]],
     repair_photo: [["repairs"]],
     repairattachment: [["repairs"]],

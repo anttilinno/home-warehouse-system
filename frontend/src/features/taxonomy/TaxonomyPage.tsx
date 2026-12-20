@@ -7,6 +7,7 @@ import { CategoriesTab } from "./components/CategoriesTab";
 import { LocationsTab } from "./components/LocationsTab";
 import { ContainersTab } from "./components/ContainersTab";
 import { LabelsTab } from "./components/LabelsTab";
+import { CompaniesTab } from "./components/CompaniesTab";
 
 // Phase 10 Plan 02 — the /taxonomy page shell (TAX-01). MIRRORS LoansListPage:
 // one mint Window, RetroTabs with the active tab in `?tab=` (the
@@ -18,7 +19,13 @@ import { LabelsTab } from "./components/LabelsTab";
 //
 // RetroTabs owns its panel padding (p-sp-4) — do NOT double-pad inside panels.
 
-const TAB_IDS = ["categories", "locations", "containers", "labels"] as const;
+const TAB_IDS = [
+  "categories",
+  "locations",
+  "containers",
+  "labels",
+  "companies",
+] as const;
 type TaxTab = (typeof TAB_IDS)[number];
 
 const TABS: { id: TaxTab; label: ReactNode }[] = [
@@ -26,6 +33,7 @@ const TABS: { id: TaxTab; label: ReactNode }[] = [
   { id: "locations", label: <Trans>LOCATIONS</Trans> },
   { id: "containers", label: <Trans>CONTAINERS</Trans> },
   { id: "labels", label: <Trans>LABELS</Trans> },
+  { id: "companies", label: <Trans>COMPANIES</Trans> },
 ];
 
 function isTaxTab(value: string | null): value is TaxTab {
@@ -53,6 +61,8 @@ export function TaxonomyPage() {
         return t`CONTAINERS — ${workspaceName}`;
       case "labels":
         return t`LABELS — ${workspaceName}`;
+      case "companies":
+        return t`COMPANIES — ${workspaceName}`;
     }
   };
 
@@ -79,6 +89,8 @@ export function TaxonomyPage() {
         return <ContainersTab />;
       case "labels":
         return <LabelsTab />;
+      case "companies":
+        return <CompaniesTab />;
     }
   };
 
