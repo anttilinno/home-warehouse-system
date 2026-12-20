@@ -24,7 +24,7 @@ import {
 //
 // Near-vs-past is CLIENT-computed (the backend returns the window but does not
 // classify): daysDelta = date − today.
-//   • daysDelta >= 0 → butter chip `in {n}d` (in 0d = today). Warning.
+//   • daysDelta >= 0 → butter chip `in {n}d` (`today` at 0). Warning.
 //   • daysDelta <  0 → danger chip `⚠ −{n}d`. Overdue.
 // The `in`/`−`/`⚠` prefix carries the signal for color-blind users — color is
 // never the sole signal (UI-SPEC §5, R12). Single list sorted by date asc
@@ -48,7 +48,7 @@ function WhenChip({ delta }: Readonly<{ delta: number }>) {
     // Near future (and today) — butter warning chip.
     return (
       <span className="inline-flex items-center rounded-chip border border-border-ink bg-titlebar-butter px-sp-2 py-px font-mono text-11 font-bold tabular-nums text-fg-ink">
-        in {delta}d
+        {delta === 0 ? <Trans>today</Trans> : <Trans>in {delta}d</Trans>}
       </span>
     );
   }
