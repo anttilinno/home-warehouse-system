@@ -12,6 +12,10 @@ import { NotFoundPage } from "@/routes/NotFoundPage";
 import { ApprovalsPage } from "@/features/approvals/ApprovalsPage";
 import { CallbackPage } from "@/features/auth/CallbackPage";
 import { LoginPage } from "@/features/auth/LoginPage";
+import {
+  ForgotPasswordPage,
+  ResetPasswordPage,
+} from "@/features/auth/PasswordResetPages";
 import { RegisterPage } from "@/features/auth/RegisterPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { BorrowerDetailPage } from "@/features/borrowers/BorrowerDetailPage";
@@ -122,6 +126,8 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       {/* /auth/callback is PUBLIC (sibling of /login) — the user is not yet
           authenticated; the page exchanges the one-time OAuth code itself. */}
       <Route path="/auth/callback" element={<CallbackPage />} />
