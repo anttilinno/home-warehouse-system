@@ -2,9 +2,10 @@
   "_comment": "POL-04 per-chunk bundle budgets in GZIP bytes (baseline + ~10-15% headroom, 2026-06-14). 'messages' is per-locale: the largest single locale catalog must fit, NOT the sum (the en/et/ru catalogs are alternates, only one loads at a time). All others sum same-prefix files. A budgeted chunk with no matching dist file counts as 0 bytes (lazy chunks can legitimately be absent).",
   "_main_rebaselined": "2026-07-29: 215000 -> 238000. The 2026-06-14 baseline was set at v3.0 close and its headroom was consumed by real shipped features (Rapid Capture, location photos, short-code resolution, the offline queue helper), not by a regression: main measured 216196 on 2026-07-27 and 216260 today, so lint-frontend had been red on ~0.6% overshoot. Re-baselined to today's 216260 plus the same ~10% headroom the other chunks carry. NOTE this raises the ceiling without anyone having examined what is IN the main chunk — if it is breached again, audit composition for something that should be lazy before raising it a second time.",
   "_charts_rebaselined": "2026-12-20: 120000 -> 141000. recharts 3.8.1 -> 3.11.3 (deps refresh) grew the chunk to 127865 with no app change; re-baselined to that plus ~10% headroom. Next breach: check recharts tree-shaking before raising again.",
+  "_messages_rebaselined": "2026-12-21: 22000 -> 26100. The audit-round merges added ~110 msgids (companies, password reset, push notifications, label printing, location detail, change history, enum labels) and the largest locale catalog measured 23702 after extract + et/ru fill; re-baselined to that plus ~10% headroom. Earlier passes shortened copy to fit; new UI surfaces need room. Next breach: consider per-route catalog splitting before raising again.",
   "main": 238000,
   "charts": 141000,
   "scanner": 65000,
   "palette": 20000,
-  "messages": 22000
+  "messages": 26100
 }
