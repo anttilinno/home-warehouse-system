@@ -27,7 +27,11 @@ const BEVEL_LINK =
   "inline-flex cursor-pointer items-center justify-center gap-sp-2 border-2 border-border-ink px-[14px] py-[6px] font-body text-13 font-semibold uppercase tracking-4 bg-bg-panel text-fg-ink bevel-raised-ink hover:brightness-103 active:translate-x-px active:translate-y-px active:bg-bg-pressed active:bevel-pressed";
 
 export function PendingApprovalsPanel() {
-  const { total, isLoading, isError, isForbidden } = usePendingChangesQuery();
+  // status=pending: the unfiltered list also counts approved/rejected history,
+  // which made this card disagree with the sidebar badge (same cache key).
+  const { total, isLoading, isError, isForbidden } = usePendingChangesQuery({
+    status: "pending",
+  });
 
   // Silent degrade: a 403 (non-admin) OR any other error renders nothing — the
   // side-rail card simply does not appear, no banner, no leak.

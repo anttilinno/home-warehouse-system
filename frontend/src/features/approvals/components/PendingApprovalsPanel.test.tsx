@@ -69,6 +69,20 @@ describe("PendingApprovalsPanel", () => {
     expect(link).toHaveAttribute("href", "/approvals");
   });
 
+  it("counts only status=pending changes, not reviewed history", async () => {
+    setWsId("ws-1");
+    server.use(
+      http.get(ENDPOINT, ({ request }) =>
+        new URL(request.url).searchParams.get("status") === "pending"
+          ? HttpResponse.json({ changes: [], total: 2 })
+          : HttpResponse.json({ changes: [], total: 32 }),
+      ),
+    );
+    renderPanel();
+    expect(await screen.findByText("2")).toBeInTheDocument();
+    expect(screen.queryByText("32")).not.toBeInTheDocument();
+  });
+
   it("renders a calm 'Nothing pending' state when total=0 (no error)", async () => {
     setWsId("ws-1");
     server.use(
