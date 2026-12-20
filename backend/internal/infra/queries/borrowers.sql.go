@@ -194,19 +194,28 @@ const searchBorrowers = `-- name: SearchBorrowers :many
 SELECT id, workspace_id, name, email, phone, notes, is_archived, search_vector, created_at, updated_at FROM warehouse.borrowers
 WHERE workspace_id = $1
   AND is_archived = false
-  AND search_vector @@ plainto_tsquery('english', $2)
-ORDER BY ts_rank(search_vector, plainto_tsquery('english', $2)) DESC
-LIMIT $3
+  AND (search_vector @@ plainto_tsquery('english', $2::text)
+       OR search_vector @@ to_tsquery('english', $3::text))
+ORDER BY ts_rank(search_vector, to_tsquery('english', $3::text)) DESC
+LIMIT $4
 `
 
 type SearchBorrowersParams struct {
-	WorkspaceID    uuid.UUID `json:"workspace_id"`
-	PlaintoTsquery string    `json:"plainto_tsquery"`
-	Limit          int32     `json:"limit"`
+	WorkspaceID uuid.UUID `json:"workspace_id"`
+	Query       string    `json:"query"`
+	PrefixQuery string    `json:"prefix_query"`
+	RowLimit    int32     `json:"row_limit"`
 }
 
+// Typeahead, same shape as SearchItems: whole words OR the
+// postgres.prefixTSQuery prefix form, so a partly typed name matches.
 func (q *Queries) SearchBorrowers(ctx context.Context, arg SearchBorrowersParams) ([]WarehouseBorrower, error) {
-	rows, err := q.db.Query(ctx, searchBorrowers, arg.WorkspaceID, arg.PlaintoTsquery, arg.Limit)
+	rows, err := q.db.Query(ctx, searchBorrowers,
+		arg.WorkspaceID,
+		arg.Query,
+		arg.PrefixQuery,
+		arg.RowLimit,
+	)
 	if err != nil {
 		return nil, err
 	}

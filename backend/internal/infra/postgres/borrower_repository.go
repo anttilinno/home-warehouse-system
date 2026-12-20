@@ -117,9 +117,10 @@ func (r *BorrowerRepository) HasActiveLoans(ctx context.Context, id uuid.UUID) (
 
 func (r *BorrowerRepository) Search(ctx context.Context, workspaceID uuid.UUID, query string, limit int) ([]*borrower.Borrower, error) {
 	rows, err := r.queries.SearchBorrowers(ctx, queries.SearchBorrowersParams{
-		WorkspaceID:    workspaceID,
-		PlaintoTsquery: query,
-		Limit:          int32(limit),
+		WorkspaceID: workspaceID,
+		Query:       query,
+		PrefixQuery: prefixTSQuery(query),
+		RowLimit:    int32(limit),
 	})
 	if err != nil {
 		return nil, err
