@@ -44,8 +44,9 @@ const CommandPalette = lazy(() => import("@/features/command-palette"));
 // contract (hidden md:flex / md:hidden) so CSS, not JS, picks the surface.
 
 // Format a Date as a local HH:MM:SS readout for the PageHeader LAST SYNC slot.
-// Returns undefined when there has been no event yet so PageHeader falls back to
-// its "—" placeholder (D-#2). Kept tiny + pure so the chrome stays dumb.
+// Returns undefined when there has been no event yet, which makes PageHeader
+// hide the LAST SYNC slot until the time is known. Kept tiny + pure so the
+// chrome stays dumb.
 function formatLastSync(at: Date | null): string | undefined {
   if (!at) return undefined;
   // Decorative LAST SYNC chrome clock, intentionally locale-fixed (24h wall-clock);
