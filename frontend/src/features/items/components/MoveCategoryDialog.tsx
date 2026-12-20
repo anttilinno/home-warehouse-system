@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
   RetroConfirmDialog,
   RetroSelect,
@@ -33,7 +33,7 @@ export function MoveCategoryDialog({
   return (
     <RetroConfirmDialog
       open={open}
-      title={<Trans>MOVE {count} ITEMS</Trans>}
+      title={<Plural value={count} one="MOVE # ITEM" other="MOVE # ITEMS" />}
       titlebarVariant="butter"
       confirmVariant="mint"
       confirmLabel={<Trans>MOVE</Trans>}

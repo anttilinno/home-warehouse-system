@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 import { itemsApi } from "@/lib/api/items";
 import { retroToast } from "@/components/retro";
 import { PendingApprovalError } from "@/lib/api";
@@ -92,9 +93,15 @@ export function useItemMutations() {
     },
     onSuccess: ({ done, pending, failed }) => {
       invalidateItems();
-      if (done > 0) retroToast.success(t`Moved ${done} items.`);
+      if (done > 0)
+        retroToast.success(
+          t`${plural(done, { one: "Moved # item.", other: "Moved # items." })}`,
+        );
       if (pending > 0) toastPendingApproval();
-      if (failed > 0) retroToast.error(t`Couldn't move ${failed} items.`);
+      if (failed > 0)
+        retroToast.error(
+          t`${plural(failed, { one: "Couldn't move # item.", other: "Couldn't move # items." })}`,
+        );
     },
   });
 

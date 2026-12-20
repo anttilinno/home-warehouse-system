@@ -23,10 +23,9 @@ msgid "— No container"
 msgstr "— Konteinerita"
 
 #: src/features/loans/LoanFormPage.tsx
-msgid "— Select a borrower"
-msgstr "— Vali laenaja"
+#~ msgid "— Select a borrower"
+#~ msgstr "— Vali laenaja"
 
-#: src/features/inventory/components/InventoryWhereFields.tsx
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "— Select a location"
 msgstr "— Vali asukoht"
@@ -36,8 +35,8 @@ msgid "— Select an inventory entry"
 msgstr "— Vali laokirje"
 
 #: src/features/inventory/components/InventoryWhereFields.tsx
-msgid "— Select an item"
-msgstr "— Vali ese"
+#~ msgid "— Select an item"
+#~ msgstr "— Vali ese"
 
 #: src/features/items/components/LoanPanels.tsx
 #: src/features/loans/components/BorrowerLoanPanels.tsx
@@ -76,6 +75,14 @@ msgstr "(aeguvad esemed)"
 msgid "(No location)"
 msgstr "(Asukohata)"
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "(off)"
+msgstr "(väljas)"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "(on)"
+msgstr "(sees)"
+
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 #: src/features/taxonomy/components/LocationFormDialog.tsx
 msgid "(Root — no parent)"
@@ -98,6 +105,7 @@ msgstr "{0} — laenatud: {1}."
 
 #. placeholder {0}: a.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
 msgid "{0} archived."
@@ -107,6 +115,7 @@ msgstr "{0} arhiveeritud."
 #. placeholder {0}: cat.name
 #. placeholder {0}: label.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
@@ -114,6 +123,7 @@ msgid "{0} created."
 msgstr "{0} loodud."
 
 #. placeholder {0}: a.name
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "{0} deleted."
@@ -126,6 +136,7 @@ msgstr "{0} foto(t) eemaldatakse jäädavalt."
 
 #. placeholder {0}: a.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
 msgid "{0} restored."
@@ -135,6 +146,10 @@ msgstr "{0} taastatud."
 msgid "{captured} captured"
 msgstr "{captured} jäädvustatud"
 
+#: src/features/items/components/MoveCategoryDialog.tsx
+msgid "{count, plural, one {MOVE # ITEM} other {MOVE # ITEMS}}"
+msgstr "{count, plural, one {TEISALDA # ESE} other {TEISALDA # ESET}}"
+
 #: src/features/inventory/ExpiringPage.tsx
 msgid "{count} expiring"
 msgstr "{count} aeguvat"
@@ -143,10 +158,18 @@ msgstr "{count} aeguvat"
 msgid "{d} days"
 msgstr "{d} päeva"
 
+#: src/features/items/hooks/useItemMutations.ts
+msgid "{done, plural, one {Moved # item.} other {Moved # items.}}"
+msgstr "{done, plural, one {# ese teisaldatud.} other {# eset teisaldatud.}}"
+
 #. placeholder {0}: queue.length
 #: src/features/items/components/PhotoUpload.tsx
 msgid "{done}/{0} uploaded"
 msgstr "{done}/{0} üles laaditud"
+
+#: src/features/items/hooks/useItemMutations.ts
+msgid "{failed, plural, one {Couldn't move # item.} other {Couldn't move # items.}}"
+msgstr "{failed, plural, one {# eset ei õnnestunud teisaldada.} other {# eset ei õnnestunud teisaldada.}}"
 
 #: src/features/settings/AccountsPage.tsx
 msgid "{label} unlinked."
@@ -184,6 +207,10 @@ msgstr "{total} ootel"
 msgid "••••••• (stored — leave blank to keep)"
 msgstr "••••••• (salvestatud — säilitamiseks jäta tühjaks)"
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "← BACK"
+msgstr "← TAGASI"
+
 #: src/features/borrowers/BorrowerDetailPage.tsx
 msgid "← BACK TO BORROWERS"
 msgstr "← TAGASI LAENAJATE JUURDE"
@@ -195,6 +222,10 @@ msgstr "← TAGASI LAOSEISU JUURDE"
 #: src/features/items/ItemDetailPage.tsx
 msgid "← BACK TO ITEMS"
 msgstr "← TAGASI ESEMETE JUURDE"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "← BACK TO LOCATIONS"
+msgstr "← TAGASI ASUKOHTADE JUURDE"
 
 #: src/features/inventory/components/InventoryRow.tsx
 #~ msgid "↧"
@@ -468,6 +499,10 @@ msgstr "Lisa laenaja"
 msgid "ADD BORROWER"
 msgstr "LISA LAENAJA"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "ADD COMPANY"
+msgstr "LISA ETTEVÕTE"
+
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "ADD CONTAINER"
 msgstr "LISA KONTEINER"
@@ -605,8 +640,12 @@ msgid "Approvals"
 msgstr "Kinnitused"
 
 #: src/features/approvals/ApprovalsPage.tsx
-msgid "APPROVALS — {workspaceName}"
-msgstr "KINNITUSED — {workspaceName}"
+msgid "APPROVALS"
+msgstr "KINNITUSED"
+
+#: src/features/approvals/ApprovalsPage.tsx
+#~ msgid "APPROVALS — {workspaceName}"
+#~ msgstr "KINNITUSED — {workspaceName}"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "Approve selected"
@@ -638,7 +677,9 @@ msgstr "ARHIVEERI"
 msgid "Archive \"{0}\"? You can restore it later."
 msgstr "Kas arhiveerida „{0}“? Saad selle hiljem taastada."
 
+#. placeholder {0}: c.name
 #. placeholder {0}: label.name
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Archive {0}"
 msgstr "Arhiveeri {0}"
@@ -669,7 +710,9 @@ msgstr "arhiveeritud"
 #~ msgstr "Arhiveeritud"
 
 #: src/features/inventory/components/InventoryRow.tsx
+#: src/features/items/components/ItemChangesList.tsx
 #: src/features/items/components/ItemRow.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "ARCHIVED"
 msgstr "ARHIVEERITUD"
@@ -695,13 +738,22 @@ msgstr "Lisa foto"
 #~ msgid "Attachments"
 #~ msgstr "Manused"
 
+#: src/features/inventory/inventoryEnums.ts
 #: src/features/items/components/LoanPanels.tsx
 msgid "Available"
 msgstr "Saadaval"
 
+#: src/components/layout/Bottombar.tsx
+msgid "Back"
+msgstr "Tagasi"
+
 #: src/routes/NotFoundPage.tsx
 msgid "Back to dashboard"
 msgstr "Tagasi töölauale"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Back to log in"
+msgstr "Tagasi sisselogimise juurde"
 
 #: src/features/auth/CallbackPage.tsx
 msgid "Back to login"
@@ -730,6 +782,7 @@ msgstr "alla läve"
 
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/loans/LoansListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Borrower"
 msgstr "Laenaja"
 
@@ -764,8 +817,12 @@ msgid "Borrowers"
 msgstr "Laenajad"
 
 #: src/features/borrowers/BorrowersListPage.tsx
-msgid "BORROWERS — {workspaceName}"
-msgstr "LAENAJAD — {workspaceName}"
+msgid "BORROWERS"
+msgstr "LAENAJAD"
+
+#: src/features/borrowers/BorrowersListPage.tsx
+#~ msgid "BORROWERS — {workspaceName}"
+#~ msgstr "LAENAJAD — {workspaceName}"
 
 #: src/features/settings/DataStoragePage.tsx
 msgid "Bring data in from a file."
@@ -826,6 +883,8 @@ msgstr "Võrguühenduseta ei saa kontrollida. Kas lisada siiski?"
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/taxonomy/components/CategoriesTab.tsx
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelFormDialog.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
@@ -866,6 +925,8 @@ msgid "Caption"
 msgstr "Pealkiri"
 
 #: src/components/layout/breadcrumbs.tsx
+#: src/components/layout/Sidebar.tsx
+#: src/features/command-palette/paletteRoutes.ts
 msgid "Capture"
 msgstr "Jäädvustus"
 
@@ -889,21 +950,23 @@ msgid "CATEGORIES"
 msgstr "KATEGOORIAD"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "CATEGORIES — {workspaceName}"
-msgstr "KATEGOORIAD — {workspaceName}"
+#~ msgid "CATEGORIES — {workspaceName}"
+#~ msgstr "KATEGOORIAD — {workspaceName}"
 
 #: src/features/analytics/components/OutOfStockTable.tsx
 #: src/features/declutter/DeclutterPage.tsx
 #: src/features/items/components/ItemsResults.tsx
+#: src/features/items/components/MoveCategoryDialog.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/items/ItemFormPage.tsx
 #: src/features/items/ItemsListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Category"
 msgstr "Kategooria"
 
-#: src/features/items/ItemsListPage.tsx
-#~ msgid "CATEGORY"
-#~ msgstr "KATEGOORIA"
+#: src/features/items/components/ItemsBulkBar.tsx
+msgid "CATEGORY"
+msgstr "KATEGOORIA"
 
 #: src/features/analytics/components/CategoryValueChart.tsx
 msgid "Category breakdown"
@@ -917,6 +980,10 @@ msgstr "Muuda parooli"
 msgid "Change photo…"
 msgstr "Muuda fotot…"
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "Changes"
+msgstr "Muudatused"
+
 #: src/features/settings/LanguagePage.tsx
 msgid "Changes apply immediately."
 msgstr "Muudatused rakenduvad kohe."
@@ -924,6 +991,7 @@ msgstr "Muudatused rakenduvad kohe."
 #: src/features/settings/DataStoragePage.tsx
 #: src/features/settings/RegionalFormatsPage.tsx
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
@@ -934,9 +1002,17 @@ msgstr "Muudatused salvestatud."
 #~ msgid "Checked / unchecked"
 #~ msgstr "Märgitud / märkimata"
 
+#: src/features/items/components/MoveCategoryDialog.tsx
+msgid "Choose a category…"
+msgstr "Vali kategooria…"
+
 #: src/features/imports/ImportsPage.tsx
 msgid "Choose a CSV file first."
 msgstr "Vali esmalt CSV-fail."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Choose a new password"
+msgstr "Vali uus parool"
 
 #: src/features/scan/ClaimPage.tsx
 msgid "Claim code"
@@ -1011,6 +1087,15 @@ msgstr "Käsupalett"
 msgid "Command Palette"
 msgstr "Käsupalett"
 
+#: src/features/command-palette/paletteRoutes.ts
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "Companies"
+msgstr "Ettevõtted"
+
+#: src/features/taxonomy/TaxonomyPage.tsx
+msgid "COMPANIES"
+msgstr "ETTEVÕTTED"
+
 #: src/features/maintenance/components/CompleteMaintenanceDialog.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
@@ -1072,6 +1157,7 @@ msgstr "Kinnita eseme nimi"
 msgid "Confirm new password"
 msgstr "Kinnita uus parool"
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 msgid "Confirm password"
 msgstr "Kinnita parool"
@@ -1087,6 +1173,8 @@ msgstr "Kontakt"
 
 #: src/components/scan/ScanResultBanner.tsx
 #: src/features/inventory/components/InventoryWhereFields.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Container"
 msgstr "Konteiner"
 
@@ -1099,6 +1187,7 @@ msgstr "KONTEINER"
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/dashboard/components/DashboardStatTiles.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Containers"
 msgstr "Konteinerid"
 
@@ -1107,8 +1196,8 @@ msgid "CONTAINERS"
 msgstr "KONTEINERID"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "CONTAINERS — {workspaceName}"
-msgstr "KONTEINERID — {workspaceName}"
+#~ msgid "CONTAINERS — {workspaceName}"
+#~ msgstr "KONTEINERID — {workspaceName}"
 
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "Containers live inside a location. Add one to start grouping items by box, bin, or drawer."
@@ -1122,6 +1211,10 @@ msgstr "KOPEERI"
 #: src/features/repairs/components/RepairRecordDialog.tsx
 msgid "Cost"
 msgstr "Maksumus"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Could not change push notifications. Try again."
+msgstr "Tõuketeavitusi ei õnnestunud muuta. Proovi uuesti."
 
 #: src/features/dashboard/components/RecentActivityCard.tsx
 msgid "Could not load activity."
@@ -1146,6 +1239,10 @@ msgstr "Seda eset ei õnnestunud arhiveerida."
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
 msgid "Couldn't archive this category."
 msgstr "Seda kategooriat ei õnnestunud arhiveerida."
+
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't archive this company."
+msgstr "Seda ettevõtet ei õnnestunud arhiveerida."
 
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "Couldn't archive this label."
@@ -1178,6 +1275,10 @@ msgstr "Rolli ei õnnestunud muuta."
 #: src/features/settings/MembersPage.tsx
 msgid "Couldn't change role. Try again."
 msgstr "Rolli ei õnnestunud muuta. Proovi uuesti."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Couldn't change the password. Try again."
+msgstr "Parooli ei õnnestunud muuta. Proovi uuesti."
 
 #: src/features/repairs/hooks/useRepairMutations.ts
 msgid "Couldn't complete this repair."
@@ -1215,6 +1316,10 @@ msgstr "Fotosid ei õnnestunud kustutada."
 #: src/features/borrowers/hooks/useBorrowerMutations.ts
 msgid "Couldn't delete this borrower."
 msgstr "Seda laenajat ei õnnestunud kustutada."
+
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't delete this company."
+msgstr "Seda ettevõtet ei õnnestunud kustutada."
 
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 msgid "Couldn't delete this container."
@@ -1278,6 +1383,10 @@ msgstr "Laenajaid ei õnnestunud laadida. Proovi uuesti."
 msgid "COULDN'T LOAD CATEGORIES"
 msgstr "KATEGOORIAID EI ÕNNESTUNUD LAADIDA"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "COULDN'T LOAD COMPANIES"
+msgstr "ETTEVÕTTEID EI ÕNNESTUNUD LAADIDA"
+
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "COULDN'T LOAD CONTAINERS"
 msgstr "KONTEINEREID EI ÕNNESTUNUD LAADIDA"
@@ -1315,6 +1424,10 @@ msgstr "SILTE EI ÕNNESTUNUD LAADIDA"
 msgid "Couldn't load loans. Try again."
 msgstr "Laenutusi ei õnnestunud laadida. Proovi uuesti."
 
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "COULDN'T LOAD LOCATION"
+msgstr "ASUKOHTA EI ÕNNESTUNUD LAADIDA"
+
 #: src/features/taxonomy/components/LocationsTab.tsx
 msgid "COULDN'T LOAD LOCATIONS"
 msgstr "ASUKOHTI EI ÕNNESTUNUD LAADIDA"
@@ -1340,6 +1453,10 @@ msgstr "Fotosid ei õnnestunud laadida. Proovi uuesti."
 msgid "Couldn't load repairs. Try again."
 msgstr "Remonte ei õnnestunud laadida. Proovi uuesti."
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "Couldn't load the change history."
+msgstr "Muudatuste ajalugu ei õnnestunud laadida."
+
 #: src/features/declutter/DeclutterPage.tsx
 msgid "Couldn't load the declutter analysis. Try again."
 msgstr "Koristusanalüüsi ei õnnestunud laadida. Proovi uuesti."
@@ -1360,6 +1477,10 @@ msgstr "Eset ei õnnestunud laadida."
 msgid "Couldn't load your changes. Try again."
 msgstr "Sinu muudatusi ei õnnestunud laadida. Proovi uuesti."
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Couldn't load: {failed}"
+msgstr "Laadimine ebaõnnestus: {failed}"
+
 #: src/components/scan/ScanResultBanner.tsx
 msgid "Couldn't look up that code."
 msgstr "Seda koodi ei õnnestunud otsida."
@@ -1375,6 +1496,10 @@ msgstr "Seda eset ei õnnestunud üle vaadatuks märkida."
 #: src/features/notifications/hooks/useNotificationMutations.ts
 msgid "Couldn't mark this notification read."
 msgstr "Seda teavitust ei õnnestunud loetuks märkida."
+
+#: src/features/items/hooks/useItemMutations.ts
+#~ msgid "Couldn't move {failed} items."
+#~ msgstr ""
 
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Couldn't move this entry."
@@ -1416,6 +1541,10 @@ msgstr "Seda eset ei õnnestunud taastada."
 msgid "Couldn't restore this category."
 msgstr "Seda kategooriat ei õnnestunud taastada."
 
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't restore this company."
+msgstr "Seda ettevõtet ei õnnestunud taastada."
+
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "Couldn't restore this label."
 msgstr "Seda silti ei õnnestunud taastada."
@@ -1446,6 +1575,11 @@ msgstr "Seda laenajat ei õnnestunud salvestada."
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
 msgid "Couldn't save this category."
 msgstr "Seda kategooriat ei õnnestunud salvestada."
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't save this company."
+msgstr "Seda ettevõtet ei õnnestunud salvestada."
 
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 #: src/features/taxonomy/hooks/useContainerMutations.ts
@@ -1494,6 +1628,10 @@ msgstr "Seda soovinimekirja eset ei õnnestunud salvestada."
 #: src/features/settings/ProfilePage.tsx
 msgid "Couldn't save. Try again."
 msgstr "Salvestamine ebaõnnestus. Proovi uuesti."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Couldn't send the link. Try again in a minute."
+msgstr "Linki ei õnnestunud saata. Proovi minuti pärast uuesti."
 
 #: src/features/items/hooks/usePhotoMutations.ts
 msgid "Couldn't set the primary photo."
@@ -1552,6 +1690,10 @@ msgstr "Kogust ei õnnestunud uuendada."
 msgid "Couldn't update status."
 msgstr "Olekut ei õnnestunud uuendada."
 
+#: src/features/items/hooks/useFavoriteItems.ts
+msgid "Couldn't update the pin."
+msgstr "Kinnitust ei õnnestunud uuendada."
+
 #: src/features/settings/AvatarUploader.tsx
 msgid "Couldn't upload the photo. Try again."
 msgstr "Fotot ei õnnestunud üles laadida. Proovi uuesti."
@@ -1603,8 +1745,13 @@ msgstr "Loo laenutus"
 #: src/features/borrowers/components/BorrowerProfile.tsx
 #: src/features/imports/components/ImportHistory.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Created"
 msgstr "Loodud"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "CREATED"
+msgstr "LOODUD"
 
 #: src/features/imports/ImportsPage.tsx
 msgid "CSV file"
@@ -1629,6 +1776,10 @@ msgstr "Praegune parool on vale."
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Currently in {currentPath}."
 msgstr "Praegu asukohas {currentPath}."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Damaged"
+msgstr "Kahjustatud"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Danger Zone"
@@ -1687,8 +1838,12 @@ msgid "Declutter"
 msgstr "Korrastus"
 
 #: src/features/declutter/DeclutterPage.tsx
-msgid "DECLUTTER — {workspaceName}"
-msgstr "KORISTUS — {workspaceName}"
+msgid "DECLUTTER"
+msgstr "KORISTUS"
+
+#: src/features/declutter/DeclutterPage.tsx
+#~ msgid "DECLUTTER — {workspaceName}"
+#~ msgstr "KORISTUS — {workspaceName}"
 
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
@@ -1710,12 +1865,14 @@ msgstr "Kustutamine"
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 #: src/features/repairs/components/RepairsDrawer.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "DELETE"
 msgstr "DELETE"
 
 #. placeholder {0}: deleteTarget?.name ?? ""
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Delete \"{0}\"? This can't be undone."
@@ -1725,6 +1882,7 @@ msgstr "Kas kustutada „{0}“? Seda ei saa tagasi võtta."
 #. placeholder {0}: label.name
 #. placeholder {0}: photo.filename
 #: src/features/items/components/PhotoTile.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Delete {0}"
@@ -1750,6 +1908,10 @@ msgstr "Kustuta konto"
 #: src/features/borrowers/BorrowerDetailPage.tsx
 msgid "DELETE BORROWER?"
 msgstr "KUSTUTADA LAENAJA?"
+
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "DELETE COMPANY?"
+msgstr "KUSTUTADA ETTEVÕTE?"
 
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "DELETE CONTAINER?"
@@ -1842,6 +2004,10 @@ msgstr "KUSTUTADA SOOVINIMEKIRJA ESE?"
 msgid "DELETE…"
 msgstr "KUSTUTA…"
 
+#: src/lib/entityLabels.ts
+msgid "Deleted"
+msgstr "Kustutatud"
+
 #: src/features/settings/SecurityPage.tsx
 msgid "Deleting your account is permanent and cannot be undone."
 msgstr "Konto kustutamine on lõplik ja seda ei saa tagasi võtta."
@@ -1864,6 +2030,10 @@ msgstr "Eemalda {0}"
 
 #: src/components/layout/breadcrumbs.tsx
 msgid "Detail"
+msgstr "Üksikasjad"
+
+#: src/features/approvals/ApprovalsPage.tsx
+msgid "Details"
 msgstr "Üksikasjad"
 
 #: src/features/items/ItemDetailPage.tsx
@@ -1920,6 +2090,10 @@ msgstr "Katkesta"
 #: src/components/scan/UpcSuggestionBanner.tsx
 msgid "DISMISS"
 msgstr "SULGE"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Disposed"
+msgstr "Kõrvaldatud"
 
 #: src/features/items/components/PaperlessLinkDialog.tsx
 msgid "Document linked."
@@ -2018,10 +2192,10 @@ msgstr "Tähtaeg pikendatud."
 
 #. placeholder {0}: Math.max(days, 0)
 #: src/features/loans/components/BorrowerLoanPanels.tsx
-msgid "due in {0}d"
-msgstr "tähtajani {0}p"
+#~ msgid "due in {0}d"
+#~ msgstr "tähtajani {0}p"
 
-#: src/features/loans/LoansListPage.tsx
+#: src/lib/utils/days.ts
 msgid "due in {inDays}d"
 msgstr "tähtajani {inDays}p"
 
@@ -2031,8 +2205,16 @@ msgid "Due Maintenance"
 msgstr "Ootel hooldus"
 
 #: src/features/maintenance/MaintenanceDuePage.tsx
-msgid "DUE MAINTENANCE — {workspaceName}"
-msgstr "EESSEISEV HOOLDUS — {workspaceName}"
+msgid "DUE MAINTENANCE"
+msgstr "EESSEISEV HOOLDUS"
+
+#: src/features/maintenance/MaintenanceDuePage.tsx
+#~ msgid "DUE MAINTENANCE — {workspaceName}"
+#~ msgstr "EESSEISEV HOOLDUS — {workspaceName}"
+
+#: src/lib/utils/days.ts
+msgid "due today"
+msgstr "tähtaeg täna"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "e.g. duplicate request"
@@ -2052,11 +2234,15 @@ msgstr "Muuda"
 #: src/features/loans/components/LoanRowActions.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/repairs/components/RepairsDrawer.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "EDIT"
 msgstr "MUUDA"
 
+#. placeholder {0}: c.name
 #. placeholder {0}: label.name
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Edit {0}"
 msgstr "Muuda {0}"
@@ -2079,6 +2265,10 @@ msgstr "Muuda pealkirja: {0}"
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 msgid "EDIT CATEGORY"
 msgstr "MUUDA KATEGOORIAT"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "EDIT COMPANY"
+msgstr "MUUDA ETTEVÕTET"
 
 #: src/features/inventory/components/InlineEditCell.tsx
 msgid "Edit condition for {itemName}"
@@ -2129,6 +2319,7 @@ msgid "EDIT WISHLIST ITEM"
 msgstr "MUUDA SOOVINIMEKIRJA ESET"
 
 #: src/features/auth/LoginPage.tsx
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/borrowers/components/BorrowerProfile.tsx
@@ -2154,6 +2345,7 @@ msgid "End this session? You will need to sign in again."
 msgstr "Kas lõpetada see seanss? Pead uuesti sisse logima."
 
 #: src/features/auth/LoginPage.tsx
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 msgid "Enter a valid email address."
 msgstr "Sisesta kehtiv e-posti aadress."
@@ -2166,6 +2358,10 @@ msgstr "Sisesta kehtiv e-post."
 #: src/components/scan/ManualBarcodeEntry.tsx
 msgid "ENTER CODE"
 msgstr "SISESTA KOOD"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Enter your email and we'll send you a link to choose a new password."
+msgstr "Sisesta oma e-post ja me saadame sulle lingi uue parooli valimiseks."
 
 #: src/features/auth/RegisterPage.tsx
 #: src/features/settings/ProfilePage.tsx
@@ -2210,6 +2406,10 @@ msgstr "Kõiki jälgitavaid esemeid on hiljuti kasutatud. Kasutamata seisvad ese
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Example Dialog"
 #~ msgstr "Näidisdialoog"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Excellent"
+msgstr "Suurepärane"
 
 #: src/features/auth/CallbackPage.tsx
 msgid "exchanging credentials"
@@ -2300,6 +2500,10 @@ msgstr "Ebaõnnestunud"
 #: src/features/repairs/components/AddAttachmentDialog.tsx
 msgid "FAILED"
 msgstr "EBAÕNNESTUS"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Fair"
+msgstr "Rahuldav"
 
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Feedback Atoms"
@@ -2397,6 +2601,14 @@ msgstr "Vii fookus otsingule"
 msgid "Follow the operating system setting."
 msgstr "Järgi operatsioonisüsteemi seadet."
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "For repair"
+msgstr "Remonti"
+
+#: src/features/auth/LoginPage.tsx
+msgid "Forgot password?"
+msgstr "Unustasid parooli?"
+
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Form Atoms"
 #~ msgstr "Vormiaatomid"
@@ -2427,6 +2639,10 @@ msgstr "Täisnimi"
 msgid "GLOBAL"
 msgstr "GLOBAALNE"
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Good"
+msgstr "Hea"
+
 #: src/features/declutter/DeclutterPage.tsx
 msgid "Group by"
 msgstr "Grupeeri"
@@ -2438,6 +2654,14 @@ msgstr "Rühmita oma inventar, luues ülemtaseme kategooria. Selle alla saad luu
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Heads up."
 #~ msgstr "Tähelepanu."
+
+#: src/components/layout/Bottombar.tsx
+msgid "Help"
+msgstr "Abi"
+
+#: src/features/approvals/components/ApprovalRow.tsx
+msgid "Hide change"
+msgstr "Peida muudatus"
 
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/loans/LoansListPage.tsx
@@ -2461,6 +2685,10 @@ msgstr "kodu inventari terminal · v3.0"
 #: src/features/maintenance/components/MaintenanceForm.tsx
 msgid "How often this repeats, in days."
 msgstr "Kui sageli see kordub, päevades."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "If an account exists for that email, a reset link is on its way. It works for one hour."
+msgstr "Kui selle e-postiga konto on olemas, on lähtestuslink teel. See kehtib ühe tunni."
 
 #: src/features/settings/DataStoragePage.tsx
 msgid "Import"
@@ -2495,18 +2723,35 @@ msgid "Importing…"
 msgstr "Importimine…"
 
 #: src/components/layout/breadcrumbs.tsx
+#: src/components/layout/Sidebar.tsx
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/imports/components/ImportHistory.tsx
 msgid "Imports"
 msgstr "Import"
 
 #: src/features/imports/ImportsPage.tsx
-msgid "IMPORTS — {workspaceName}"
-msgstr "IMPORDID — {workspaceName}"
+msgid "IMPORTS"
+msgstr "IMPORDID"
+
+#: src/features/imports/ImportsPage.tsx
+#~ msgid "IMPORTS — {workspaceName}"
+#~ msgstr "IMPORDID — {workspaceName}"
+
+#: src/lib/utils/days.ts
+msgid "in {delta}d"
+msgstr "{delta}p pärast"
 
 #: src/features/items/components/InventoryPanel.tsx
 msgid "IN STOCK"
 msgstr "LAOS"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "In transit"
+msgstr "Teel"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "In use"
+msgstr "Kasutuses"
 
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Indeterminate (partial)"
@@ -2532,6 +2777,8 @@ msgstr "Intervall (päevades)"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Inventory"
 msgstr "Inventar"
 
@@ -2563,6 +2810,8 @@ msgstr "IP"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/loans/LoansListPage.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Item"
 msgstr "Ese"
 
@@ -2602,12 +2851,13 @@ msgid "Items"
 msgstr "Esemed"
 
 #: src/features/items/components/InventoryScopeTabs.tsx
+#: src/features/items/ItemsListPage.tsx
 msgid "ITEMS"
 msgstr "ESEMED"
 
 #: src/features/items/ItemsListPage.tsx
-msgid "ITEMS — {workspaceName}"
-msgstr "ESEMED — {workspaceName}"
+#~ msgid "ITEMS — {workspaceName}"
+#~ msgstr "ESEMED — {workspaceName}"
 
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/inventory/InventoryFormPage.tsx
@@ -2622,6 +2872,10 @@ msgstr "Jätka muutmist"
 msgid "KEEP EDITING"
 msgstr "JÄTKA MUUTMIST"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "Keep track of the brands and manufacturers behind your items."
+msgstr "Hoia arvet oma esemete brändide ja tootjate üle."
+
 #: src/components/layout/F1HelpDialog.tsx
 msgid "KEYBOARD SHORTCUTS"
 msgstr "KLAVIATUURI KIIRKLAHVID"
@@ -2630,7 +2884,12 @@ msgstr "KLAVIATUURI KIIRKLAHVID"
 msgid "Kind"
 msgstr "Liik"
 
+#: src/lib/entityLabels.ts
+msgid "Label"
+msgstr "Silt"
+
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/labels/LabelPrintPage.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Labels"
 msgstr "Sildid"
@@ -2640,8 +2899,13 @@ msgid "LABELS"
 msgstr "SILDID"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "LABELS — {workspaceName}"
-msgstr "SILDID — {workspaceName}"
+#~ msgid "LABELS — {workspaceName}"
+#~ msgstr "SILDID — {workspaceName}"
+
+#. placeholder {0}: labels.length
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Labels: {0} · 40 × 14 mm · print at 100% scale"
+msgstr "Silte: {0} · 40 × 14 mm · prindi 100% mõõtkavas"
 
 #: src/components/layout/breadcrumbs.tsx
 #: src/features/settings/LanguagePage.tsx
@@ -2745,8 +3009,10 @@ msgstr "Tööruumide laadimine…"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/items/components/InventoryPanel.tsx
 #: src/features/items/components/ItemAttachmentPanel.tsx
+#: src/features/items/components/ItemChangesList.tsx
 #: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/labels/LabelPrintPage.tsx
 #: src/features/loans/LoansListPage.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
@@ -2756,9 +3022,14 @@ msgstr "Tööruumide laadimine…"
 #: src/features/repairs/components/RepairsDrawer.tsx
 #: src/features/settings/PaperlessPage.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 #: src/features/wishlist/components/WishlistTable.tsx
 msgid "Loading…"
 msgstr "Laadimine…"
+
+#: src/lib/entityLabels.ts
+msgid "Loan"
+msgstr "Laen"
 
 #: src/components/scan/QuickActionMenu.tsx
 #: src/features/items/components/LoanPanels.tsx
@@ -2786,6 +3057,7 @@ msgid "LOAN THIS ITEM"
 msgstr "LAENUTA SEE ESE"
 
 #: src/features/loans/LoansListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Loaned"
 msgstr "Laenatud"
 
@@ -2806,8 +3078,12 @@ msgid "Loans"
 msgstr "Laenud"
 
 #: src/features/loans/LoansListPage.tsx
-msgid "LOANS — {workspaceName}"
-msgstr "LAENUTUSED — {workspaceName}"
+msgid "LOANS"
+msgstr "LAENUTUSED"
+
+#: src/features/loans/LoansListPage.tsx
+#~ msgid "LOANS — {workspaceName}"
+#~ msgstr "LAENUTUSED — {workspaceName}"
 
 #: src/features/analytics/components/MonthlyLoanActivityChart.tsx
 msgid "Loans out"
@@ -2822,8 +3098,21 @@ msgstr "LOKAALNE"
 #: src/features/inventory/components/InventoryResults.tsx
 #: src/features/inventory/components/InventoryWhereFields.tsx
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
+#: src/lib/entityLabels.ts
 msgid "Location"
 msgstr "Asukoht"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "LOCATION"
+msgstr "ASUKOHT"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "LOCATION NOT FOUND"
+msgstr "ASUKOHTA EI LEITUD"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "Location path"
+msgstr "Asukoha rada"
 
 #: src/features/analytics/components/LocationValueChart.tsx
 msgid "Location value"
@@ -2834,6 +3123,7 @@ msgstr "Asukoha väärtus"
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/dashboard/components/DashboardStatTiles.tsx
 #: src/features/taxonomy/components/LocationsTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Locations"
 msgstr "Asukohad"
 
@@ -2842,8 +3132,8 @@ msgid "LOCATIONS"
 msgstr "ASUKOHAD"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "LOCATIONS — {workspaceName}"
-msgstr "ASUKOHAD — {workspaceName}"
+#~ msgid "LOCATIONS — {workspaceName}"
+#~ msgstr "ASUKOHAD — {workspaceName}"
 
 #: src/features/auth/LoginPage.tsx
 #: src/features/auth/RegisterPage.tsx
@@ -2869,6 +3159,7 @@ msgstr "Madal laoseis"
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
+#: src/lib/entityLabels.ts
 msgid "Maintenance"
 msgstr "Hooldus"
 
@@ -2977,6 +3268,10 @@ msgstr "Min laoseis"
 msgid "Mirror Paperless tags"
 msgstr "Peegelda Paperlessi silte"
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Missing"
+msgstr "Puudu"
+
 #: src/features/analytics/components/MonthlyLoanActivityChart.tsx
 msgid "Monthly loan activity"
 msgstr "Kuine laenutuste tegevus"
@@ -3003,8 +3298,13 @@ msgstr "Liiguta"
 
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/items/components/InventoryPanel.tsx
+#: src/features/items/components/MoveCategoryDialog.tsx
 msgid "MOVE"
 msgstr "TEISALDA"
+
+#: src/features/items/components/MoveCategoryDialog.tsx
+#~ msgid "MOVE {count} ITEMS"
+#~ msgstr ""
 
 #: src/features/items/components/PhotoTile.tsx
 msgid "Move {label} earlier"
@@ -3014,9 +3314,21 @@ msgstr "Teisalda {label} ettepoole"
 msgid "Move {label} later"
 msgstr "Teisalda {label} tahapoole"
 
+#: src/features/items/ItemsListPage.tsx
+msgid "Move {selectedCount} to category"
+msgstr "Teisalda {selectedCount} kategooriasse"
+
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "MOVE ENTRY"
 msgstr "TEISALDA KIRJE"
+
+#: src/lib/entityLabels.ts
+msgid "Moved"
+msgstr "Teisaldatud"
+
+#: src/features/items/hooks/useItemMutations.ts
+#~ msgid "Moved {done} items."
+#~ msgstr ""
 
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Moved to {dest}."
@@ -3049,12 +3361,17 @@ msgid "My Changes"
 msgstr "Minu muudatused"
 
 #: src/features/my-changes/MyChangesPage.tsx
-msgid "MY CHANGES — {workspaceName}"
-msgstr "MINU MUUDATUSED — {workspaceName}"
+msgid "MY CHANGES"
+msgstr "MINU MUUDATUSED"
+
+#: src/features/my-changes/MyChangesPage.tsx
+#~ msgid "MY CHANGES — {workspaceName}"
+#~ msgstr "MINU MUUDATUSED — {workspaceName}"
 
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/borrowers/BorrowersListPage.tsx
 #: src/features/borrowers/components/BorrowerProfile.tsx
+#: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/items/ItemFormPage.tsx
 #: src/features/settings/MembersPage.tsx
@@ -3077,6 +3394,7 @@ msgid "never"
 msgstr "mitte kunagi"
 
 #: src/components/layout/breadcrumbs.tsx
+#: src/features/inventory/inventoryEnums.ts
 msgid "New"
 msgstr "Uus"
 
@@ -3091,6 +3409,10 @@ msgstr "UUS LAENAJA"
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 msgid "NEW CATEGORY"
 msgstr "UUS KATEGOORIA"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "NEW COMPANY"
+msgstr "UUS ETTEVÕTE"
 
 #: src/features/repairs/components/CompleteRepairDialog.tsx
 msgid "New condition"
@@ -3136,6 +3458,7 @@ msgstr "UUS LAENUTUS"
 msgid "NEW LOCATION"
 msgstr "UUS ASUKOHT"
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/settings/SecurityPage.tsx
 msgid "New password"
 msgstr "Uus parool"
@@ -3203,6 +3526,10 @@ msgstr "Selle vahemiku kohta kategooriate väärtusi veel pole."
 msgid "No changes are waiting for review. New requests appear here."
 msgstr "Ülevaatust ootavaid muudatusi pole. Uued taotlused ilmuvad siia."
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "No changes recorded yet."
+msgstr "Muudatusi pole veel salvestatud."
+
 #: src/features/my-changes/MyChangesPage.tsx
 msgid "No changes yet"
 msgstr "Muudatusi veel pole"
@@ -3210,6 +3537,10 @@ msgstr "Muudatusi veel pole"
 #: src/features/taxonomy/components/ColorSwatchPicker.tsx
 msgid "No color"
 msgstr "Värvita"
+
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "NO COMPANIES YET"
+msgstr "ETTEVÕTTEID VEEL POLE"
 
 #: src/features/repairs/components/RepairsDrawer.tsx
 msgid "No completed repairs yet."
@@ -3243,6 +3574,10 @@ msgstr "tähtaega pole"
 msgid "No entries match these filters. Clear a filter or adjust your search."
 msgstr "Ükski kirje ei vasta nendele filtritele. Tühjenda filter või kohanda oma otsingut."
 
+#: src/features/approvals/components/ChangePreview.tsx
+msgid "No field changes."
+msgstr "Väljade muudatusi pole."
+
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 msgid "NO FILES"
@@ -3259,6 +3594,10 @@ msgstr "IMPORTE VEEL POLE"
 #: src/features/loans/LoanFormPage.tsx
 msgid "No inventory entries yet — add one first."
 msgstr "Laokirjeid veel pole — lisa esmalt üks."
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "No inventory stored directly here."
+msgstr "Otse siin laoseisu pole."
 
 #: src/features/scan/ClaimPage.tsx
 #~ msgid "No item matches this code yet. Create one with the code attached."
@@ -3444,6 +3783,7 @@ msgstr "LINKIMATA"
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/maintenance/components/MaintenanceForm.tsx
 #: src/features/repairs/components/RepairRecordDialog.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "Notes"
 msgstr "Märkmed"
@@ -3522,6 +3862,10 @@ msgstr "POLE MIDAGI KORISTADA"
 msgid "Nothing to export."
 msgstr "Pole midagi eksportida."
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "NOTHING TO PRINT"
+msgstr "POLE MIDAGI PRINTIDA"
+
 #: src/features/settings/NotificationsPage.tsx
 msgid "Notification settings saved."
 msgstr "Teavituste seaded salvestatud."
@@ -3533,6 +3877,10 @@ msgstr "Teavituste seaded salvestatud."
 #: src/features/settings/SettingsLandingPage.tsx
 msgid "Notifications"
 msgstr "Teavitused"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Notifications are blocked for this site."
+msgstr "Teavitused on selle saidi jaoks blokeeritud."
 
 #: src/features/settings/RegionalFormatsPage.tsx
 msgid "Number"
@@ -3550,6 +3898,10 @@ msgstr "VÕRGUÜHENDUSETA"
 #: src/features/scan/CapturePage.tsx
 msgid "Offline — saved to the queue and synced later. Couldn't check whether this label is already registered."
 msgstr "Võrguühenduseta — salvestatud järjekorda ja sünkroonitakse hiljem. Ei saanud kontrollida, kas see silt on juba registreeritud."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "On loan"
+msgstr "Välja laenatud"
 
 #. placeholder {0}: loan.borrower.name
 #: src/features/items/components/LoanPanels.tsx
@@ -3582,6 +3934,10 @@ msgstr "AVA"
 #: src/features/items/components/PhotoTile.tsx
 msgid "Open {label}"
 msgstr "Ava {label}"
+
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Open a location, container, or item and choose Print label."
+msgstr "Ava asukoht, konteiner või ese ja vali „Prindi silt“."
 
 #: src/features/repairs/components/RepairForm.tsx
 msgid "Optional — a follow-up maintenance reminder."
@@ -3713,6 +4069,10 @@ msgstr "Ülemasukoht"
 msgid "Password"
 msgstr "Parool"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Password changed. Log in with your new password."
+msgstr "Parool muudetud. Logi sisse uue parooliga."
+
 #: src/features/auth/LoginPage.tsx
 msgid "Password is required."
 msgstr "Parool on kohustuslik."
@@ -3721,6 +4081,7 @@ msgstr "Parool on kohustuslik."
 msgid "Password updated."
 msgstr "Parool uuendatud."
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 #: src/features/settings/SecurityPage.tsx
 msgid "Passwords don't match."
@@ -3796,6 +4157,18 @@ msgstr "FOTOD"
 msgid "Pick a different location or container."
 msgstr "Vali teine asukoht või konteiner."
 
+#: src/features/items/components/ItemRow.tsx
+msgid "Pin"
+msgstr "Kinnita"
+
+#: src/features/items/components/PinButton.tsx
+msgid "PIN"
+msgstr "KINNITA"
+
+#: src/features/items/components/PinnedItemsCard.tsx
+msgid "Pinned"
+msgstr "Kinnitatud"
+
 #: src/components/layout/breadcrumbs.tsx
 #: src/components/layout/Sidebar.tsx
 msgid "Planning"
@@ -3808,6 +4181,10 @@ msgstr "PNG/JPG · max 5 MB"
 #: src/components/scan/ScanViewfinderOverlay.tsx
 msgid "Point the camera at a barcode or QR code."
 msgstr "Suuna kaamera triipkoodile või QR-koodile."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Poor"
+msgstr "Halb"
 
 #: src/features/items/components/DuplicateWarningDialog.tsx
 msgid "POSSIBLE DUPLICATE"
@@ -3854,6 +4231,36 @@ msgstr "Hinnaprognoos"
 msgid "PRIMARY"
 msgstr "PEAMINE"
 
+#: src/features/labels/LabelPrintPage.tsx
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "PRINT"
+msgstr "PRINDI"
+
+#: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "PRINT LABEL"
+msgstr "PRINDI SILT"
+
+#. placeholder {0}: c.name
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "Print label for {0}"
+msgstr "Prindi silt: {0}"
+
+#: src/components/layout/breadcrumbs.tsx
+msgid "Print labels"
+msgstr "Prindi sildid"
+
+#: src/features/labels/LabelPrintPage.tsx
+#: src/features/taxonomy/components/ContainersTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "PRINT LABELS"
+msgstr "PRINDI SILDID"
+
+#. placeholder {0}: group.name
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "Print labels for {0}"
+msgstr "Prindi sildid: {0}"
+
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 #: src/features/wishlist/components/WishlistTable.tsx
 msgid "Priority"
@@ -3882,8 +4289,29 @@ msgstr "Profiil"
 msgid "Progress"
 msgstr "Edenemine"
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push needs the installed app. Reload the page and try again."
+msgstr "Tõuketeavitused vajavad paigaldatud rakendust. Laadi leht uuesti ja proovi uuesti."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications are not set up on this server."
+msgstr "Tõuketeavitused pole selles serveris seadistatud."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications off."
+msgstr "Tõuketeavitused väljas."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications on this device"
+msgstr "Tõuketeavitused selles seadmes"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications on."
+msgstr "Tõuketeavitused sees."
+
 #: src/features/inventory/components/InventoryResults.tsx
 #: src/features/inventory/ExpiringPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Qty"
 msgstr "Kogus"
 
@@ -4016,6 +4444,10 @@ msgstr "REMONDID"
 msgid "REPAIRS — {itemName}"
 msgstr "REMONDID — {itemName}"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Request a new link"
+msgstr "Küsi uut linki"
+
 #: src/features/approvals/ApprovalsPage.tsx
 #: src/features/my-changes/MyChangesPage.tsx
 msgid "Requested"
@@ -4029,6 +4461,14 @@ msgstr "Taotleja"
 msgid "Required — every container lives in a location."
 msgstr "Kohustuslik — iga konteiner asub mõnes asukohas."
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Reserved"
+msgstr "Reserveeritud"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Reset password"
+msgstr "Lähtesta parool"
+
 #: src/features/scan/ClaimPage.tsx
 msgid "Resolving code…"
 msgstr "Koodi lahendamine…"
@@ -4036,9 +4476,14 @@ msgstr "Koodi lahendamine…"
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/items/components/ItemRow.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "RESTORE"
 msgstr "TAASTA"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "RESTORED"
+msgstr "TAASTATUD"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "RESTRICTED"
@@ -4117,6 +4562,7 @@ msgstr "Proovi uuesti"
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/repairs/components/AddAttachmentDialog.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "RETRY"
 msgstr "PROOVI UUESTI"
 
@@ -4138,9 +4584,9 @@ msgstr "TAGASTADA LAENUTUS?"
 msgid "Return the active loans before deleting this borrower."
 msgstr "Tagasta aktiivsed laenutused enne selle laenaja kustutamist."
 
-#: src/features/loans/LoansListPage.tsx
-#~ msgid "Returned"
-#~ msgstr "Tagastatud"
+#: src/lib/entityLabels.ts
+msgid "Returned"
+msgstr "Tagastatud"
 
 #: src/features/loans/components/ReturnLoanDialog.tsx
 msgid "Returned — moved to History."
@@ -4237,6 +4683,7 @@ msgstr "Salvesta kategooria"
 #: src/features/settings/ProfilePage.tsx
 #: src/features/settings/RegionalFormatsPage.tsx
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 #: src/features/taxonomy/components/LabelFormDialog.tsx
 #: src/features/taxonomy/components/LocationFormDialog.tsx
@@ -4248,6 +4695,10 @@ msgstr "Salvesta muudatused"
 #: src/features/repairs/components/RepairForm.tsx
 msgid "SAVE CHANGES"
 msgstr "SALVESTA MUUDATUSED"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "Save company"
+msgstr "Salvesta ettevõte"
 
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 msgid "Save container"
@@ -4424,6 +4875,10 @@ msgstr "Vali kõik read"
 msgid "SELECTED"
 msgstr "VALITUD"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Send reset link"
+msgstr "Saada lähtestuslink"
+
 #: src/lib/formError.ts
 msgid "Sent for approval — an admin will review it."
 msgstr "Saadetud kinnitamiseks — administraator vaatab selle üle."
@@ -4444,6 +4899,10 @@ msgstr "Seanss tühistatud."
 #: src/features/settings/SecurityPage.tsx
 msgid "Sessions"
 msgstr "Seansid"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Set new password"
+msgstr "Määra uus parool"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Set password"
@@ -4522,6 +4981,10 @@ msgstr "Lühikoodi {code} kasutab juba {0}."
 msgid "Show archived items"
 msgstr "Näita arhiveeritud esemeid"
 
+#: src/features/approvals/components/ApprovalRow.tsx
+msgid "Show change"
+msgstr "Näita muudatust"
+
 #: src/features/inventory/InventoryListPage.tsx
 #: src/features/items/ItemsListPage.tsx
 #~ msgid "shown"
@@ -4567,11 +5030,16 @@ msgstr "JÄTA VAHELE"
 msgid "Skip to content"
 msgstr "Liigu sisule"
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Skipped (no short code): {noCode}"
+msgstr "Vahele jäetud (lühikoodita): {noCode}"
+
 #: src/features/items/components/PhotoUpload.tsx
 msgid "Skipped (possible duplicate)."
 msgstr "Vahele jäetud (võimalik dublikaat)."
 
 #: src/features/analytics/components/OutOfStockTable.tsx
+#: src/features/items/components/ItemsResults.tsx
 #: src/features/items/components/SkuField.tsx
 msgid "SKU"
 msgstr "Tootekood"
@@ -4587,6 +5055,7 @@ msgstr "SKU-d ei saa pärast eseme loomist muuta."
 #: src/features/borrowers/BorrowerDetailPage.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Something went wrong. Try again."
 msgstr "Midagi läks valesti. Proovi uuesti."
 
@@ -4648,17 +5117,22 @@ msgstr "Jää"
 msgid "Stock"
 msgstr "Laoseis"
 
+#: src/features/inventory/InventoryListPage.tsx
 #: src/features/items/components/InventoryScopeTabs.tsx
 msgid "STOCK"
 msgstr "LAOSEIS"
 
 #: src/features/inventory/InventoryListPage.tsx
-msgid "STOCK — {workspaceName}"
-msgstr "LAOSEIS — {workspaceName}"
+#~ msgid "STOCK — {workspaceName}"
+#~ msgstr "LAOSEIS — {workspaceName}"
 
 #: src/features/items/components/InventoryPanelStub.tsx
 msgid "Stock entries arrive in 7b."
 msgstr "Laokirjed saabuvad 7b-s."
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "Sub-locations"
+msgstr "Alamasukohad"
 
 #: src/features/scan/ScanPage.tsx
 msgid "SWITCH TO MANUAL"
@@ -4777,6 +5251,10 @@ msgstr "See laenaja pole veel midagi tagastanud."
 msgid "This borrower may have been deleted. Return to the borrowers list."
 msgstr "See laenaja võis olla kustutatud. Mine tagasi laenajate loendisse."
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "This browser does not support push notifications."
+msgstr "See brauser ei toeta tõuketeavitusi."
+
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "This can’t be undone."
 #~ msgstr "Seda ei saa tagasi võtta."
@@ -4833,6 +5311,10 @@ msgstr "See ese võis olla kustutatud. Mine tagasi esemete loendisse."
 msgid "This loan is overdue."
 msgstr "See laenutus on üle tähtaja."
 
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "This location may have been deleted."
+msgstr "See asukoht võib olla kustutatud."
+
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 msgid "This maintenance schedule will be permanently removed."
 msgstr "See hooldusajakava eemaldatakse jäädavalt."
@@ -4852,6 +5334,10 @@ msgstr "See eemaldab selle sinu soovinimekirjast. Seda ei saa tagasi võtta."
 #: src/features/repairs/components/RepairsDrawer.tsx
 msgid "This repair and its photos and files will be permanently removed."
 msgstr "See remont ning selle fotod ja failid eemaldatakse jäädavalt."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "This reset link is invalid, used or expired."
+msgstr "See lähtestuslink on vigane, kasutatud või aegunud."
 
 #: src/components/layout/F1HelpDialog.tsx
 msgid "This route has no quick actions yet. Press F1 anytime for the full list."
@@ -4908,6 +5394,10 @@ msgstr "Asukohta"
 #~ msgid "Toast: warning"
 #~ msgstr "Toast: hoiatus"
 
+#: src/lib/utils/days.ts
+msgid "today"
+msgstr "täna"
+
 #: src/features/items/components/PhotoTile.tsx
 msgid "Toggle {label}"
 msgstr "Lülita {label}"
@@ -4950,6 +5440,14 @@ msgstr "PROOVI UUESTI"
 msgid "Try again."
 msgstr "Proovi uuesti."
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "Turn off push"
+msgstr "Lülita tõuketeavitused välja"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Turn on push"
+msgstr "Lülita tõuketeavitused sisse"
+
 #: src/features/imports/components/ImportHistory.tsx
 msgid "Type"
 msgstr "Tüüp"
@@ -4967,9 +5465,21 @@ msgstr "Tüüp *"
 msgid "Type a category…"
 msgstr "Sisesta kategooria…"
 
-#: src/features/items/ItemFormPage.tsx
-#~ msgid "Type a location…"
-#~ msgstr "Sisesta asukoht…"
+#: src/features/inventory/components/InventoryWhereFields.tsx
+msgid "Type a location…"
+msgstr "Sisesta asukoht…"
+
+#: src/features/loans/LoanFormPage.tsx
+msgid "Type a name…"
+msgstr "Sisesta nimi…"
+
+#: src/features/inventory/components/InventoryWhereFields.tsx
+msgid "Type an item name…"
+msgstr "Sisesta eseme nimi…"
+
+#: src/features/loans/LoanFormPage.tsx
+msgid "Type an item or location…"
+msgstr "Sisesta ese või asukoht…"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Type DELETE to confirm"
@@ -5010,6 +5520,10 @@ msgstr "Ühenda {0} lahti"
 msgid "Unlink {0}? You'll no longer be able to sign in with it."
 msgstr "Kas ühendada {0} lahti? Sa ei saa enam sellega sisse logida."
 
+#: src/features/items/components/ItemRow.tsx
+msgid "Unpin"
+msgstr "Eemalda kinnitus"
+
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 msgid "Untitled"
@@ -5020,8 +5534,13 @@ msgid "UPDATE “{activeViewName}”"
 msgstr "UUENDA „{activeViewName}“"
 
 #: src/features/items/ItemDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Updated"
 msgstr "Uuendatud"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "UPDATED"
+msgstr "UUENDATUD"
 
 #: src/features/items/components/DuplicateWarningDialog.tsx
 msgid "UPLOAD ANYWAY"
@@ -5038,6 +5557,10 @@ msgstr "üleslaadimine…"
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "URL"
 msgstr "URL"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Use 8 to 72 characters."
+msgstr "Kasuta 8 kuni 72 märki."
 
 #: src/components/scan/UpcSuggestionBanner.tsx
 msgid "USE ALL"
@@ -5097,6 +5620,10 @@ msgstr "Garantii aegub"
 msgid "We couldn't access the camera. Enter the code by hand instead."
 msgstr "Kaamerale ei õnnestunud ligi pääseda. Sisesta kood käsitsi."
 
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "Website"
+msgstr "Veebileht"
+
 #: src/features/inventory/ExpiringPage.tsx
 msgid "When"
 msgstr "Millal"
@@ -5109,12 +5636,17 @@ msgstr "Aken"
 #: src/components/layout/Sidebar.tsx
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/wishlist/components/WishlistTable.tsx
+#: src/lib/entityLabels.ts
 msgid "Wishlist"
 msgstr "Soovinimekiri"
 
 #: src/features/wishlist/WishlistPage.tsx
-msgid "WISHLIST — {workspaceName}"
-msgstr "SOOVINIMEKIRI — {workspaceName}"
+msgid "WISHLIST"
+msgstr "SOOVINIMEKIRI"
+
+#: src/features/wishlist/WishlistPage.tsx
+#~ msgid "WISHLIST — {workspaceName}"
+#~ msgstr "SOOVINIMEKIRI — {workspaceName}"
 
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "Wishlist item saved."
@@ -5129,17 +5661,6 @@ msgstr "Soovinimekirja ese salvestatud."
 #~ msgstr "Vihjega"
 
 #: src/components/layout/WorkspaceSwitcher.tsx
-#: src/features/approvals/ApprovalsPage.tsx
-#: src/features/borrowers/BorrowersListPage.tsx
-#: src/features/declutter/DeclutterPage.tsx
-#: src/features/imports/ImportsPage.tsx
-#: src/features/inventory/InventoryListPage.tsx
-#: src/features/items/ItemsListPage.tsx
-#: src/features/loans/LoansListPage.tsx
-#: src/features/maintenance/MaintenanceDuePage.tsx
-#: src/features/my-changes/MyChangesPage.tsx
-#: src/features/taxonomy/TaxonomyPage.tsx
-#: src/features/wishlist/WishlistPage.tsx
 msgid "Workspace"
 msgstr "Tooruum"
 

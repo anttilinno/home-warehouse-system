@@ -23,10 +23,9 @@ msgid "— No container"
 msgstr "— No container"
 
 #: src/features/loans/LoanFormPage.tsx
-msgid "— Select a borrower"
-msgstr "— Select a borrower"
+#~ msgid "— Select a borrower"
+#~ msgstr "— Select a borrower"
 
-#: src/features/inventory/components/InventoryWhereFields.tsx
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "— Select a location"
 msgstr "— Select a location"
@@ -36,8 +35,8 @@ msgid "— Select an inventory entry"
 msgstr "— Select an inventory entry"
 
 #: src/features/inventory/components/InventoryWhereFields.tsx
-msgid "— Select an item"
-msgstr "— Select an item"
+#~ msgid "— Select an item"
+#~ msgstr "— Select an item"
 
 #: src/features/items/components/LoanPanels.tsx
 #: src/features/loans/components/BorrowerLoanPanels.tsx
@@ -76,6 +75,14 @@ msgstr "(items expiring)"
 msgid "(No location)"
 msgstr "(No location)"
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "(off)"
+msgstr "(off)"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "(on)"
+msgstr "(on)"
+
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 #: src/features/taxonomy/components/LocationFormDialog.tsx
 msgid "(Root — no parent)"
@@ -98,6 +105,7 @@ msgstr "{0} — loaned to {1}."
 
 #. placeholder {0}: a.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
 msgid "{0} archived."
@@ -107,6 +115,7 @@ msgstr "{0} archived."
 #. placeholder {0}: cat.name
 #. placeholder {0}: label.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
@@ -114,6 +123,7 @@ msgid "{0} created."
 msgstr "{0} created."
 
 #. placeholder {0}: a.name
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "{0} deleted."
@@ -126,6 +136,7 @@ msgstr "{0} photo(s) will be permanently removed."
 
 #. placeholder {0}: a.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
 msgid "{0} restored."
@@ -135,6 +146,10 @@ msgstr "{0} restored."
 msgid "{captured} captured"
 msgstr "{captured} captured"
 
+#: src/features/items/components/MoveCategoryDialog.tsx
+msgid "{count, plural, one {MOVE # ITEM} other {MOVE # ITEMS}}"
+msgstr "{count, plural, one {MOVE # ITEM} other {MOVE # ITEMS}}"
+
 #: src/features/inventory/ExpiringPage.tsx
 msgid "{count} expiring"
 msgstr "{count} expiring"
@@ -143,10 +158,18 @@ msgstr "{count} expiring"
 msgid "{d} days"
 msgstr "{d} days"
 
+#: src/features/items/hooks/useItemMutations.ts
+msgid "{done, plural, one {Moved # item.} other {Moved # items.}}"
+msgstr "{done, plural, one {Moved # item.} other {Moved # items.}}"
+
 #. placeholder {0}: queue.length
 #: src/features/items/components/PhotoUpload.tsx
 msgid "{done}/{0} uploaded"
 msgstr "{done}/{0} uploaded"
+
+#: src/features/items/hooks/useItemMutations.ts
+msgid "{failed, plural, one {Couldn't move # item.} other {Couldn't move # items.}}"
+msgstr "{failed, plural, one {Couldn't move # item.} other {Couldn't move # items.}}"
 
 #: src/features/settings/AccountsPage.tsx
 msgid "{label} unlinked."
@@ -184,6 +207,10 @@ msgstr "{total} pending"
 msgid "••••••• (stored — leave blank to keep)"
 msgstr "••••••• (stored — leave blank to keep)"
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "← BACK"
+msgstr "← BACK"
+
 #: src/features/borrowers/BorrowerDetailPage.tsx
 msgid "← BACK TO BORROWERS"
 msgstr "← BACK TO BORROWERS"
@@ -195,6 +222,10 @@ msgstr "← BACK TO INVENTORY"
 #: src/features/items/ItemDetailPage.tsx
 msgid "← BACK TO ITEMS"
 msgstr "← BACK TO ITEMS"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "← BACK TO LOCATIONS"
+msgstr "← BACK TO LOCATIONS"
 
 #: src/features/inventory/components/InventoryRow.tsx
 #~ msgid "↧"
@@ -468,6 +499,10 @@ msgstr "Add borrower"
 msgid "ADD BORROWER"
 msgstr "ADD BORROWER"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "ADD COMPANY"
+msgstr "ADD COMPANY"
+
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "ADD CONTAINER"
 msgstr "ADD CONTAINER"
@@ -605,8 +640,12 @@ msgid "Approvals"
 msgstr "Approvals"
 
 #: src/features/approvals/ApprovalsPage.tsx
-msgid "APPROVALS — {workspaceName}"
-msgstr "APPROVALS — {workspaceName}"
+msgid "APPROVALS"
+msgstr "APPROVALS"
+
+#: src/features/approvals/ApprovalsPage.tsx
+#~ msgid "APPROVALS — {workspaceName}"
+#~ msgstr "APPROVALS — {workspaceName}"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "Approve selected"
@@ -638,7 +677,9 @@ msgstr "ARCHIVE"
 msgid "Archive \"{0}\"? You can restore it later."
 msgstr "Archive \"{0}\"? You can restore it later."
 
+#. placeholder {0}: c.name
 #. placeholder {0}: label.name
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Archive {0}"
 msgstr "Archive {0}"
@@ -669,7 +710,9 @@ msgstr "archived"
 #~ msgstr "Archived"
 
 #: src/features/inventory/components/InventoryRow.tsx
+#: src/features/items/components/ItemChangesList.tsx
 #: src/features/items/components/ItemRow.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "ARCHIVED"
 msgstr "ARCHIVED"
@@ -695,13 +738,22 @@ msgstr "Attach a photo"
 #~ msgid "Attachments"
 #~ msgstr "Attachments"
 
+#: src/features/inventory/inventoryEnums.ts
 #: src/features/items/components/LoanPanels.tsx
 msgid "Available"
 msgstr "Available"
 
+#: src/components/layout/Bottombar.tsx
+msgid "Back"
+msgstr "Back"
+
 #: src/routes/NotFoundPage.tsx
 msgid "Back to dashboard"
 msgstr "Back to dashboard"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Back to log in"
+msgstr "Back to log in"
 
 #: src/features/auth/CallbackPage.tsx
 msgid "Back to login"
@@ -730,6 +782,7 @@ msgstr "below threshold"
 
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/loans/LoansListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Borrower"
 msgstr "Borrower"
 
@@ -764,8 +817,12 @@ msgid "Borrowers"
 msgstr "Borrowers"
 
 #: src/features/borrowers/BorrowersListPage.tsx
-msgid "BORROWERS — {workspaceName}"
-msgstr "BORROWERS — {workspaceName}"
+msgid "BORROWERS"
+msgstr "BORROWERS"
+
+#: src/features/borrowers/BorrowersListPage.tsx
+#~ msgid "BORROWERS — {workspaceName}"
+#~ msgstr "BORROWERS — {workspaceName}"
 
 #: src/features/settings/DataStoragePage.tsx
 msgid "Bring data in from a file."
@@ -826,6 +883,8 @@ msgstr "Can't verify offline. Add anyway?"
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/taxonomy/components/CategoriesTab.tsx
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelFormDialog.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
@@ -866,6 +925,8 @@ msgid "Caption"
 msgstr "Caption"
 
 #: src/components/layout/breadcrumbs.tsx
+#: src/components/layout/Sidebar.tsx
+#: src/features/command-palette/paletteRoutes.ts
 msgid "Capture"
 msgstr "Capture"
 
@@ -889,21 +950,23 @@ msgid "CATEGORIES"
 msgstr "CATEGORIES"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "CATEGORIES — {workspaceName}"
-msgstr "CATEGORIES — {workspaceName}"
+#~ msgid "CATEGORIES — {workspaceName}"
+#~ msgstr "CATEGORIES — {workspaceName}"
 
 #: src/features/analytics/components/OutOfStockTable.tsx
 #: src/features/declutter/DeclutterPage.tsx
 #: src/features/items/components/ItemsResults.tsx
+#: src/features/items/components/MoveCategoryDialog.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/items/ItemFormPage.tsx
 #: src/features/items/ItemsListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Category"
 msgstr "Category"
 
-#: src/features/items/ItemsListPage.tsx
-#~ msgid "CATEGORY"
-#~ msgstr "CATEGORY"
+#: src/features/items/components/ItemsBulkBar.tsx
+msgid "CATEGORY"
+msgstr "CATEGORY"
 
 #: src/features/analytics/components/CategoryValueChart.tsx
 msgid "Category breakdown"
@@ -917,6 +980,10 @@ msgstr "Change password"
 msgid "Change photo…"
 msgstr "Change photo…"
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "Changes"
+msgstr "Changes"
+
 #: src/features/settings/LanguagePage.tsx
 msgid "Changes apply immediately."
 msgstr "Changes apply immediately."
@@ -924,6 +991,7 @@ msgstr "Changes apply immediately."
 #: src/features/settings/DataStoragePage.tsx
 #: src/features/settings/RegionalFormatsPage.tsx
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
@@ -934,9 +1002,17 @@ msgstr "Changes saved."
 #~ msgid "Checked / unchecked"
 #~ msgstr "Checked / unchecked"
 
+#: src/features/items/components/MoveCategoryDialog.tsx
+msgid "Choose a category…"
+msgstr "Choose a category…"
+
 #: src/features/imports/ImportsPage.tsx
 msgid "Choose a CSV file first."
 msgstr "Choose a CSV file first."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Choose a new password"
+msgstr "Choose a new password"
 
 #: src/features/scan/ClaimPage.tsx
 msgid "Claim code"
@@ -1011,6 +1087,15 @@ msgstr "Command palette"
 msgid "Command Palette"
 msgstr "Command Palette"
 
+#: src/features/command-palette/paletteRoutes.ts
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "Companies"
+msgstr "Companies"
+
+#: src/features/taxonomy/TaxonomyPage.tsx
+msgid "COMPANIES"
+msgstr "COMPANIES"
+
 #: src/features/maintenance/components/CompleteMaintenanceDialog.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
@@ -1072,6 +1157,7 @@ msgstr "Confirm item name"
 msgid "Confirm new password"
 msgstr "Confirm new password"
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 msgid "Confirm password"
 msgstr "Confirm password"
@@ -1087,6 +1173,8 @@ msgstr "Contact"
 
 #: src/components/scan/ScanResultBanner.tsx
 #: src/features/inventory/components/InventoryWhereFields.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Container"
 msgstr "Container"
 
@@ -1099,6 +1187,7 @@ msgstr "CONTAINER"
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/dashboard/components/DashboardStatTiles.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Containers"
 msgstr "Containers"
 
@@ -1107,8 +1196,8 @@ msgid "CONTAINERS"
 msgstr "CONTAINERS"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "CONTAINERS — {workspaceName}"
-msgstr "CONTAINERS — {workspaceName}"
+#~ msgid "CONTAINERS — {workspaceName}"
+#~ msgstr "CONTAINERS — {workspaceName}"
 
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "Containers live inside a location. Add one to start grouping items by box, bin, or drawer."
@@ -1122,6 +1211,10 @@ msgstr "COPY"
 #: src/features/repairs/components/RepairRecordDialog.tsx
 msgid "Cost"
 msgstr "Cost"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Could not change push notifications. Try again."
+msgstr "Could not change push notifications. Try again."
 
 #: src/features/dashboard/components/RecentActivityCard.tsx
 msgid "Could not load activity."
@@ -1146,6 +1239,10 @@ msgstr "Couldn't archive that item."
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
 msgid "Couldn't archive this category."
 msgstr "Couldn't archive this category."
+
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't archive this company."
+msgstr "Couldn't archive this company."
 
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "Couldn't archive this label."
@@ -1178,6 +1275,10 @@ msgstr "Couldn't change role."
 #: src/features/settings/MembersPage.tsx
 msgid "Couldn't change role. Try again."
 msgstr "Couldn't change role. Try again."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Couldn't change the password. Try again."
+msgstr "Couldn't change the password. Try again."
 
 #: src/features/repairs/hooks/useRepairMutations.ts
 msgid "Couldn't complete this repair."
@@ -1215,6 +1316,10 @@ msgstr "Couldn't delete the photos."
 #: src/features/borrowers/hooks/useBorrowerMutations.ts
 msgid "Couldn't delete this borrower."
 msgstr "Couldn't delete this borrower."
+
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't delete this company."
+msgstr "Couldn't delete this company."
 
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 msgid "Couldn't delete this container."
@@ -1278,6 +1383,10 @@ msgstr "Couldn't load borrowers. Try again."
 msgid "COULDN'T LOAD CATEGORIES"
 msgstr "COULDN'T LOAD CATEGORIES"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "COULDN'T LOAD COMPANIES"
+msgstr "COULDN'T LOAD COMPANIES"
+
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "COULDN'T LOAD CONTAINERS"
 msgstr "COULDN'T LOAD CONTAINERS"
@@ -1315,6 +1424,10 @@ msgstr "COULDN'T LOAD LABELS"
 msgid "Couldn't load loans. Try again."
 msgstr "Couldn't load loans. Try again."
 
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "COULDN'T LOAD LOCATION"
+msgstr "COULDN'T LOAD LOCATION"
+
 #: src/features/taxonomy/components/LocationsTab.tsx
 msgid "COULDN'T LOAD LOCATIONS"
 msgstr "COULDN'T LOAD LOCATIONS"
@@ -1340,6 +1453,10 @@ msgstr "Couldn't load photos. Try again."
 msgid "Couldn't load repairs. Try again."
 msgstr "Couldn't load repairs. Try again."
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "Couldn't load the change history."
+msgstr "Couldn't load the change history."
+
 #: src/features/declutter/DeclutterPage.tsx
 msgid "Couldn't load the declutter analysis. Try again."
 msgstr "Couldn't load the declutter analysis. Try again."
@@ -1360,6 +1477,10 @@ msgstr "Couldn't load this item."
 msgid "Couldn't load your changes. Try again."
 msgstr "Couldn't load your changes. Try again."
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Couldn't load: {failed}"
+msgstr "Couldn't load: {failed}"
+
 #: src/components/scan/ScanResultBanner.tsx
 msgid "Couldn't look up that code."
 msgstr "Couldn't look up that code."
@@ -1375,6 +1496,10 @@ msgstr "Couldn't mark this item reviewed."
 #: src/features/notifications/hooks/useNotificationMutations.ts
 msgid "Couldn't mark this notification read."
 msgstr "Couldn't mark this notification read."
+
+#: src/features/items/hooks/useItemMutations.ts
+#~ msgid "Couldn't move {failed} items."
+#~ msgstr "Couldn't move {failed} items."
 
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Couldn't move this entry."
@@ -1416,6 +1541,10 @@ msgstr "Couldn't restore that item."
 msgid "Couldn't restore this category."
 msgstr "Couldn't restore this category."
 
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't restore this company."
+msgstr "Couldn't restore this company."
+
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "Couldn't restore this label."
 msgstr "Couldn't restore this label."
@@ -1446,6 +1575,11 @@ msgstr "Couldn't save this borrower."
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
 msgid "Couldn't save this category."
 msgstr "Couldn't save this category."
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't save this company."
+msgstr "Couldn't save this company."
 
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 #: src/features/taxonomy/hooks/useContainerMutations.ts
@@ -1494,6 +1628,10 @@ msgstr "Couldn't save this wishlist item."
 #: src/features/settings/ProfilePage.tsx
 msgid "Couldn't save. Try again."
 msgstr "Couldn't save. Try again."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Couldn't send the link. Try again in a minute."
+msgstr "Couldn't send the link. Try again in a minute."
 
 #: src/features/items/hooks/usePhotoMutations.ts
 msgid "Couldn't set the primary photo."
@@ -1552,6 +1690,10 @@ msgstr "Couldn't update quantity."
 msgid "Couldn't update status."
 msgstr "Couldn't update status."
 
+#: src/features/items/hooks/useFavoriteItems.ts
+msgid "Couldn't update the pin."
+msgstr "Couldn't update the pin."
+
 #: src/features/settings/AvatarUploader.tsx
 msgid "Couldn't upload the photo. Try again."
 msgstr "Couldn't upload the photo. Try again."
@@ -1603,8 +1745,13 @@ msgstr "Create loan"
 #: src/features/borrowers/components/BorrowerProfile.tsx
 #: src/features/imports/components/ImportHistory.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Created"
 msgstr "Created"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "CREATED"
+msgstr "CREATED"
 
 #: src/features/imports/ImportsPage.tsx
 msgid "CSV file"
@@ -1629,6 +1776,10 @@ msgstr "Current password is incorrect."
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Currently in {currentPath}."
 msgstr "Currently in {currentPath}."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Damaged"
+msgstr "Damaged"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Danger Zone"
@@ -1687,8 +1838,12 @@ msgid "Declutter"
 msgstr "Declutter"
 
 #: src/features/declutter/DeclutterPage.tsx
-msgid "DECLUTTER — {workspaceName}"
-msgstr "DECLUTTER — {workspaceName}"
+msgid "DECLUTTER"
+msgstr "DECLUTTER"
+
+#: src/features/declutter/DeclutterPage.tsx
+#~ msgid "DECLUTTER — {workspaceName}"
+#~ msgstr "DECLUTTER — {workspaceName}"
 
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
@@ -1710,12 +1865,14 @@ msgstr "Delete"
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 #: src/features/repairs/components/RepairsDrawer.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "DELETE"
 msgstr "DELETE"
 
 #. placeholder {0}: deleteTarget?.name ?? ""
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Delete \"{0}\"? This can't be undone."
@@ -1725,6 +1882,7 @@ msgstr "Delete \"{0}\"? This can't be undone."
 #. placeholder {0}: label.name
 #. placeholder {0}: photo.filename
 #: src/features/items/components/PhotoTile.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Delete {0}"
@@ -1750,6 +1908,10 @@ msgstr "Delete account"
 #: src/features/borrowers/BorrowerDetailPage.tsx
 msgid "DELETE BORROWER?"
 msgstr "DELETE BORROWER?"
+
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "DELETE COMPANY?"
+msgstr "DELETE COMPANY?"
 
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "DELETE CONTAINER?"
@@ -1842,6 +2004,10 @@ msgstr "DELETE WISHLIST ITEM?"
 msgid "DELETE…"
 msgstr "DELETE…"
 
+#: src/lib/entityLabels.ts
+msgid "Deleted"
+msgstr "Deleted"
+
 #: src/features/settings/SecurityPage.tsx
 msgid "Deleting your account is permanent and cannot be undone."
 msgstr "Deleting your account is permanent and cannot be undone."
@@ -1865,6 +2031,10 @@ msgstr "Detach {0}"
 #: src/components/layout/breadcrumbs.tsx
 msgid "Detail"
 msgstr "Detail"
+
+#: src/features/approvals/ApprovalsPage.tsx
+msgid "Details"
+msgstr "Details"
 
 #: src/features/items/ItemDetailPage.tsx
 msgid "DETAILS"
@@ -1920,6 +2090,10 @@ msgstr "Disconnect"
 #: src/components/scan/UpcSuggestionBanner.tsx
 msgid "DISMISS"
 msgstr "DISMISS"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Disposed"
+msgstr "Disposed"
 
 #: src/features/items/components/PaperlessLinkDialog.tsx
 msgid "Document linked."
@@ -2018,10 +2192,10 @@ msgstr "Due date extended."
 
 #. placeholder {0}: Math.max(days, 0)
 #: src/features/loans/components/BorrowerLoanPanels.tsx
-msgid "due in {0}d"
-msgstr "due in {0}d"
+#~ msgid "due in {0}d"
+#~ msgstr "due in {0}d"
 
-#: src/features/loans/LoansListPage.tsx
+#: src/lib/utils/days.ts
 msgid "due in {inDays}d"
 msgstr "due in {inDays}d"
 
@@ -2031,8 +2205,16 @@ msgid "Due Maintenance"
 msgstr "Due Maintenance"
 
 #: src/features/maintenance/MaintenanceDuePage.tsx
-msgid "DUE MAINTENANCE — {workspaceName}"
-msgstr "DUE MAINTENANCE — {workspaceName}"
+msgid "DUE MAINTENANCE"
+msgstr "DUE MAINTENANCE"
+
+#: src/features/maintenance/MaintenanceDuePage.tsx
+#~ msgid "DUE MAINTENANCE — {workspaceName}"
+#~ msgstr "DUE MAINTENANCE — {workspaceName}"
+
+#: src/lib/utils/days.ts
+msgid "due today"
+msgstr "due today"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "e.g. duplicate request"
@@ -2052,11 +2234,15 @@ msgstr "Edit"
 #: src/features/loans/components/LoanRowActions.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/repairs/components/RepairsDrawer.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "EDIT"
 msgstr "EDIT"
 
+#. placeholder {0}: c.name
 #. placeholder {0}: label.name
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Edit {0}"
 msgstr "Edit {0}"
@@ -2079,6 +2265,10 @@ msgstr "Edit caption for {0}"
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 msgid "EDIT CATEGORY"
 msgstr "EDIT CATEGORY"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "EDIT COMPANY"
+msgstr "EDIT COMPANY"
 
 #: src/features/inventory/components/InlineEditCell.tsx
 msgid "Edit condition for {itemName}"
@@ -2129,6 +2319,7 @@ msgid "EDIT WISHLIST ITEM"
 msgstr "EDIT WISHLIST ITEM"
 
 #: src/features/auth/LoginPage.tsx
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/borrowers/components/BorrowerProfile.tsx
@@ -2154,6 +2345,7 @@ msgid "End this session? You will need to sign in again."
 msgstr "End this session? You will need to sign in again."
 
 #: src/features/auth/LoginPage.tsx
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 msgid "Enter a valid email address."
 msgstr "Enter a valid email address."
@@ -2166,6 +2358,10 @@ msgstr "Enter a valid email."
 #: src/components/scan/ManualBarcodeEntry.tsx
 msgid "ENTER CODE"
 msgstr "ENTER CODE"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Enter your email and we'll send you a link to choose a new password."
+msgstr "Enter your email and we'll send you a link to choose a new password."
 
 #: src/features/auth/RegisterPage.tsx
 #: src/features/settings/ProfilePage.tsx
@@ -2210,6 +2406,10 @@ msgstr "Every tracked item has been used recently. Items that sit unused will su
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Example Dialog"
 #~ msgstr "Example Dialog"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Excellent"
+msgstr "Excellent"
 
 #: src/features/auth/CallbackPage.tsx
 msgid "exchanging credentials"
@@ -2300,6 +2500,10 @@ msgstr "Failed"
 #: src/features/repairs/components/AddAttachmentDialog.tsx
 msgid "FAILED"
 msgstr "FAILED"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Fair"
+msgstr "Fair"
 
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Feedback Atoms"
@@ -2397,6 +2601,14 @@ msgstr "Focus search"
 msgid "Follow the operating system setting."
 msgstr "Follow the operating system setting."
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "For repair"
+msgstr "For repair"
+
+#: src/features/auth/LoginPage.tsx
+msgid "Forgot password?"
+msgstr "Forgot password?"
+
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Form Atoms"
 #~ msgstr "Form Atoms"
@@ -2427,6 +2639,10 @@ msgstr "Full name"
 msgid "GLOBAL"
 msgstr "GLOBAL"
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Good"
+msgstr "Good"
+
 #: src/features/declutter/DeclutterPage.tsx
 msgid "Group by"
 msgstr "Group by"
@@ -2438,6 +2654,14 @@ msgstr "Group your inventory by creating a top-level category. You can nest sub-
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Heads up."
 #~ msgstr "Heads up."
+
+#: src/components/layout/Bottombar.tsx
+msgid "Help"
+msgstr "Help"
+
+#: src/features/approvals/components/ApprovalRow.tsx
+msgid "Hide change"
+msgstr "Hide change"
 
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/loans/LoansListPage.tsx
@@ -2461,6 +2685,10 @@ msgstr "home inventory terminal · v3.0"
 #: src/features/maintenance/components/MaintenanceForm.tsx
 msgid "How often this repeats, in days."
 msgstr "How often this repeats, in days."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "If an account exists for that email, a reset link is on its way. It works for one hour."
+msgstr "If an account exists for that email, a reset link is on its way. It works for one hour."
 
 #: src/features/settings/DataStoragePage.tsx
 msgid "Import"
@@ -2495,18 +2723,35 @@ msgid "Importing…"
 msgstr "Importing…"
 
 #: src/components/layout/breadcrumbs.tsx
+#: src/components/layout/Sidebar.tsx
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/imports/components/ImportHistory.tsx
 msgid "Imports"
 msgstr "Imports"
 
 #: src/features/imports/ImportsPage.tsx
-msgid "IMPORTS — {workspaceName}"
-msgstr "IMPORTS — {workspaceName}"
+msgid "IMPORTS"
+msgstr "IMPORTS"
+
+#: src/features/imports/ImportsPage.tsx
+#~ msgid "IMPORTS — {workspaceName}"
+#~ msgstr "IMPORTS — {workspaceName}"
+
+#: src/lib/utils/days.ts
+msgid "in {delta}d"
+msgstr "in {delta}d"
 
 #: src/features/items/components/InventoryPanel.tsx
 msgid "IN STOCK"
 msgstr "IN STOCK"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "In transit"
+msgstr "In transit"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "In use"
+msgstr "In use"
 
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Indeterminate (partial)"
@@ -2532,6 +2777,8 @@ msgstr "Interval (days)"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Inventory"
 msgstr "Inventory"
 
@@ -2563,6 +2810,8 @@ msgstr "IP"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/loans/LoansListPage.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Item"
 msgstr "Item"
 
@@ -2602,12 +2851,13 @@ msgid "Items"
 msgstr "Items"
 
 #: src/features/items/components/InventoryScopeTabs.tsx
+#: src/features/items/ItemsListPage.tsx
 msgid "ITEMS"
 msgstr "ITEMS"
 
 #: src/features/items/ItemsListPage.tsx
-msgid "ITEMS — {workspaceName}"
-msgstr "ITEMS — {workspaceName}"
+#~ msgid "ITEMS — {workspaceName}"
+#~ msgstr "ITEMS — {workspaceName}"
 
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/inventory/InventoryFormPage.tsx
@@ -2622,6 +2872,10 @@ msgstr "Keep editing"
 msgid "KEEP EDITING"
 msgstr "KEEP EDITING"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "Keep track of the brands and manufacturers behind your items."
+msgstr "Keep track of the brands and manufacturers behind your items."
+
 #: src/components/layout/F1HelpDialog.tsx
 msgid "KEYBOARD SHORTCUTS"
 msgstr "KEYBOARD SHORTCUTS"
@@ -2630,7 +2884,12 @@ msgstr "KEYBOARD SHORTCUTS"
 msgid "Kind"
 msgstr "Kind"
 
+#: src/lib/entityLabels.ts
+msgid "Label"
+msgstr "Label"
+
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/labels/LabelPrintPage.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Labels"
 msgstr "Labels"
@@ -2640,8 +2899,13 @@ msgid "LABELS"
 msgstr "LABELS"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "LABELS — {workspaceName}"
-msgstr "LABELS — {workspaceName}"
+#~ msgid "LABELS — {workspaceName}"
+#~ msgstr "LABELS — {workspaceName}"
+
+#. placeholder {0}: labels.length
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Labels: {0} · 40 × 14 mm · print at 100% scale"
+msgstr "Labels: {0} · 40 × 14 mm · print at 100% scale"
 
 #: src/components/layout/breadcrumbs.tsx
 #: src/features/settings/LanguagePage.tsx
@@ -2745,8 +3009,10 @@ msgstr "Loading workspaces…"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/items/components/InventoryPanel.tsx
 #: src/features/items/components/ItemAttachmentPanel.tsx
+#: src/features/items/components/ItemChangesList.tsx
 #: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/labels/LabelPrintPage.tsx
 #: src/features/loans/LoansListPage.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
@@ -2756,9 +3022,14 @@ msgstr "Loading workspaces…"
 #: src/features/repairs/components/RepairsDrawer.tsx
 #: src/features/settings/PaperlessPage.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 #: src/features/wishlist/components/WishlistTable.tsx
 msgid "Loading…"
 msgstr "Loading…"
+
+#: src/lib/entityLabels.ts
+msgid "Loan"
+msgstr "Loan"
 
 #: src/components/scan/QuickActionMenu.tsx
 #: src/features/items/components/LoanPanels.tsx
@@ -2786,6 +3057,7 @@ msgid "LOAN THIS ITEM"
 msgstr "LOAN THIS ITEM"
 
 #: src/features/loans/LoansListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Loaned"
 msgstr "Loaned"
 
@@ -2806,8 +3078,12 @@ msgid "Loans"
 msgstr "Loans"
 
 #: src/features/loans/LoansListPage.tsx
-msgid "LOANS — {workspaceName}"
-msgstr "LOANS — {workspaceName}"
+msgid "LOANS"
+msgstr "LOANS"
+
+#: src/features/loans/LoansListPage.tsx
+#~ msgid "LOANS — {workspaceName}"
+#~ msgstr "LOANS — {workspaceName}"
 
 #: src/features/analytics/components/MonthlyLoanActivityChart.tsx
 msgid "Loans out"
@@ -2822,8 +3098,21 @@ msgstr "LOCAL"
 #: src/features/inventory/components/InventoryResults.tsx
 #: src/features/inventory/components/InventoryWhereFields.tsx
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
+#: src/lib/entityLabels.ts
 msgid "Location"
 msgstr "Location"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "LOCATION"
+msgstr "LOCATION"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "LOCATION NOT FOUND"
+msgstr "LOCATION NOT FOUND"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "Location path"
+msgstr "Location path"
 
 #: src/features/analytics/components/LocationValueChart.tsx
 msgid "Location value"
@@ -2834,6 +3123,7 @@ msgstr "Location value"
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/dashboard/components/DashboardStatTiles.tsx
 #: src/features/taxonomy/components/LocationsTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Locations"
 msgstr "Locations"
 
@@ -2842,8 +3132,8 @@ msgid "LOCATIONS"
 msgstr "LOCATIONS"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "LOCATIONS — {workspaceName}"
-msgstr "LOCATIONS — {workspaceName}"
+#~ msgid "LOCATIONS — {workspaceName}"
+#~ msgstr "LOCATIONS — {workspaceName}"
 
 #: src/features/auth/LoginPage.tsx
 #: src/features/auth/RegisterPage.tsx
@@ -2869,6 +3159,7 @@ msgstr "Low stock"
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
+#: src/lib/entityLabels.ts
 msgid "Maintenance"
 msgstr "Maintenance"
 
@@ -2977,6 +3268,10 @@ msgstr "Min stock level"
 msgid "Mirror Paperless tags"
 msgstr "Mirror Paperless tags"
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Missing"
+msgstr "Missing"
+
 #: src/features/analytics/components/MonthlyLoanActivityChart.tsx
 msgid "Monthly loan activity"
 msgstr "Monthly loan activity"
@@ -3003,8 +3298,13 @@ msgstr "Move"
 
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/items/components/InventoryPanel.tsx
+#: src/features/items/components/MoveCategoryDialog.tsx
 msgid "MOVE"
 msgstr "MOVE"
+
+#: src/features/items/components/MoveCategoryDialog.tsx
+#~ msgid "MOVE {count} ITEMS"
+#~ msgstr "MOVE {count} ITEMS"
 
 #: src/features/items/components/PhotoTile.tsx
 msgid "Move {label} earlier"
@@ -3014,9 +3314,21 @@ msgstr "Move {label} earlier"
 msgid "Move {label} later"
 msgstr "Move {label} later"
 
+#: src/features/items/ItemsListPage.tsx
+msgid "Move {selectedCount} to category"
+msgstr "Move {selectedCount} to category"
+
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "MOVE ENTRY"
 msgstr "MOVE ENTRY"
+
+#: src/lib/entityLabels.ts
+msgid "Moved"
+msgstr "Moved"
+
+#: src/features/items/hooks/useItemMutations.ts
+#~ msgid "Moved {done} items."
+#~ msgstr "Moved {done} items."
 
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Moved to {dest}."
@@ -3049,12 +3361,17 @@ msgid "My Changes"
 msgstr "My Changes"
 
 #: src/features/my-changes/MyChangesPage.tsx
-msgid "MY CHANGES — {workspaceName}"
-msgstr "MY CHANGES — {workspaceName}"
+msgid "MY CHANGES"
+msgstr "MY CHANGES"
+
+#: src/features/my-changes/MyChangesPage.tsx
+#~ msgid "MY CHANGES — {workspaceName}"
+#~ msgstr "MY CHANGES — {workspaceName}"
 
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/borrowers/BorrowersListPage.tsx
 #: src/features/borrowers/components/BorrowerProfile.tsx
+#: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/items/ItemFormPage.tsx
 #: src/features/settings/MembersPage.tsx
@@ -3077,6 +3394,7 @@ msgid "never"
 msgstr "never"
 
 #: src/components/layout/breadcrumbs.tsx
+#: src/features/inventory/inventoryEnums.ts
 msgid "New"
 msgstr "New"
 
@@ -3091,6 +3409,10 @@ msgstr "NEW BORROWER"
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 msgid "NEW CATEGORY"
 msgstr "NEW CATEGORY"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "NEW COMPANY"
+msgstr "NEW COMPANY"
 
 #: src/features/repairs/components/CompleteRepairDialog.tsx
 msgid "New condition"
@@ -3136,6 +3458,7 @@ msgstr "NEW LOAN"
 msgid "NEW LOCATION"
 msgstr "NEW LOCATION"
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/settings/SecurityPage.tsx
 msgid "New password"
 msgstr "New password"
@@ -3203,6 +3526,10 @@ msgstr "No category values for this range yet."
 msgid "No changes are waiting for review. New requests appear here."
 msgstr "No changes are waiting for review. New requests appear here."
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "No changes recorded yet."
+msgstr "No changes recorded yet."
+
 #: src/features/my-changes/MyChangesPage.tsx
 msgid "No changes yet"
 msgstr "No changes yet"
@@ -3210,6 +3537,10 @@ msgstr "No changes yet"
 #: src/features/taxonomy/components/ColorSwatchPicker.tsx
 msgid "No color"
 msgstr "No color"
+
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "NO COMPANIES YET"
+msgstr "NO COMPANIES YET"
 
 #: src/features/repairs/components/RepairsDrawer.tsx
 msgid "No completed repairs yet."
@@ -3243,6 +3574,10 @@ msgstr "no due date"
 msgid "No entries match these filters. Clear a filter or adjust your search."
 msgstr "No entries match these filters. Clear a filter or adjust your search."
 
+#: src/features/approvals/components/ChangePreview.tsx
+msgid "No field changes."
+msgstr "No field changes."
+
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 msgid "NO FILES"
@@ -3259,6 +3594,10 @@ msgstr "NO IMPORTS YET"
 #: src/features/loans/LoanFormPage.tsx
 msgid "No inventory entries yet — add one first."
 msgstr "No inventory entries yet — add one first."
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "No inventory stored directly here."
+msgstr "No inventory stored directly here."
 
 #: src/features/scan/ClaimPage.tsx
 #~ msgid "No item matches this code yet. Create one with the code attached."
@@ -3444,6 +3783,7 @@ msgstr "NOT LINKED"
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/maintenance/components/MaintenanceForm.tsx
 #: src/features/repairs/components/RepairRecordDialog.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "Notes"
 msgstr "Notes"
@@ -3522,6 +3862,10 @@ msgstr "NOTHING TO DECLUTTER"
 msgid "Nothing to export."
 msgstr "Nothing to export."
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "NOTHING TO PRINT"
+msgstr "NOTHING TO PRINT"
+
 #: src/features/settings/NotificationsPage.tsx
 msgid "Notification settings saved."
 msgstr "Notification settings saved."
@@ -3533,6 +3877,10 @@ msgstr "Notification settings saved."
 #: src/features/settings/SettingsLandingPage.tsx
 msgid "Notifications"
 msgstr "Notifications"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Notifications are blocked for this site."
+msgstr "Notifications are blocked for this site."
 
 #: src/features/settings/RegionalFormatsPage.tsx
 msgid "Number"
@@ -3550,6 +3898,10 @@ msgstr "OFFLINE"
 #: src/features/scan/CapturePage.tsx
 msgid "Offline — saved to the queue and synced later. Couldn't check whether this label is already registered."
 msgstr "Offline — saved to the queue and synced later. Couldn't check whether this label is already registered."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "On loan"
+msgstr "On loan"
 
 #. placeholder {0}: loan.borrower.name
 #: src/features/items/components/LoanPanels.tsx
@@ -3582,6 +3934,10 @@ msgstr "OPEN"
 #: src/features/items/components/PhotoTile.tsx
 msgid "Open {label}"
 msgstr "Open {label}"
+
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Open a location, container, or item and choose Print label."
+msgstr "Open a location, container, or item and choose Print label."
 
 #: src/features/repairs/components/RepairForm.tsx
 msgid "Optional — a follow-up maintenance reminder."
@@ -3713,6 +4069,10 @@ msgstr "Parent location"
 msgid "Password"
 msgstr "Password"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Password changed. Log in with your new password."
+msgstr "Password changed. Log in with your new password."
+
 #: src/features/auth/LoginPage.tsx
 msgid "Password is required."
 msgstr "Password is required."
@@ -3721,6 +4081,7 @@ msgstr "Password is required."
 msgid "Password updated."
 msgstr "Password updated."
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 #: src/features/settings/SecurityPage.tsx
 msgid "Passwords don't match."
@@ -3796,6 +4157,18 @@ msgstr "PHOTOS"
 msgid "Pick a different location or container."
 msgstr "Pick a different location or container."
 
+#: src/features/items/components/ItemRow.tsx
+msgid "Pin"
+msgstr "Pin"
+
+#: src/features/items/components/PinButton.tsx
+msgid "PIN"
+msgstr "PIN"
+
+#: src/features/items/components/PinnedItemsCard.tsx
+msgid "Pinned"
+msgstr "Pinned"
+
 #: src/components/layout/breadcrumbs.tsx
 #: src/components/layout/Sidebar.tsx
 msgid "Planning"
@@ -3808,6 +4181,10 @@ msgstr "PNG/JPG · max 5 MB"
 #: src/components/scan/ScanViewfinderOverlay.tsx
 msgid "Point the camera at a barcode or QR code."
 msgstr "Point the camera at a barcode or QR code."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Poor"
+msgstr "Poor"
 
 #: src/features/items/components/DuplicateWarningDialog.tsx
 msgid "POSSIBLE DUPLICATE"
@@ -3854,6 +4231,36 @@ msgstr "Price estimate"
 msgid "PRIMARY"
 msgstr "PRIMARY"
 
+#: src/features/labels/LabelPrintPage.tsx
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "PRINT"
+msgstr "PRINT"
+
+#: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "PRINT LABEL"
+msgstr "PRINT LABEL"
+
+#. placeholder {0}: c.name
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "Print label for {0}"
+msgstr "Print label for {0}"
+
+#: src/components/layout/breadcrumbs.tsx
+msgid "Print labels"
+msgstr "Print labels"
+
+#: src/features/labels/LabelPrintPage.tsx
+#: src/features/taxonomy/components/ContainersTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "PRINT LABELS"
+msgstr "PRINT LABELS"
+
+#. placeholder {0}: group.name
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "Print labels for {0}"
+msgstr "Print labels for {0}"
+
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 #: src/features/wishlist/components/WishlistTable.tsx
 msgid "Priority"
@@ -3882,8 +4289,29 @@ msgstr "Profile"
 msgid "Progress"
 msgstr "Progress"
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push needs the installed app. Reload the page and try again."
+msgstr "Push needs the installed app. Reload the page and try again."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications are not set up on this server."
+msgstr "Push notifications are not set up on this server."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications off."
+msgstr "Push notifications off."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications on this device"
+msgstr "Push notifications on this device"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications on."
+msgstr "Push notifications on."
+
 #: src/features/inventory/components/InventoryResults.tsx
 #: src/features/inventory/ExpiringPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Qty"
 msgstr "Qty"
 
@@ -4016,6 +4444,10 @@ msgstr "REPAIRS"
 msgid "REPAIRS — {itemName}"
 msgstr "REPAIRS — {itemName}"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Request a new link"
+msgstr "Request a new link"
+
 #: src/features/approvals/ApprovalsPage.tsx
 #: src/features/my-changes/MyChangesPage.tsx
 msgid "Requested"
@@ -4029,6 +4461,14 @@ msgstr "Requester"
 msgid "Required — every container lives in a location."
 msgstr "Required — every container lives in a location."
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Reserved"
+msgstr "Reserved"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Reset password"
+msgstr "Reset password"
+
 #: src/features/scan/ClaimPage.tsx
 msgid "Resolving code…"
 msgstr "Resolving code…"
@@ -4036,9 +4476,14 @@ msgstr "Resolving code…"
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/items/components/ItemRow.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "RESTORE"
 msgstr "RESTORE"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "RESTORED"
+msgstr "RESTORED"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "RESTRICTED"
@@ -4117,6 +4562,7 @@ msgstr "Retry"
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/repairs/components/AddAttachmentDialog.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "RETRY"
 msgstr "RETRY"
 
@@ -4138,9 +4584,9 @@ msgstr "RETURN LOAN?"
 msgid "Return the active loans before deleting this borrower."
 msgstr "Return the active loans before deleting this borrower."
 
-#: src/features/loans/LoansListPage.tsx
-#~ msgid "Returned"
-#~ msgstr "Returned"
+#: src/lib/entityLabels.ts
+msgid "Returned"
+msgstr "Returned"
 
 #: src/features/loans/components/ReturnLoanDialog.tsx
 msgid "Returned — moved to History."
@@ -4237,6 +4683,7 @@ msgstr "Save category"
 #: src/features/settings/ProfilePage.tsx
 #: src/features/settings/RegionalFormatsPage.tsx
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 #: src/features/taxonomy/components/LabelFormDialog.tsx
 #: src/features/taxonomy/components/LocationFormDialog.tsx
@@ -4248,6 +4695,10 @@ msgstr "Save changes"
 #: src/features/repairs/components/RepairForm.tsx
 msgid "SAVE CHANGES"
 msgstr "SAVE CHANGES"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "Save company"
+msgstr "Save company"
 
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 msgid "Save container"
@@ -4424,6 +4875,10 @@ msgstr "Select all rows"
 msgid "SELECTED"
 msgstr "SELECTED"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Send reset link"
+msgstr "Send reset link"
+
 #: src/lib/formError.ts
 msgid "Sent for approval — an admin will review it."
 msgstr "Sent for approval — an admin will review it."
@@ -4444,6 +4899,10 @@ msgstr "Session revoked."
 #: src/features/settings/SecurityPage.tsx
 msgid "Sessions"
 msgstr "Sessions"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Set new password"
+msgstr "Set new password"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Set password"
@@ -4522,6 +4981,10 @@ msgstr "Short code {code} is already used by {0}."
 msgid "Show archived items"
 msgstr "Show archived items"
 
+#: src/features/approvals/components/ApprovalRow.tsx
+msgid "Show change"
+msgstr "Show change"
+
 #: src/features/inventory/InventoryListPage.tsx
 #: src/features/items/ItemsListPage.tsx
 #~ msgid "shown"
@@ -4567,11 +5030,16 @@ msgstr "SKIP"
 msgid "Skip to content"
 msgstr "Skip to content"
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Skipped (no short code): {noCode}"
+msgstr "Skipped (no short code): {noCode}"
+
 #: src/features/items/components/PhotoUpload.tsx
 msgid "Skipped (possible duplicate)."
 msgstr "Skipped (possible duplicate)."
 
 #: src/features/analytics/components/OutOfStockTable.tsx
+#: src/features/items/components/ItemsResults.tsx
 #: src/features/items/components/SkuField.tsx
 msgid "SKU"
 msgstr "SKU"
@@ -4587,6 +5055,7 @@ msgstr "SKU can't be changed after an item is created."
 #: src/features/borrowers/BorrowerDetailPage.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Something went wrong. Try again."
 msgstr "Something went wrong. Try again."
 
@@ -4648,17 +5117,22 @@ msgstr "Stay"
 msgid "Stock"
 msgstr "Stock"
 
+#: src/features/inventory/InventoryListPage.tsx
 #: src/features/items/components/InventoryScopeTabs.tsx
 msgid "STOCK"
 msgstr "STOCK"
 
 #: src/features/inventory/InventoryListPage.tsx
-msgid "STOCK — {workspaceName}"
-msgstr "STOCK — {workspaceName}"
+#~ msgid "STOCK — {workspaceName}"
+#~ msgstr "STOCK — {workspaceName}"
 
 #: src/features/items/components/InventoryPanelStub.tsx
 msgid "Stock entries arrive in 7b."
 msgstr "Stock entries arrive in 7b."
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "Sub-locations"
+msgstr "Sub-locations"
 
 #: src/features/scan/ScanPage.tsx
 msgid "SWITCH TO MANUAL"
@@ -4777,6 +5251,10 @@ msgstr "This borrower hasn't returned anything yet."
 msgid "This borrower may have been deleted. Return to the borrowers list."
 msgstr "This borrower may have been deleted. Return to the borrowers list."
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "This browser does not support push notifications."
+msgstr "This browser does not support push notifications."
+
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "This can’t be undone."
 #~ msgstr "This can’t be undone."
@@ -4833,6 +5311,10 @@ msgstr "This item may have been deleted. Return to the items list."
 msgid "This loan is overdue."
 msgstr "This loan is overdue."
 
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "This location may have been deleted."
+msgstr "This location may have been deleted."
+
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 msgid "This maintenance schedule will be permanently removed."
 msgstr "This maintenance schedule will be permanently removed."
@@ -4852,6 +5334,10 @@ msgstr "This removes it from your wishlist. This can't be undone."
 #: src/features/repairs/components/RepairsDrawer.tsx
 msgid "This repair and its photos and files will be permanently removed."
 msgstr "This repair and its photos and files will be permanently removed."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "This reset link is invalid, used or expired."
+msgstr "This reset link is invalid, used or expired."
 
 #: src/components/layout/F1HelpDialog.tsx
 msgid "This route has no quick actions yet. Press F1 anytime for the full list."
@@ -4908,6 +5394,10 @@ msgstr "To location"
 #~ msgid "Toast: warning"
 #~ msgstr "Toast: warning"
 
+#: src/lib/utils/days.ts
+msgid "today"
+msgstr "today"
+
 #: src/features/items/components/PhotoTile.tsx
 msgid "Toggle {label}"
 msgstr "Toggle {label}"
@@ -4950,6 +5440,14 @@ msgstr "TRY AGAIN"
 msgid "Try again."
 msgstr "Try again."
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "Turn off push"
+msgstr "Turn off push"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Turn on push"
+msgstr "Turn on push"
+
 #: src/features/imports/components/ImportHistory.tsx
 msgid "Type"
 msgstr "Type"
@@ -4967,9 +5465,21 @@ msgstr "Type *"
 msgid "Type a category…"
 msgstr "Type a category…"
 
-#: src/features/items/ItemFormPage.tsx
-#~ msgid "Type a location…"
-#~ msgstr "Type a location…"
+#: src/features/inventory/components/InventoryWhereFields.tsx
+msgid "Type a location…"
+msgstr "Type a location…"
+
+#: src/features/loans/LoanFormPage.tsx
+msgid "Type a name…"
+msgstr "Type a name…"
+
+#: src/features/inventory/components/InventoryWhereFields.tsx
+msgid "Type an item name…"
+msgstr "Type an item name…"
+
+#: src/features/loans/LoanFormPage.tsx
+msgid "Type an item or location…"
+msgstr "Type an item or location…"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Type DELETE to confirm"
@@ -5010,6 +5520,10 @@ msgstr "Unlink {0}"
 msgid "Unlink {0}? You'll no longer be able to sign in with it."
 msgstr "Unlink {0}? You'll no longer be able to sign in with it."
 
+#: src/features/items/components/ItemRow.tsx
+msgid "Unpin"
+msgstr "Unpin"
+
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 msgid "Untitled"
@@ -5020,8 +5534,13 @@ msgid "UPDATE “{activeViewName}”"
 msgstr "UPDATE “{activeViewName}”"
 
 #: src/features/items/ItemDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Updated"
 msgstr "Updated"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "UPDATED"
+msgstr "UPDATED"
 
 #: src/features/items/components/DuplicateWarningDialog.tsx
 msgid "UPLOAD ANYWAY"
@@ -5038,6 +5557,10 @@ msgstr "uploading…"
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "URL"
 msgstr "URL"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Use 8 to 72 characters."
+msgstr "Use 8 to 72 characters."
 
 #: src/components/scan/UpcSuggestionBanner.tsx
 msgid "USE ALL"
@@ -5097,6 +5620,10 @@ msgstr "Warranty expires"
 msgid "We couldn't access the camera. Enter the code by hand instead."
 msgstr "We couldn't access the camera. Enter the code by hand instead."
 
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "Website"
+msgstr "Website"
+
 #: src/features/inventory/ExpiringPage.tsx
 msgid "When"
 msgstr "When"
@@ -5109,12 +5636,17 @@ msgstr "Window"
 #: src/components/layout/Sidebar.tsx
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/wishlist/components/WishlistTable.tsx
+#: src/lib/entityLabels.ts
 msgid "Wishlist"
 msgstr "Wishlist"
 
 #: src/features/wishlist/WishlistPage.tsx
-msgid "WISHLIST — {workspaceName}"
-msgstr "WISHLIST — {workspaceName}"
+msgid "WISHLIST"
+msgstr "WISHLIST"
+
+#: src/features/wishlist/WishlistPage.tsx
+#~ msgid "WISHLIST — {workspaceName}"
+#~ msgstr "WISHLIST — {workspaceName}"
 
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "Wishlist item saved."
@@ -5129,17 +5661,6 @@ msgstr "Wishlist item saved."
 #~ msgstr "With hint"
 
 #: src/components/layout/WorkspaceSwitcher.tsx
-#: src/features/approvals/ApprovalsPage.tsx
-#: src/features/borrowers/BorrowersListPage.tsx
-#: src/features/declutter/DeclutterPage.tsx
-#: src/features/imports/ImportsPage.tsx
-#: src/features/inventory/InventoryListPage.tsx
-#: src/features/items/ItemsListPage.tsx
-#: src/features/loans/LoansListPage.tsx
-#: src/features/maintenance/MaintenanceDuePage.tsx
-#: src/features/my-changes/MyChangesPage.tsx
-#: src/features/taxonomy/TaxonomyPage.tsx
-#: src/features/wishlist/WishlistPage.tsx
 msgid "Workspace"
 msgstr "Workspace"
 
