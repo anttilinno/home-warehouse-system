@@ -46,6 +46,7 @@ describe("INVALIDATION_MAP", () => {
 
   it.each([
     ["label", [["labels"]]],
+    ["company", [["companies"]]],
     ["repairlog", [["repairs"]]],
     ["repair_photo", [["repairs"]]],
     ["repairattachment", [["repairs"]]],

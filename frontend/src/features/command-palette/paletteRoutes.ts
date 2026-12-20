@@ -28,6 +28,7 @@ export const paletteRoutes: PaletteRoute[] = [
   { to: "/taxonomy?tab=locations", label: msg`Locations` },
   { to: "/taxonomy?tab=containers", label: msg`Containers` },
   { to: "/taxonomy?tab=categories", label: msg`Categories` },
+  { to: "/taxonomy?tab=companies", label: msg`Companies` },
   { to: "/loans", label: msg`Loans` },
   { to: "/borrowers", label: msg`Borrowers` },
   { to: "/scan", label: msg`Scan` },
