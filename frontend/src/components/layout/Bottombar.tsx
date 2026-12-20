@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useShortcutsContext } from "@/components/shortcuts";
 import { useModalStack } from "@/components/modal";
 import { Window } from "@/components/retro";
@@ -38,6 +38,7 @@ const OVERFLOW_THRESHOLD = 6;
  * Desktop-only via `hidden md:flex` (D-06); the FAB is the <768px counterpart.
  */
 export function Bottombar({ onOpenHelp, onBack }: Readonly<BottombarProps>) {
+  const { t } = useLingui();
   const { shortcuts } = useShortcutsContext();
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -56,10 +57,10 @@ export function Bottombar({ onOpenHelp, onBack }: Readonly<BottombarProps>) {
     >
       {/* F1/ESC lead: they are the same on every route, so the left edge stays
           put while the route chips after them change. */}
-      <ShortcutChip shortcutKey="F1" label="Help" onActivate={onOpenHelp} />
+      <ShortcutChip shortcutKey="F1" label={t`Help`} onActivate={onOpenHelp} />
       <ShortcutChip
         shortcutKey="ESC"
-        label="Back"
+        label={t`Back`}
         onActivate={() => onBack?.()}
       />
 

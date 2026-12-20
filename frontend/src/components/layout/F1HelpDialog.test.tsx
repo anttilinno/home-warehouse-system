@@ -123,7 +123,8 @@ describe("F1HelpDialog", () => {
     await user.keyboard("{F1}");
     const dialog = screen.getByRole("dialog");
     for (const key of ["⌘K / Ctrl+K", "F2", "F1", "?", "ESC"]) {
-      expect(within(dialog).getAllByText(key).length).toBeGreaterThan(0);
+      // Exactly once: the keycap, not the key repeated as a chip label.
+      expect(within(dialog).getAllByText(key)).toHaveLength(1);
     }
     expect(within(dialog).getAllByText("Command palette")).toHaveLength(2);
     expect(within(dialog).getAllByText("Toggle this help")).toHaveLength(2);

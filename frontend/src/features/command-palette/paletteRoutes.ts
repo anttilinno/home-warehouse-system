@@ -31,6 +31,7 @@ export const paletteRoutes: PaletteRoute[] = [
   { to: "/loans", label: msg`Loans` },
   { to: "/borrowers", label: msg`Borrowers` },
   { to: "/scan", label: msg`Scan` },
+  { to: "/capture", label: msg`Capture` },
   { to: "/approvals", label: msg`Approvals` },
   { to: "/my-changes", label: msg`My Changes` },
   { to: "/wishlist", label: msg`Wishlist` },

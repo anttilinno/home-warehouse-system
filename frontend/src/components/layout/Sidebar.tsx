@@ -1,6 +1,12 @@
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { NavLink, useLocation } from "react-router";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { DashboardStats, User } from "@/lib/types";
 import { PixelIcon, type PixelIconName, Window } from "@/components/retro";
 import { SidebarUserMenu } from "./SidebarUserMenu";
@@ -14,12 +20,20 @@ import { SidebarUserMenu } from "./SidebarUserMenu";
 // off an ancestor `[data-collapsed]` and hides the `.nav-label` / `.nav-count`
 // hooks, leaving the glyph cell (+ a badge dot for counted items).
 
+// Rail mode (collapsed to the 60px glyph column): the labels are visually
+// hidden (globals.css), so links + group headers surface them as a hover
+// tooltip. Expanded mode shows the text, where a tooltip would be noise.
+const RailContext = createContext(false);
+
 interface NavItemProps {
   icon: PixelIconName;
-  label: ReactNode;
+  /** Plain string: it doubles as the rail-mode tooltip. */
+  label: string;
   count?: number;
   /** Route path. Every nav destination is built, so this is required. */
   to: string;
+  /** Extra route prefixes that also mark this item active (tabs of one area). */
+  alsoActive?: string[];
 }
 
 // Shared base layout; `relative` anchors the rail-mode badge dot. Desktop keeps
@@ -60,7 +74,18 @@ function NavBody({ icon, label, count }: Readonly<Omit<NavItemProps, "to">>) {
 const NAV_ACTIVE = `${NAV_BASE} border border-border-ink bg-selection-fill shadow-hard-ink [&_.nav-count]:text-fg-ink`;
 const NAV_INACTIVE = `${NAV_BASE} border border-transparent text-fg-ink hover:border-border-ink hover:bg-bg-panel-2 active:bg-bg-pressed`;
 
-function NavItem({ icon, label, count, to }: Readonly<NavItemProps>) {
+function NavItem({
+  icon,
+  label,
+  count,
+  to,
+  alsoActive,
+}: Readonly<NavItemProps>) {
+  const rail = useContext(RailContext);
+  const { pathname } = useLocation();
+  const extraActive = !!alsoActive?.some(
+    (r) => pathname === r || pathname.startsWith(`${r}/`),
+  );
   // Every nav destination is a distinct pathname now (Organize collapsed the
   // three /taxonomy ?tab links into one prefix match), so a plain NavLink —
   // which prefix-matches the pathname and ignores the query — is all we need.
@@ -68,7 +93,10 @@ function NavItem({ icon, label, count, to }: Readonly<NavItemProps>) {
     <NavLink
       to={to}
       end={to === "/"}
-      className={({ isActive }) => (isActive ? NAV_ACTIVE : NAV_INACTIVE)}
+      title={rail ? label : undefined}
+      className={({ isActive }) =>
+        isActive || extraActive ? NAV_ACTIVE : NAV_INACTIVE
+      }
     >
       <NavBody icon={icon} label={label} count={count} />
     </NavLink>
@@ -102,7 +130,7 @@ function writeGroupOpen(key: string, open: boolean) {
 interface NavGroupProps {
   /** Stable id for the localStorage open/closed record + aria-controls target. */
   groupKey: string;
-  title: ReactNode;
+  title: string;
   /** Fallback open state when nothing is persisted. */
   defaultOpen?: boolean;
   /** Route prefixes that live in this group; a match forces it open (active-row
@@ -122,6 +150,7 @@ function NavGroup({
   collapsedBadge,
   children,
 }: Readonly<NavGroupProps>) {
+  const rail = useContext(RailContext);
   const { pathname } = useLocation();
   const activeInside = !!routes?.some(
     (r) => pathname === r || pathname.startsWith(`${r}/`),
@@ -150,6 +179,7 @@ function NavGroup({
           onClick={toggle}
           aria-expanded={open}
           aria-controls={listId}
+          title={rail ? title : undefined}
           className="relative flex w-full items-center gap-sp-2 before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-[''] border-b border-dotted border-fg-faint pb-[3px] max-md:py-sp-3 text-10 font-bold uppercase tracking-14 text-fg-muted hover:text-fg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-2"
         >
           <span
@@ -215,6 +245,7 @@ export function Sidebar({
   onToggleCollapse,
   onLogout,
 }: Readonly<SidebarProps>) {
+  const { t } = useLingui();
   return (
     <Window
       title={<Trans>Navigator</Trans>}
@@ -227,116 +258,109 @@ export function Sidebar({
         ) : undefined
       }
     >
-      <nav aria-label="Primary">
-        <NavGroup
-          groupKey="overview"
-          title={<Trans>Overview</Trans>}
-          routes={["/", "/analytics", "/scan", "/capture"]}
-        >
-          <NavItem icon="app-windows" label={<Trans>Dashboard</Trans>} to="/" />
-          <NavItem
-            icon="chart-bar-big"
-            label={<Trans>Analytics</Trans>}
-            to="/analytics"
-          />
-          {/* Scan promoted to Overview — it is the primary capture action. */}
-          <NavItem icon="camera" label={<Trans>Scan</Trans>} to="/scan" />
-        </NavGroup>
-        <NavGroup
-          groupKey="inventory"
-          title={<Trans>Inventory</Trans>}
-          routes={["/items", "/inventory", "/taxonomy", "/loans", "/borrowers"]}
-        >
-          {/* Zero counts render no badge (0 is noise) — same `|| undefined`
+      <RailContext.Provider value={collapsed}>
+        <nav aria-label="Primary">
+          <NavGroup
+            groupKey="overview"
+            title={t`Overview`}
+            routes={["/", "/analytics", "/scan", "/capture"]}
+          >
+            <NavItem icon="app-windows" label={t`Dashboard`} to="/" />
+            <NavItem
+              icon="chart-bar-big"
+              label={t`Analytics`}
+              to="/analytics"
+            />
+            {/* Scan promoted to Overview — it is the primary capture action. */}
+            <NavItem icon="camera" label={t`Scan`} to="/scan" />
+            {/* Rapid-capture loop (scan → photo → save → next). */}
+            <NavItem icon="zap" label={t`Capture`} to="/capture" />
+          </NavGroup>
+          <NavGroup
+            groupKey="inventory"
+            title={t`Inventory`}
+            routes={[
+              "/items",
+              "/inventory",
+              "/taxonomy",
+              "/loans",
+              "/borrowers",
+            ]}
+          >
+            {/* Zero counts render no badge (0 is noise) — same `|| undefined`
               convention the Approvals count already used. */}
-          <NavItem
-            icon="archive"
-            label={<Trans>Items</Trans>}
-            count={stats?.total_items || undefined}
-            to="/items"
-          />
-          {/* Organize folds the three /taxonomy tabs (Locations / Containers /
+            <NavItem
+              icon="archive"
+              label={t`Items`}
+              count={stats?.total_items || undefined}
+              to="/items"
+              // Stock + Expiring are tabs of the Items area (TabBar agrees).
+              alsoActive={["/inventory"]}
+            />
+            {/* Organize folds the three /taxonomy tabs (Locations / Containers /
               Categories) into one entry — they are already tabs of one page.
               No count: the sum is not actionable. The palette keeps the three
               direct-jump entries. */}
-          <NavItem
-            icon="map-pin"
-            label={<Trans>Organize</Trans>}
-            to="/taxonomy"
-          />
-          <NavItem
-            icon="download"
-            label={<Trans>Loans</Trans>}
-            count={stats?.active_loans || undefined}
-            to="/loans"
-          />
-          <NavItem
-            icon="users"
-            label={<Trans>Borrowers</Trans>}
-            count={stats?.total_borrowers || undefined}
-            to="/borrowers"
-          />
-        </NavGroup>
-        <NavGroup
-          groupKey="planning"
-          title={<Trans>Planning</Trans>}
-          defaultOpen={false}
-          routes={["/maintenance", "/wishlist", "/declutter"]}
-        >
-          {/* Label honest to the only maintenance surface (/maintenance/due —
+            <NavItem icon="map-pin" label={t`Organize`} to="/taxonomy" />
+            <NavItem
+              icon="download"
+              label={t`Loans`}
+              count={stats?.active_loans || undefined}
+              to="/loans"
+            />
+            <NavItem
+              icon="users"
+              label={t`Borrowers`}
+              count={stats?.total_borrowers || undefined}
+              to="/borrowers"
+            />
+          </NavGroup>
+          <NavGroup
+            groupKey="planning"
+            title={t`Planning`}
+            defaultOpen={false}
+            routes={["/maintenance", "/wishlist", "/declutter"]}
+          >
+            {/* Label honest to the only maintenance surface (/maintenance/due —
               there is no /maintenance index). */}
-          <NavItem
-            icon="clock"
-            label={<Trans>Due Maintenance</Trans>}
-            to="/maintenance/due"
-          />
-          <NavItem
-            icon="heart"
-            label={<Trans>Wishlist</Trans>}
-            to="/wishlist"
-          />
-          <NavItem
-            icon="trash"
-            label={<Trans>Declutter</Trans>}
-            to="/declutter"
-          />
-        </NavGroup>
-        <NavGroup
-          groupKey="system"
-          title={<Trans>System</Trans>}
-          defaultOpen={false}
-          routes={["/approvals", "/my-changes", "/imports", "/settings"]}
-          // Pending approvals must stay visible even when System is collapsed.
-          collapsedBadge={
-            pendingApprovals ? (
-              <span className="font-mono text-10 leading-none tabular-nums border border-border-ink bg-selection-fill px-[3px] py-px text-fg-ink">
-                {pendingApprovals}
-              </span>
-            ) : undefined
-          }
-        >
-          {/* Phase 14 System pages (14-08 wiring). Distinct retro glyphs;
+            <NavItem
+              icon="clock"
+              label={t`Due Maintenance`}
+              to="/maintenance/due"
+            />
+            <NavItem icon="heart" label={t`Wishlist`} to="/wishlist" />
+            <NavItem icon="trash" label={t`Declutter`} to="/declutter" />
+          </NavGroup>
+          <NavGroup
+            groupKey="system"
+            title={t`System`}
+            defaultOpen={false}
+            routes={["/approvals", "/my-changes", "/imports", "/settings"]}
+            // Pending approvals must stay visible even when System is collapsed.
+            collapsedBadge={
+              pendingApprovals ? (
+                <span className="font-mono text-10 leading-none tabular-nums border border-border-ink bg-selection-fill px-[3px] py-px text-fg-ink">
+                  {pendingApprovals}
+                </span>
+              ) : undefined
+            }
+          >
+            {/* Phase 14 System pages (14-08 wiring). Distinct retro glyphs;
               all labels via <Trans>. The Approvals count is threaded in from
               AppShell (shared cache) — no query is added here. `|| undefined`
               hides the badge when nothing is pending (0 is noise). */}
-          <NavItem
-            icon="check"
-            label={<Trans>Approvals</Trans>}
-            count={pendingApprovals || undefined}
-            to="/approvals"
-          />
-          <NavItem
-            icon="bulletlist"
-            label={<Trans>My Changes</Trans>}
-            to="/my-changes"
-          />
-          <NavItem
-            icon="settings-2"
-            label={<Trans>Settings</Trans>}
-            to="/settings"
-          />
-        </NavGroup>
-      </nav>
+            <NavItem
+              icon="check"
+              label={t`Approvals`}
+              count={pendingApprovals || undefined}
+              to="/approvals"
+            />
+            <NavItem icon="bulletlist" label={t`My Changes`} to="/my-changes" />
+            <NavItem icon="upload" label={t`Imports`} to="/imports" />
+            <NavItem icon="settings-2" label={t`Settings`} to="/settings" />
+          </NavGroup>
+        </nav>
+      </RailContext.Provider>
       {user && onLogout && <SidebarUserMenu user={user} onLogout={onLogout} />}
     </Window>
   );

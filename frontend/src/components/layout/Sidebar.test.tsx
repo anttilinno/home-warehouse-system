@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { ModalStackProvider } from "@/components/modal";
 import { I18nProvider } from "@lingui/react";
 import { i18n } from "@/lib/i18n";
 import { Sidebar } from "./Sidebar";
@@ -15,7 +16,9 @@ function renderSidebar(
 ) {
   return render(
     <I18nProvider i18n={i18n}>
-      <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+      <ModalStackProvider>
+        <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+      </ModalStackProvider>
     </I18nProvider>,
   );
 }
@@ -263,5 +266,81 @@ describe("Sidebar", () => {
     expect(
       screen.getByRole("button", { name: /system.*3|3.*system/i }),
     ).toBeInTheDocument();
+  });
+
+  it("rail mode gives links + group headers a hover tooltip; expanded mode does not", () => {
+    const { unmount } = renderSidebar(
+      <Sidebar stats={stats} user={user} collapsed />,
+    );
+    expect(screen.getByRole("link", { name: /dashboard/i })).toHaveAttribute(
+      "title",
+      "Dashboard",
+    );
+    expect(screen.getByRole("button", { name: /^overview$/i })).toHaveAttribute(
+      "title",
+      "Overview",
+    );
+    unmount();
+    renderSidebar(<Sidebar stats={stats} user={user} />);
+    expect(
+      screen.getByRole("link", { name: /dashboard/i }),
+    ).not.toHaveAttribute("title");
+  });
+
+  it("links Capture (Overview) and Imports (System)", async () => {
+    renderSidebar(<Sidebar stats={stats} user={user} />);
+    expect(screen.getByRole("link", { name: /capture/i })).toHaveAttribute(
+      "href",
+      "/capture",
+    );
+    await expandGroup(/^system$/i);
+    expect(screen.getByRole("link", { name: /imports/i })).toHaveAttribute(
+      "href",
+      "/imports",
+    );
+  });
+
+  it.each(["/inventory", "/inventory/expiring"])(
+    "marks Items active on %s (a tab of the Items area)",
+    (route) => {
+      renderSidebar(<Sidebar stats={stats} user={user} />, { route });
+      expect(screen.getByRole("link", { name: /^items/i }).className).toContain(
+        "bg-selection-fill",
+      );
+    },
+  );
+
+  it("ESC closes the user menu without the shell's ESC=back firing", async () => {
+    // Stand-in for AppShell's bubble-phase ESC=history-back listener.
+    const back = vi.fn();
+    const onBack = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) back();
+    };
+    document.addEventListener("keydown", onBack);
+    function Where() {
+      return <span data-testid="where">{useLocation().pathname}</span>;
+    }
+    renderSidebar(
+      <Routes>
+        <Route
+          path="*"
+          element={
+            <>
+              <Sidebar stats={stats} user={user} onLogout={vi.fn()} />
+              <Where />
+            </>
+          }
+        />
+      </Routes>,
+      { route: "/items" },
+    );
+    const trigger = screen.getByTestId("sidebar-user-menu");
+    await userEvent.click(trigger);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(back).not.toHaveBeenCalled();
+    expect(trigger).toHaveFocus();
+    document.removeEventListener("keydown", onBack);
   });
 });

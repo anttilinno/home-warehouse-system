@@ -219,11 +219,18 @@ body {
   .app-shell[data-collapsed="true"] {
     --sidebar-w: 60px;
   }
-  /* Rail mode hides the nav text hooks (Plan 04 .nav-label / .nav-count) and
-     reveals the badge-dot signal, leaving the glyph cell centered. */
+  /* Rail mode VISUALLY hides the nav text hooks (Plan 04 .nav-label /
+     .nav-count) and reveals the badge-dot signal, leaving the glyph cell
+     centered. Visually-hidden, not display:none: the text stays the links' and
+     group headers' accessible name (sighted users get a title tooltip). */
   .app-shell[data-collapsed="true"] .nav-label,
   .app-shell[data-collapsed="true"] .nav-count {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .app-shell[data-collapsed="true"] .nav-badge-dot {
     display: block;
