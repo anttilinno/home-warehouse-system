@@ -6,6 +6,8 @@ import { itemsApi } from "@/lib/api/items";
 import { inventoryApi } from "@/lib/api/inventory";
 import { borrowersApi } from "@/lib/api/borrowers";
 import type { Inventory } from "@/lib/types";
+import { i18n } from "@lingui/core";
+import { CONDITION_LABEL } from "@/features/inventory/inventoryEnums";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import type { RetroComboboxOption } from "@/components/retro";
 
@@ -54,11 +56,12 @@ const SEARCH: Record<
   borrowers: borrowersApi.search,
 };
 
-/** An inventory entry as a picker label: item, where it is, how many — two
- *  entries of the same item stay distinguishable. */
+/** An inventory entry as a picker label: item, where it is, how many, what
+ *  shape — so two entries of the same item stay distinguishable. */
 export function inventoryEntryLabel(e: Inventory): string {
   const where = e.location_name ? ` — ${e.location_name}` : "";
-  return `${e.item_name ?? e.item_id}${where} · qty ${e.quantity}`;
+  const condition = i18n._(CONDITION_LABEL[e.condition]);
+  return `${e.item_name ?? e.item_id}${where} · qty ${e.quantity} · ${condition}`;
 }
 
 export interface UseTaxonomySearchResult {

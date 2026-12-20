@@ -226,6 +226,10 @@ describe("LoanFormPage", () => {
     expect(
       await screen.findAllByRole("option", { name: /cordless drill/i }),
     ).toHaveLength(2);
+    // Same item: the condition (and location, when joined) tells entries apart.
+    expect(
+      screen.getByRole("option", { name: /cordless drill · qty 1 · fair/i }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("combobox", { name: /borrower/i }));
     expect(
       await screen.findByRole("option", { name: /alex/i }),
