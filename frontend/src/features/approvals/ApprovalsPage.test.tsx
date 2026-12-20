@@ -66,7 +66,7 @@ function ShortcutProbe() {
   return null;
 }
 
-function listHandler(rows: ReturnType<typeof row>[]) {
+function listHandler(rows: object[]) {
   return http.get("/api/workspaces/:ws/pending-changes", () =>
     HttpResponse.json({ changes: rows, total: rows.length }),
   );
@@ -117,6 +117,77 @@ describe("ApprovalsPage", () => {
     expect(screen.getByText("alex@test.local")).toBeInTheDocument();
     // entity + action columns
     expect(screen.getAllByText(/item/i).length).toBeGreaterThan(0);
+  });
+
+  it("shows the entity name, falling back to a short id when none resolved", async () => {
+    server.use(
+      listHandler([
+        { ...row("pc-1", "Alex"), entity_name: "Cordless drill" },
+        row("pc-2", "Sam"),
+      ]),
+    );
+    renderPage();
+
+    const named = (await screen.findByText("Alex")).closest("tr")!;
+    expect(within(named).getByText("Cordless drill")).toBeInTheDocument();
+    expect(within(named).getByText("Item")).toBeInTheDocument();
+    const unnamed = screen.getByText("Sam").closest("tr")!;
+    expect(within(unnamed).getByText("item-pc-…")).toBeInTheDocument();
+  });
+
+  it("expands a preview of the change (old → new) without selecting the row", async () => {
+    server.use(
+      listHandler([
+        {
+          ...row("pc-1", "Alex"),
+          payload: { name: "Drill v2", brand: "Bosch" },
+        },
+      ]),
+      http.get("/api/workspaces/:ws/items/:id", () =>
+        HttpResponse.json({ name: "Drill", brand: "Bosch" }),
+      ),
+    );
+    renderPage();
+
+    const r1 = (await screen.findByText("Alex")).closest("tr")!;
+    const toggle = within(r1).getByRole("button", { name: "Show change" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(r1).toHaveAttribute("aria-selected", "false");
+    // Changed field: current value struck through, then the new one.
+    expect(await screen.findByText("Drill")).toHaveClass("line-through");
+    expect(screen.getByText("Drill v2")).toBeInTheDocument();
+    // Unchanged field: just its value, no old → new pair.
+    expect(screen.getByText("Bosch")).not.toHaveClass("line-through");
+
+    await userEvent.click(toggle);
+    expect(screen.queryByText("Drill v2")).toBeNull();
+  });
+
+  it("previews a create's payload fields without reading a current entity", async () => {
+    server.use(
+      listHandler([
+        {
+          ...row("pc-1", "Alex"),
+          action: "create",
+          entity_id: null,
+          method: "POST",
+          path: "/items",
+          payload: { name: "New drill", sku: "D-1" },
+        },
+      ]),
+    );
+    renderPage();
+
+    const r1 = (await screen.findByText("Alex")).closest("tr")!;
+    await userEvent.click(
+      within(r1).getByRole("button", { name: "Show change" }),
+    );
+    expect(screen.getByText("sku")).toBeInTheDocument();
+    expect(screen.getByText("D-1")).toBeInTheDocument();
+    expect(screen.getByText("New drill")).toBeInTheDocument();
   });
 
   it("Shift+Click selects a contiguous range and the BulkActionBar shows the count", async () => {

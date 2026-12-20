@@ -163,6 +163,22 @@ func (r *PendingChangeRepository) FindByWorkspace(ctx context.Context, workspace
 	return changes, nil
 }
 
+// EntityNames resolves each change's display name in one query; see
+// ListPendingChangeEntityNames. Changes with no resolvable name are omitted.
+func (r *PendingChangeRepository) EntityNames(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	rows, err := r.q(ctx).ListPendingChangeEntityNames(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	names := make(map[uuid.UUID]string, len(rows))
+	for _, row := range rows {
+		if row.EntityName != "" {
+			names[row.ID] = row.EntityName
+		}
+	}
+	return names, nil
+}
+
 // FindByRequester retrieves all pending changes submitted by a specific user, optionally filtered by status.
 // If status is nil, returns changes in all statuses.
 // If status is provided, returns only changes matching that status.

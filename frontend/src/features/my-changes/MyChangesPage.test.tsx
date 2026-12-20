@@ -41,6 +41,7 @@ const CHANGE = {
   id: "chg-1",
   entity_type: "item",
   entity_id: "it-12345678",
+  entity_name: "Cordless drill",
   action: "update" as const,
   method: "PATCH",
   path: "/items/it-12345678",
@@ -83,9 +84,9 @@ describe("MyChangesPage", () => {
     );
     renderPage();
 
-    // The entity_type renders in the row.
-    expect(await screen.findByText(/item/i)).toBeInTheDocument();
-    const row = screen.getByText("item").closest("tr")!;
+    // The translated entity type + resolved name render in the row.
+    const row = (await screen.findByText("Cordless drill")).closest("tr")!;
+    expect(within(row).getByText("Item")).toBeInTheDocument();
     // action-derived badge + status-derived badge both render.
     expect(within(row).getByText(/update/i)).toBeInTheDocument();
     expect(within(row).getByText(/pending/i)).toBeInTheDocument();
