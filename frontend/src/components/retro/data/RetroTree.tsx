@@ -354,7 +354,7 @@ export function RetroTree({
               {/* Short code — muted mono, pinned to the RIGHT edge (ml-auto)
                   instead of sitting right after the name with a dead gap. */}
               {node.shortCode && (
-                <span className="ml-auto shrink-0 pl-sp-2 font-mono text-11 text-fg-faint">
+                <span className="ml-auto shrink-0 pl-sp-2 font-mono text-11 text-fg-muted">
                   {node.shortCode}
                 </span>
               )}

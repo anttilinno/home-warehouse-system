@@ -219,7 +219,7 @@ export function ContainersTab() {
                             {c.name}
                           </span>
                           {c.short_code && (
-                            <span className="ml-sp-2 font-mono text-11 text-fg-faint">
+                            <span className="ml-sp-2 font-mono text-11 text-fg-muted">
                               {c.short_code}
                             </span>
                           )}
