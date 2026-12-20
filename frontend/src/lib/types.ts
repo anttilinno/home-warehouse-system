@@ -315,6 +315,11 @@ export interface Inventory {
   is_archived: boolean;
   created_at: string;
   updated_at: string;
+  // Display names joined server-side — ONLY on GET /inventory list rows.
+  item_name?: string;
+  item_sku?: string;
+  location_name?: string;
+  container_name?: string;
 }
 
 // ONLY the top-level GET /inventory carries the full envelope. The scoped reads

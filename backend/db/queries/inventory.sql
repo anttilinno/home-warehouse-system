@@ -48,20 +48,32 @@ SET is_archived = false, updated_at = now()
 WHERE id = $1 AND workspace_id = $2;
 
 -- name: ListInventory :many
-SELECT * FROM warehouse.inventory
-WHERE workspace_id = $1
+-- The Stock list: each entry carries its item/location/container names so the
+-- client needs no per-page name joins. `patterns` is an AND set of ILIKE
+-- patterns (%term%) over item name + sku + location name; empty = no filter.
+SELECT sqlc.embed(i), it.name AS item_name, it.sku AS item_sku,
+       l.name AS location_name, c.name AS container_name
+FROM warehouse.inventory i
+JOIN warehouse.items it ON it.id = i.item_id
+JOIN warehouse.locations l ON l.id = i.location_id
+LEFT JOIN warehouse.containers c ON c.id = i.container_id
+WHERE i.workspace_id = $1
   AND (sqlc.narg('archived')::bool IS NULL
        OR sqlc.narg('archived')::bool = true
-       OR is_archived = false)
-ORDER BY created_at DESC
+       OR i.is_archived = false)
+  AND (it.name || ' ' || it.sku || ' ' || l.name) ILIKE ALL (sqlc.arg('patterns')::text[])
+ORDER BY i.created_at DESC
 LIMIT $2 OFFSET $3;
 
 -- name: CountInventory :one
-SELECT COUNT(*) FROM warehouse.inventory
-WHERE workspace_id = $1
+SELECT COUNT(*) FROM warehouse.inventory i
+JOIN warehouse.items it ON it.id = i.item_id
+JOIN warehouse.locations l ON l.id = i.location_id
+WHERE i.workspace_id = $1
   AND (sqlc.narg('archived')::bool IS NULL
        OR sqlc.narg('archived')::bool = true
-       OR is_archived = false);
+       OR i.is_archived = false)
+  AND (it.name || ' ' || it.sku || ' ' || l.name) ILIKE ALL (sqlc.arg('patterns')::text[]);
 
 -- name: ListInventoryByItem :many
 SELECT * FROM warehouse.inventory
@@ -89,16 +101,6 @@ JOIN warehouse.items it ON i.item_id = it.id
 JOIN warehouse.locations l ON i.location_id = l.id
 LEFT JOIN warehouse.containers c ON i.container_id = c.id
 WHERE i.id = $1 AND i.workspace_id = $2;
-
--- name: ListInventoryWithDetails :many
-SELECT i.*, it.name as item_name, it.sku, l.name as location_name, c.name as container_name
-FROM warehouse.inventory i
-JOIN warehouse.items it ON i.item_id = it.id
-JOIN warehouse.locations l ON i.location_id = l.id
-LEFT JOIN warehouse.containers c ON i.container_id = c.id
-WHERE i.workspace_id = $1 AND i.is_archived = false
-ORDER BY it.name
-LIMIT $2 OFFSET $3;
 
 -- name: GetTotalQuantityByItem :one
 SELECT COALESCE(SUM(quantity), 0)::int as total

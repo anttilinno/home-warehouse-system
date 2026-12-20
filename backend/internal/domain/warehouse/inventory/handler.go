@@ -105,14 +105,18 @@ func listInventory(svc ServiceInterface) func(context.Context, *ListInventoryInp
 		}
 
 		pagination := shared.Pagination{Page: input.Page, PageSize: input.Limit}
-		inventories, total, err := svc.List(ctx, workspaceID, pagination, input.Archived)
+		inventories, total, err := svc.List(ctx, workspaceID, pagination, input.Archived, input.Q)
 		if err != nil {
 			return nil, huma.Error500InternalServerError(msgFailedToListInventory)
 		}
 
 		responses := make([]InventoryResponse, len(inventories))
 		for i, inv := range inventories {
-			responses[i] = toInventoryResponse(inv)
+			responses[i] = toInventoryResponse(inv.Inventory)
+			responses[i].ItemName = inv.ItemName
+			responses[i].ItemSKU = inv.ItemSKU
+			responses[i].LocationName = inv.LocationName
+			responses[i].ContainerName = inv.ContainerName
 		}
 
 		return &ListInventoryOutput{
@@ -491,6 +495,7 @@ type ListInventoryInput struct {
 	Limit       int    `query:"limit" default:"50" minimum:"1" maximum:"100"`
 	ContainerID string `query:"container_id,omitempty" doc:"Optional: narrow results to inventory in a specific container (UUID)"`
 	Archived    bool   `query:"archived" default:"false" doc:"When true, include archived inventory in the list"`
+	Q           string `query:"q,omitempty" maxLength:"200" doc:"Optional search: whitespace-separated terms that must all appear (case-insensitive substring) in the item name, SKU or location name"`
 }
 
 type GetInventoryInput struct {
@@ -618,6 +623,11 @@ type InventoryResponse struct {
 	IsArchived      bool       `json:"is_archived"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
+	// Display names, populated only by the GET /inventory list (joined there).
+	ItemName      string  `json:"item_name,omitempty" doc:"Item name (list endpoint only)"`
+	ItemSKU       string  `json:"item_sku,omitempty" doc:"Item SKU (list endpoint only)"`
+	LocationName  string  `json:"location_name,omitempty" doc:"Location name (list endpoint only)"`
+	ContainerName *string `json:"container_name,omitempty" doc:"Container name (list endpoint only)"`
 }
 
 // Types for the expiring inventory endpoint.

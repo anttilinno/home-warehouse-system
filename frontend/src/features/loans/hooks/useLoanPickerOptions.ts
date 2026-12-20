@@ -13,9 +13,9 @@ import { useWorkspace } from "@/features/workspace/useWorkspace";
 // handlers reject limit > 100, so both reads request EXACTLY 100.
 //
 // The inventory picker VALUE is the inventory ENTRY id (override 1 / Pitfall 1 —
-// a loan posts inventory_id, never item_id). The LABEL resolves the owning
-// item's name (joined from an items?limit=100 read, mirroring InventoryListPage)
-// plus a qty/condition disambiguator. The optional `itemIdFilter` arg narrows
+// a loan posts inventory_id, never item_id). The LABEL is the owning item's
+// name (server-joined `item_name` on the list rows) plus a qty/condition
+// disambiguator. The optional `itemIdFilter` arg narrows
 // the inventory options to entries whose item_id === itemIdFilter — the
 // ?itemId= deep-link PRE-FILTERS the picker; it does NOT preselect/lock an item
 // (override 1 / Pitfall 6).
@@ -34,10 +34,6 @@ export interface InventoryLoanOption extends LoanPickerOption {
 interface BorrowerRow {
   id: string;
   name?: string;
-}
-interface ItemRow {
-  id: string;
-  name: string;
 }
 
 const LIMIT = 100;
@@ -60,17 +56,6 @@ export function useLoanPickerOptions(itemIdFilter?: string): LoanPickerOptions {
     enabled,
   });
 
-  // Item-name join (mirrors InventoryListPage) — the inventory entry carries no
-  // embedded name, so resolve it from a limit=100 items read.
-  const itemsQuery = useQuery({
-    queryKey: ["items", wsId as string, { limit: LIMIT }],
-    queryFn: () =>
-      get<{ items: ItemRow[] }>(
-        `/workspaces/${wsId}/items?limit=${LIMIT}`,
-      ).then((r) => r.items),
-    enabled,
-  });
-
   // Borrowers — bare { items } envelope; clamp to 100.
   const borrowersQuery = useQuery({
     queryKey: ["borrowers", wsId as string, { limit: LIMIT }],
@@ -81,17 +66,13 @@ export function useLoanPickerOptions(itemIdFilter?: string): LoanPickerOptions {
     enabled,
   });
 
-  const itemNameById = new Map<string, string>(
-    (itemsQuery.data ?? []).map((i) => [i.id, i.name]),
-  );
-
   const allInventory = inventoryQuery.data ?? [];
   const filtered = itemIdFilter
     ? allInventory.filter((e) => e.item_id === itemIdFilter)
     : allInventory;
 
   const inventoryOptions: InventoryLoanOption[] = filtered.map((e) => {
-    const name = itemNameById.get(e.item_id) ?? e.item_id;
+    const name = e.item_name ?? e.item_id;
     // Disambiguator: qty + condition so two entries of the same item are
     // distinguishable in the native select.
     return {
@@ -108,9 +89,6 @@ export function useLoanPickerOptions(itemIdFilter?: string): LoanPickerOptions {
   return {
     inventoryOptions,
     borrowerOptions,
-    isLoading:
-      inventoryQuery.isLoading ||
-      itemsQuery.isLoading ||
-      borrowersQuery.isLoading,
+    isLoading: inventoryQuery.isLoading || borrowersQuery.isLoading,
   };
 }

@@ -6,9 +6,10 @@ import { useWorkspace } from "@/features/workspace/useWorkspace";
 // dialog. Three workspace-scoped reads (items / locations / containers) fetched
 // once at limit=100, each mapped to a flat { id, label }[] option array.
 //
-// The form/move-dialog pickers are NATIVE RetroSelects (CONTEXT locked): no
-// type-ahead, no free-typing. An empty source list drives the disabled+hint
-// state in the consuming component.
+// The move dialog renders these as native selects; the entry form uses them as
+// the pre-typing baseline of its type-ahead SearchPickers (which reach past the
+// 100 cap via /search). An empty source list drives the disabled+hint state in
+// the consuming component.
 //
 // These three read endpoints live OUTSIDE inventoryApi (they belong to the
 // items/locations/containers domains), so this hook calls the generic `get`
@@ -31,6 +32,10 @@ interface NamedRow {
 }
 
 const LIMIT = 100;
+
+/** Item option label — the SKU disambiguates (e.g. "Cordless Drill — SKU-1"). */
+export const itemLabel = (r: { name: string; sku?: string }) =>
+  r.sku ? `${r.name} — ${r.sku}` : r.name;
 
 export interface PickerOptions {
   items: PickerOption[];
@@ -72,8 +77,7 @@ export function usePickerOptions(): PickerOptions {
 
   const items: PickerOption[] = (itemsQuery.data ?? []).map((r) => ({
     id: r.id,
-    // Append the SKU as a disambiguator when present (e.g. "Cordless Drill — SKU-1").
-    label: r.sku ? `${r.name} — ${r.sku}` : r.name,
+    label: itemLabel(r),
   }));
 
   const locations: PickerOption[] = (locationsQuery.data ?? []).map((r) => ({

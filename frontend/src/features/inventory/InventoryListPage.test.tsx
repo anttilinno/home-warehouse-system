@@ -41,7 +41,9 @@ function makeEntry(id: string, over: Record<string, unknown> = {}) {
     id,
     workspace_id: "ws-A",
     item_id: "it-1",
+    item_name: "Cordless Drill",
     location_id: "loc-1",
+    location_name: "Garage",
     quantity: 3,
     condition: "GOOD",
     status: "AVAILABLE",
@@ -52,39 +54,12 @@ function makeEntry(id: string, over: Record<string, unknown> = {}) {
   };
 }
 
-function makeItem(id: string, name: string) {
-  return {
-    id,
-    workspace_id: "ws-A",
-    sku: `SKU-${id}`,
-    name,
-    min_stock_level: 0,
-    short_code: `code-${id}`,
-    is_archived: false,
-    created_at: "2026-06-13T00:00:00Z",
-    updated_at: "2026-06-13T00:00:00Z",
-  };
-}
-
 function listOf(
   items: ReturnType<typeof makeEntry>[],
   page = 1,
   totalPages = 1,
 ) {
   return { items, total: items.length, page, total_pages: totalPages };
-}
-
-function seedItems(items = [makeItem("it-1", "Cordless Drill")]) {
-  server.use(
-    http.get("/api/workspaces/:wsId/items", () =>
-      HttpResponse.json({
-        items,
-        total: items.length,
-        page: 1,
-        total_pages: 1,
-      }),
-    ),
-  );
 }
 
 // usePickerOptions (wired into the MOVE dialog this plan) fetches locations +
@@ -152,36 +127,46 @@ describe("InventoryListPage", () => {
     i18n.activate("en");
   });
 
-  it("the item-name join requests limit ≤ 100 (the backend item-list cap)", async () => {
-    // D-07b-A: requesting limit=200 against the backend's `maximum:"100"` cap
-    // 422s, the join never resolves, and the Item column renders "—" for every
-    // row. Guard the clamp so it can never regress past the cap.
-    let joinLimit: number | null = null;
+  it("renders server-joined item + location/container names with no items join", async () => {
+    // K1: names come from the list rows themselves — the old items?limit=100
+    // join left every entry whose item fell past the first 100 as "—", and the
+    // Location column was never resolved at all.
+    // The items endpoint knows NO items, so a client-side join can't resolve.
     server.use(
-      http.get("/api/workspaces/:wsId/items", ({ request }) => {
-        const url = new URL(request.url);
-        const raw = url.searchParams.get("limit");
-        joinLimit = raw === null ? null : Number(raw);
-        return HttpResponse.json({
-          items: [makeItem("it-1", "Cordless Drill")],
-          total: 1,
-          page: 1,
-          total_pages: 1,
-        });
-      }),
+      http.get("/api/workspaces/:wsId/items", () =>
+        HttpResponse.json({ items: [], total: 0, page: 1, total_pages: 1 }),
+      ),
       http.get("/api/workspaces/:wsId/inventory", () =>
-        HttpResponse.json(listOf([makeEntry("inv-1")])),
+        HttpResponse.json(
+          listOf([
+            makeEntry("inv-1", {
+              item_name: "Item #250",
+              container_name: "Bin A",
+            }),
+          ]),
+        ),
       ),
     );
     renderPage();
-    // The name resolving in the cell proves the join request succeeded.
-    expect(await screen.findByText("Cordless Drill")).toBeInTheDocument();
-    expect(joinLimit).not.toBeNull();
-    expect(joinLimit as unknown as number).toBeLessThanOrEqual(100);
+    expect(await screen.findByText("Item #250")).toBeInTheDocument();
+    expect(screen.getByText("Garage / Bin A")).toBeInTheDocument();
+  });
+
+  it("search goes to the server as ?q (spans the whole list, not the page)", async () => {
+    const qs: (string | null)[] = [];
+    server.use(
+      http.get("/api/workspaces/:wsId/inventory", ({ request }) => {
+        qs.push(new URL(request.url).searchParams.get("q"));
+        return HttpResponse.json(listOf([makeEntry("inv-1")]));
+      }),
+    );
+    renderPage(["/inventory?q=drill&terms=garage"]);
+    await screen.findByText("Cordless Drill");
+    expect(qs[qs.length - 1]).toMatch(/drill/);
+    expect(qs[qs.length - 1]).toMatch(/garage/);
   });
 
   it("renders entries with joined item names and status/condition pills", async () => {
-    seedItems();
     server.use(
       http.get("/api/workspaces/:wsId/inventory", () =>
         HttpResponse.json(
@@ -199,7 +184,6 @@ describe("InventoryListPage", () => {
 
   it("a client status filter narrows the visible rows (no server round-trip)", async () => {
     const user = userEvent.setup();
-    seedItems([makeItem("it-1", "Cordless Drill"), makeItem("it-2", "Hammer")]);
     let inventoryHits = 0;
     server.use(
       http.get("/api/workspaces/:wsId/inventory", () => {
@@ -207,7 +191,11 @@ describe("InventoryListPage", () => {
         return HttpResponse.json(
           listOf([
             makeEntry("inv-1", { item_id: "it-1", status: "AVAILABLE" }),
-            makeEntry("inv-2", { item_id: "it-2", status: "ON_LOAN" }),
+            makeEntry("inv-2", {
+              item_id: "it-2",
+              item_name: "Hammer",
+              status: "ON_LOAN",
+            }),
           ]),
         );
       }),
@@ -233,7 +221,6 @@ describe("InventoryListPage", () => {
 
   it("inline qty edit fires the quantity mutation", async () => {
     const user = userEvent.setup();
-    seedItems();
     let qtyBody: unknown = null;
     server.use(
       http.get("/api/workspaces/:wsId/inventory", () =>
@@ -264,7 +251,6 @@ describe("InventoryListPage", () => {
 
   it("opens the movements drawer from a row", async () => {
     const user = userEvent.setup();
-    seedItems();
     server.use(
       http.get("/api/workspaces/:wsId/inventory", () =>
         HttpResponse.json(listOf([makeEntry("inv-1")])),
@@ -289,7 +275,6 @@ describe("InventoryListPage", () => {
 
   it("the MOVE row action opens the MoveDialog for that entry", async () => {
     const user = userEvent.setup();
-    seedItems();
     seedPickers();
     server.use(
       http.get("/api/workspaces/:wsId/inventory", () =>
@@ -318,7 +303,6 @@ describe("InventoryListPage", () => {
   });
 
   it("shows the NO STOCK ENTRIES empty state when the workspace has none", async () => {
-    seedItems([]);
     server.use(
       http.get("/api/workspaces/:wsId/inventory", () =>
         HttpResponse.json(listOf([])),
@@ -330,7 +314,6 @@ describe("InventoryListPage", () => {
 
   it("row click navigates to the owning item detail", async () => {
     const user = userEvent.setup();
-    seedItems();
     server.use(
       http.get("/api/workspaces/:wsId/inventory", () =>
         HttpResponse.json(listOf([makeEntry("inv-1")])),

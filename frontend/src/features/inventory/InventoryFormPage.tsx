@@ -38,8 +38,9 @@ import { formErrorMessage } from "@/lib/formError";
 // Phase 7b Plan 03 — create/edit inventory entry form (INV-02, INV-03).
 //
 // One blue Window (ADD ENTRY / EDIT ENTRY), centered max-w-[560px], RHF + zod.
-// Mirrors the Phase 7 item form (ItemFormPage). Pickers are NATIVE RetroSelects
-// populated from usePickerOptions; an empty source list disables the select with
+// Mirrors the Phase 7 item form (ItemFormPage). Item / location / container are
+// type-ahead SearchPickers (usePickerOptions baseline + /search); an empty
+// source list disables the picker with
 // the add-one-first hint. Status is rendered ONLY on create (the full PATCH has
 // no status field — Pitfall 6 / R10). ?item= prefills (and locks) the item.
 //

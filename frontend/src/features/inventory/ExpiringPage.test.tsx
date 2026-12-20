@@ -122,6 +122,22 @@ describe("ExpiringPage", () => {
     expect(within(pastRow).getByText(/−\d+d/)).toBeInTheDocument();
   });
 
+  it("labels a same-day expiry 'today', not 'in 0d'", async () => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    server.use(
+      http.get("/api/workspaces/:wsId/inventory/expiring", () =>
+        HttpResponse.json({
+          items: [{ ...EXPIRING.items[0], date: todayIso }],
+          total: 1,
+        }),
+      ),
+    );
+    renderPage();
+    const row = (await screen.findByText("Cordless Drill")).closest("tr")!;
+    expect(within(row).getByText("today")).toBeInTheDocument();
+    expect(within(row).queryByText(/in 0d/)).not.toBeInTheDocument();
+  });
+
   it("sorts rows by date ascending (most-overdue first)", async () => {
     server.use(expiringHandler());
     renderPage();

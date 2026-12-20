@@ -29,20 +29,24 @@ func (q *Queries) ArchiveInventory(ctx context.Context, arg ArchiveInventoryPara
 }
 
 const countInventory = `-- name: CountInventory :one
-SELECT COUNT(*) FROM warehouse.inventory
-WHERE workspace_id = $1
+SELECT COUNT(*) FROM warehouse.inventory i
+JOIN warehouse.items it ON it.id = i.item_id
+JOIN warehouse.locations l ON l.id = i.location_id
+WHERE i.workspace_id = $1
   AND ($2::bool IS NULL
        OR $2::bool = true
-       OR is_archived = false)
+       OR i.is_archived = false)
+  AND (it.name || ' ' || it.sku || ' ' || l.name) ILIKE ALL ($3::text[])
 `
 
 type CountInventoryParams struct {
 	WorkspaceID uuid.UUID `json:"workspace_id"`
 	Archived    *bool     `json:"archived"`
+	Patterns    []string  `json:"patterns"`
 }
 
 func (q *Queries) CountInventory(ctx context.Context, arg CountInventoryParams) (int64, error) {
-	row := q.db.QueryRow(ctx, countInventory, arg.WorkspaceID, arg.Archived)
+	row := q.db.QueryRow(ctx, countInventory, arg.WorkspaceID, arg.Archived, arg.Patterns)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -378,12 +382,18 @@ func (q *Queries) GetTotalQuantityByItem(ctx context.Context, arg GetTotalQuanti
 }
 
 const listInventory = `-- name: ListInventory :many
-SELECT id, workspace_id, item_id, location_id, container_id, quantity, condition, status, date_acquired, purchase_price, currency_code, warranty_expires, expiration_date, notes, last_used_at, is_archived, created_at, updated_at FROM warehouse.inventory
-WHERE workspace_id = $1
+SELECT i.id, i.workspace_id, i.item_id, i.location_id, i.container_id, i.quantity, i.condition, i.status, i.date_acquired, i.purchase_price, i.currency_code, i.warranty_expires, i.expiration_date, i.notes, i.last_used_at, i.is_archived, i.created_at, i.updated_at, it.name AS item_name, it.sku AS item_sku,
+       l.name AS location_name, c.name AS container_name
+FROM warehouse.inventory i
+JOIN warehouse.items it ON it.id = i.item_id
+JOIN warehouse.locations l ON l.id = i.location_id
+LEFT JOIN warehouse.containers c ON c.id = i.container_id
+WHERE i.workspace_id = $1
   AND ($4::bool IS NULL
        OR $4::bool = true
-       OR is_archived = false)
-ORDER BY created_at DESC
+       OR i.is_archived = false)
+  AND (it.name || ' ' || it.sku || ' ' || l.name) ILIKE ALL ($5::text[])
+ORDER BY i.created_at DESC
 LIMIT $2 OFFSET $3
 `
 
@@ -392,41 +402,58 @@ type ListInventoryParams struct {
 	Limit       int32     `json:"limit"`
 	Offset      int32     `json:"offset"`
 	Archived    *bool     `json:"archived"`
+	Patterns    []string  `json:"patterns"`
 }
 
-func (q *Queries) ListInventory(ctx context.Context, arg ListInventoryParams) ([]WarehouseInventory, error) {
+type ListInventoryRow struct {
+	WarehouseInventory WarehouseInventory `json:"warehouse_inventory"`
+	ItemName           string             `json:"item_name"`
+	ItemSku            string             `json:"item_sku"`
+	LocationName       string             `json:"location_name"`
+	ContainerName      *string            `json:"container_name"`
+}
+
+// The Stock list: each entry carries its item/location/container names so the
+// client needs no per-page name joins. `patterns` is an AND set of ILIKE
+// patterns (%term%) over item name + sku + location name; empty = no filter.
+func (q *Queries) ListInventory(ctx context.Context, arg ListInventoryParams) ([]ListInventoryRow, error) {
 	rows, err := q.db.Query(ctx, listInventory,
 		arg.WorkspaceID,
 		arg.Limit,
 		arg.Offset,
 		arg.Archived,
+		arg.Patterns,
 	)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []WarehouseInventory{}
+	items := []ListInventoryRow{}
 	for rows.Next() {
-		var i WarehouseInventory
+		var i ListInventoryRow
 		if err := rows.Scan(
-			&i.ID,
-			&i.WorkspaceID,
-			&i.ItemID,
-			&i.LocationID,
-			&i.ContainerID,
-			&i.Quantity,
-			&i.Condition,
-			&i.Status,
-			&i.DateAcquired,
-			&i.PurchasePrice,
-			&i.CurrencyCode,
-			&i.WarrantyExpires,
-			&i.ExpirationDate,
-			&i.Notes,
-			&i.LastUsedAt,
-			&i.IsArchived,
-			&i.CreatedAt,
-			&i.UpdatedAt,
+			&i.WarehouseInventory.ID,
+			&i.WarehouseInventory.WorkspaceID,
+			&i.WarehouseInventory.ItemID,
+			&i.WarehouseInventory.LocationID,
+			&i.WarehouseInventory.ContainerID,
+			&i.WarehouseInventory.Quantity,
+			&i.WarehouseInventory.Condition,
+			&i.WarehouseInventory.Status,
+			&i.WarehouseInventory.DateAcquired,
+			&i.WarehouseInventory.PurchasePrice,
+			&i.WarehouseInventory.CurrencyCode,
+			&i.WarehouseInventory.WarrantyExpires,
+			&i.WarehouseInventory.ExpirationDate,
+			&i.WarehouseInventory.Notes,
+			&i.WarehouseInventory.LastUsedAt,
+			&i.WarehouseInventory.IsArchived,
+			&i.WarehouseInventory.CreatedAt,
+			&i.WarehouseInventory.UpdatedAt,
+			&i.ItemName,
+			&i.ItemSku,
+			&i.LocationName,
+			&i.ContainerName,
 		); err != nil {
 			return nil, err
 		}
@@ -634,91 +661,6 @@ func (q *Queries) ListInventoryExpiringSoon(ctx context.Context, arg ListInvento
 			&i.Quantity,
 			&i.ExpirationDate,
 			&i.ItemName,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listInventoryWithDetails = `-- name: ListInventoryWithDetails :many
-SELECT i.id, i.workspace_id, i.item_id, i.location_id, i.container_id, i.quantity, i.condition, i.status, i.date_acquired, i.purchase_price, i.currency_code, i.warranty_expires, i.expiration_date, i.notes, i.last_used_at, i.is_archived, i.created_at, i.updated_at, it.name as item_name, it.sku, l.name as location_name, c.name as container_name
-FROM warehouse.inventory i
-JOIN warehouse.items it ON i.item_id = it.id
-JOIN warehouse.locations l ON i.location_id = l.id
-LEFT JOIN warehouse.containers c ON i.container_id = c.id
-WHERE i.workspace_id = $1 AND i.is_archived = false
-ORDER BY it.name
-LIMIT $2 OFFSET $3
-`
-
-type ListInventoryWithDetailsParams struct {
-	WorkspaceID uuid.UUID `json:"workspace_id"`
-	Limit       int32     `json:"limit"`
-	Offset      int32     `json:"offset"`
-}
-
-type ListInventoryWithDetailsRow struct {
-	ID              uuid.UUID                      `json:"id"`
-	WorkspaceID     uuid.UUID                      `json:"workspace_id"`
-	ItemID          uuid.UUID                      `json:"item_id"`
-	LocationID      uuid.UUID                      `json:"location_id"`
-	ContainerID     pgtype.UUID                    `json:"container_id"`
-	Quantity        int32                          `json:"quantity"`
-	Condition       NullWarehouseItemConditionEnum `json:"condition"`
-	Status          NullWarehouseItemStatusEnum    `json:"status"`
-	DateAcquired    pgtype.Date                    `json:"date_acquired"`
-	PurchasePrice   *int32                         `json:"purchase_price"`
-	CurrencyCode    *string                        `json:"currency_code"`
-	WarrantyExpires pgtype.Date                    `json:"warranty_expires"`
-	ExpirationDate  pgtype.Date                    `json:"expiration_date"`
-	Notes           *string                        `json:"notes"`
-	LastUsedAt      pgtype.Timestamptz             `json:"last_used_at"`
-	IsArchived      bool                           `json:"is_archived"`
-	CreatedAt       pgtype.Timestamptz             `json:"created_at"`
-	UpdatedAt       pgtype.Timestamptz             `json:"updated_at"`
-	ItemName        string                         `json:"item_name"`
-	Sku             string                         `json:"sku"`
-	LocationName    string                         `json:"location_name"`
-	ContainerName   *string                        `json:"container_name"`
-}
-
-func (q *Queries) ListInventoryWithDetails(ctx context.Context, arg ListInventoryWithDetailsParams) ([]ListInventoryWithDetailsRow, error) {
-	rows, err := q.db.Query(ctx, listInventoryWithDetails, arg.WorkspaceID, arg.Limit, arg.Offset)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []ListInventoryWithDetailsRow{}
-	for rows.Next() {
-		var i ListInventoryWithDetailsRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.WorkspaceID,
-			&i.ItemID,
-			&i.LocationID,
-			&i.ContainerID,
-			&i.Quantity,
-			&i.Condition,
-			&i.Status,
-			&i.DateAcquired,
-			&i.PurchasePrice,
-			&i.CurrencyCode,
-			&i.WarrantyExpires,
-			&i.ExpirationDate,
-			&i.Notes,
-			&i.LastUsedAt,
-			&i.IsArchived,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.ItemName,
-			&i.Sku,
-			&i.LocationName,
-			&i.ContainerName,
 		); err != nil {
 			return nil, err
 		}

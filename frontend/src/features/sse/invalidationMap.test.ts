@@ -73,7 +73,7 @@ describe("INVALIDATION_MAP", () => {
   });
 
   it("lowercases the uppercase ITEM outlier", () => {
-    expect(prefixesFor("ITEM")).toEqual([["items"]]);
+    expect(prefixesFor("ITEM")).toEqual([["items"], ["inventory"]]);
   });
 
   it("is a forward-compatible no-op for unknown entity types", () => {

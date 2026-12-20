@@ -11,9 +11,7 @@ import {
   retroToast,
 } from "@/components/retro";
 import { useShortcuts } from "@/components/shortcuts";
-import { useQuery } from "@tanstack/react-query";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
-import { itemsApi } from "@/lib/api/items";
 import type { Condition, Inventory, InventoryStatus } from "@/lib/types";
 import {
   CONDITIONS,
@@ -32,12 +30,12 @@ import { InventoryDrawers } from "./components/InventoryDrawers";
 import { MoveDialog } from "./components/MoveDialog";
 
 // Phase 7b Plan 02 — the /inventory list surface (INV-01 + INV-05 + INV-07).
-// Mirrors ItemsListPage density + the URL-driven pager, with inventory's twist:
-// the list endpoint has NO server filter params (R1), so search + status +
-// condition + archived facets are CLIENT-side state applied to the loaded page
-// (owned by useInventoryFilters); only `?page` round-trips to the URL. The
+// Mirrors ItemsListPage density + the URL-driven pager. Rows carry their item /
+// location / container names (joined server-side) and the search box queries
+// the server (?q), so both span the whole list. Status + condition facets are
+// still CLIENT-side on the loaded page (useInventoryFilters). The
 // loading/error/empty/table switch + per-row inline-edit cells live in
-// InventoryResults; this page owns the data join, filter wiring, and drawers.
+// InventoryResults; this page owns the filter wiring and drawers.
 
 export function InventoryListPage() {
   const { t } = useLingui();
@@ -45,7 +43,6 @@ export function InventoryListPage() {
   const [, setSearchParams] = useSearchParams();
   const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
 
-  const { data, isLoading, isError, state } = useInventoryQuery();
   const { updateQuantity, updateStatus, updateCondition, archive, restore } =
     useInventoryMutations();
   // RQ v5 returns a NEW mutation wrapper each render; the `.mutate` identity is
@@ -56,38 +53,11 @@ export function InventoryListPage() {
   const archiveEntry = archive.mutate;
   const restoreEntry = restore.mutate;
 
-  // ── Item name join: a lightweight items query keyed under the ["items", wsId]
-  // prefix so it shares the Phase 6 SSE invalidation. Location labels have no
-  // list endpoint this phase → unresolved renders muted "—" (R7).
-  //
-  // limit=100 is the backend item-list cap (handler.go `maximum:"100"`); request
-  // 200 and the endpoint 422s, the join never resolves, and EVERY row's Item
-  // column renders "—" (D-07b-A). The join therefore only resolves names for the
-  // first 100 items; workspaces with >100 items show "—" for entries whose item
-  // falls beyond that page. Proper fix is deferred (see deferred-items.md):
-  // batch per-id name resolution or a backend items-by-ids endpoint. For v3.0
-  // parity (seeded ~45 items) limit=100 resolves every name.
-  const itemsQuery = useQuery({
-    queryKey: ["items", wsId, { limit: 100, page: 1 }],
-    queryFn: () => itemsApi.list(wsId as string, { limit: 100, page: 1 }),
-    enabled: !!wsId,
-    retry: false,
-  });
-  const itemName = useCallback(
-    (id: string) => itemsQuery.data?.items.find((i) => i.id === id)?.name,
-    [itemsQuery.data],
-  );
-
-  const entries = useMemo(() => data?.items ?? [], [data]);
-  const totalPages = data?.total_pages ?? 1;
-  const currentPage = data?.page ?? state.page;
-
   const workspaceName =
     workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // ── URL-backed filters + saved views (design 1c). Status/condition are enum
-  // defs; search + committed terms filter the item name. Actual row filtering is
-  // still CLIENT-side (R1 — the list endpoint has no server filter params).
+  // defs (client-side); search + committed terms go to the server as ?q.
   const filterDefs = useMemo<FilterDef[]>(
     () => [
       {
@@ -114,11 +84,18 @@ export function InventoryListPage() {
     storageKey: "inventory-list-views/v2",
     allViewName: t`All inventory`,
   });
+  // Free-text search (live q + committed terms, AND) runs server-side.
+  const { data, isLoading, isError, state } = useInventoryQuery(
+    fragments.join(" "),
+  );
+  const entries = useMemo(() => data?.items ?? [], [data]);
+  const totalPages = data?.total_pages ?? 1;
+  const currentPage = data?.page ?? state.page;
+
   const statusFilter = (filters.values.status ?? []) as InventoryStatus[];
   const conditionFilter = (filters.values.condition ?? []) as Condition[];
   const { visible, onSort, sortGlyph, hasFilters } = useInventoryVisible(
     entries,
-    itemName,
     { statusFilter, conditionFilter, fragments },
   );
 
@@ -195,7 +172,6 @@ export function InventoryListPage() {
           isLoading={isLoading}
           isError={isError}
           visible={visible}
-          itemName={itemName}
           hasFilters={hasFilters}
           onAdd={goNew}
           onClearAll={filters.clearAll}
@@ -236,7 +212,6 @@ export function InventoryListPage() {
 
       <InventoryDrawers
         entries={entries}
-        itemName={itemName}
         movementsId={movementsId}
         repairsId={repairsId}
         maintenanceId={maintenanceId}
