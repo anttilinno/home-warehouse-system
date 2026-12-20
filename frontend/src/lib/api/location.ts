@@ -26,6 +26,13 @@ export interface Location {
   updated_at: string;
 }
 
+// Backend BreadcrumbResponse — location/handler.go.
+export interface LocationCrumb {
+  id: string;
+  name: string;
+  short_code: string;
+}
+
 export interface CreateLocationBody {
   name: string; // required 1..255
   parent_location?: string; // omit (or empty) = root — ⚠ NOT _id
@@ -58,6 +65,11 @@ export const locationApi = {
     ).then((r) => r.items),
   get: (ws: string, id: string) =>
     get<Location>(`/workspaces/${ws}/locations/${id}`),
+  // Root-first ancestor trail, ENDING with the location itself.
+  breadcrumb: (ws: string, id: string) =>
+    get<{ breadcrumb: LocationCrumb[] }>(
+      `/workspaces/${ws}/locations/${id}/breadcrumb`,
+    ).then((r) => r.breadcrumb),
   // headers: optional 3rd arg so offline-queued creates can carry the
   // Idempotency-Key header (Phase 3b mutationDefaults.ts).
   create: (

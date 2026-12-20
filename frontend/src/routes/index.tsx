@@ -36,6 +36,7 @@ import { SecurityPage } from "@/features/settings/SecurityPage";
 import { SettingsLandingPage } from "@/features/settings/SettingsLandingPage";
 import { SettingsLayout } from "@/features/settings/SettingsLayout";
 import { CategoryFormDialog } from "@/features/taxonomy/components/CategoryFormDialog";
+import { LocationDetailPage } from "@/features/taxonomy/LocationDetailPage";
 import { TaxonomyPage } from "@/features/taxonomy/TaxonomyPage";
 import { WishlistPage } from "@/features/wishlist/WishlistPage";
 
@@ -58,6 +59,14 @@ const CapturePage = lazy(() =>
 const AnalyticsPage = lazy(() =>
   import("@/features/analytics/AnalyticsPage").then((m) => ({
     default: m.AnalyticsPage,
+  })),
+);
+
+// /labels/print is lazy so the QR encoder (uqr) ships only in this route's
+// chunk — no other page carries label-printing bytes.
+const LabelPrintPage = lazy(() =>
+  import("@/features/labels/LabelPrintPage").then((m) => ({
+    default: m.LabelPrintPage,
   })),
 );
 
@@ -211,6 +220,17 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<RouteFallback />}>
               <AnalyticsPage />
+            </Suspense>
+          }
+        />
+        {/* Location detail (what is stored here) + the printable QR label
+            sheet (?type=location|container|item&ids=a,b). */}
+        <Route path="locations/:id" element={<LocationDetailPage />} />
+        <Route
+          path="labels/print"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <LabelPrintPage />
             </Suspense>
           }
         />

@@ -51,6 +51,14 @@ export const inventoryApi = {
     ).then((r) => r.items);
   },
 
+  // Scoped read: BARE { items } — entries stored directly at this location
+  // (not its sub-locations).
+  byLocation(wsId: string, locationId: string): Promise<Inventory[]> {
+    return get<{ items: Inventory[] }>(
+      `/workspaces/${wsId}/inventory/by-location/${locationId}`,
+    ).then((r) => r.items);
+  },
+
   // Expiring projection — distinct shape: { items: ExpiringEntry[]; total }
   // with a YYYY-MM-DD `date` (NOT RFC3339 — Pitfall 4).
   expiring(

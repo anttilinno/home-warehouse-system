@@ -35,14 +35,14 @@ export const shortCodesApi = {
   },
 };
 
-// Where a resolved match lives in the v3 route table. Containers and locations
-// have no detail route (list-only), so they deep-link via the tab's ?focus=.
+// Where a resolved match lives in the v3 route table. Containers have no detail
+// route (list-only), so they deep-link via the tab's ?focus=.
 export function shortCodeEntityPath(match: ShortCodeMatch): string {
   switch (match.entity_type) {
     case "item":
       return `/items/${match.entity_id}`;
     case "location":
-      return `/taxonomy?tab=locations&focus=${match.entity_id}`;
+      return `/locations/${match.entity_id}`;
     case "container":
       return `/taxonomy?tab=containers&focus=${match.entity_id}`;
   }

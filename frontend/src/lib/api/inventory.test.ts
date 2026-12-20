@@ -85,6 +85,18 @@ describe("inventoryApi.byItem (bare {items} — Pitfall 1)", () => {
   });
 });
 
+describe("inventoryApi.byLocation (bare {items})", () => {
+  it("hits /inventory/by-location/{id} and returns Inventory[] (unwrapped)", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ items: [INV] }));
+
+    const res = await inventoryApi.byLocation("ws-1", "loc-1");
+
+    const url = fetchMock.mock.calls[0][0] as string;
+    expect(url).toContain("/workspaces/ws-1/inventory/by-location/loc-1");
+    expect(res.map((e) => e.id)).toEqual(["inv-1"]);
+  });
+});
+
 describe("inventoryApi.expiring", () => {
   it("hits /inventory/expiring?days= and returns {items,total}", async () => {
     fetchMock.mockResolvedValueOnce(

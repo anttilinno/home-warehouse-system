@@ -560,3 +560,18 @@ body {
   background: var(--selection-text-bg);
   color: var(--selection-text-fg);
 }
+
+/* Label sheet printing (/labels/print): the sheet is portalled straight under
+   <body>, so hiding every other body child drops the app chrome and its scroll
+   container from the printout. Exact colors so the QR modules print black. */
+@media print {
+  body > :not(.label-sheet) {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .label-sheet {
+    print-color-adjust: exact;
+  }
+}

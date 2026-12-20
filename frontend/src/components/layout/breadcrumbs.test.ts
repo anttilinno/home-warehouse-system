@@ -45,6 +45,18 @@ describe("buildCrumbs", () => {
     expect(tos("/taxonomy", "?tab=locations")).toEqual(["/items", undefined]);
   });
 
+  it("location detail links its section crumb to the Locations tab", () => {
+    expect(tos("/locations/123")).toEqual([
+      "/items",
+      "/taxonomy?tab=locations",
+      undefined,
+    ]);
+  });
+
+  it("label print sheet is its own leaf", () => {
+    expect(tos("/labels/print")).toEqual(["/items", undefined]);
+  });
+
   it("unknown path falls back to the OVERVIEW root", () => {
     expect(tos("/nope")).toEqual(["/"]);
   });

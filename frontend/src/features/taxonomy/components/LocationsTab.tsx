@@ -112,6 +112,7 @@ export function LocationsTab() {
           nodes={nodes}
           storageKey="taxonomy:tree:locations"
           focusId={focusId}
+          nodeHref={(node) => `/locations/${node.id}`}
           leadingAction={
             <BevelButton variant="mint" onClick={openCreateRoot}>
               <PixelIcon name="plus" size={16} />{" "}

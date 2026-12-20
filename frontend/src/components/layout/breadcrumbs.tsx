@@ -23,6 +23,8 @@ const SECTIONS: ReadonlyArray<{
   base: string;
   group: GroupKey;
   label: ReactNode;
+  /** Link target for the section crumb when `base` itself has no route. */
+  to?: string;
 }> = [
   {
     base: "/maintenance/due",
@@ -44,6 +46,17 @@ const SECTIONS: ReadonlyArray<{
   { base: "/declutter", group: "planning", label: <Trans>Declutter</Trans> },
   { base: "/wishlist", group: "planning", label: <Trans>Wishlist</Trans> },
   { base: "/taxonomy", group: "inventory", label: <Trans>Organize</Trans> },
+  {
+    base: "/locations",
+    group: "inventory",
+    label: <Trans>Locations</Trans>,
+    to: "/taxonomy?tab=locations",
+  },
+  {
+    base: "/labels/print",
+    group: "inventory",
+    label: <Trans>Print labels</Trans>,
+  },
   { base: "/settings", group: "system", label: <Trans>Settings</Trans> },
   { base: "/imports", group: "system", label: <Trans>Imports</Trans> },
   { base: "/scan", group: "overview", label: <Trans>Scan</Trans> },
@@ -119,7 +132,7 @@ export function buildCrumbs(pathname: string, search = ""): Crumb[] {
   if (mod === null) {
     crumbs.push({ label: section.label });
   } else {
-    crumbs.push({ label: section.label, to: section.base });
+    crumbs.push({ label: section.label, to: section.to ?? section.base });
     crumbs.push({ label: mod });
   }
   return crumbs;

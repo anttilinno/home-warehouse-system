@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { Link } from "react-router";
 import { PixelIcon } from "@/components/retro";
 import { BevelButton } from "../BevelButton";
 import { RetroBadge } from "../RetroBadge";
@@ -67,6 +68,8 @@ export interface RetroTreeProps {
    * links, which land on the tab and must point at one row in a big tree.
    */
   focusId?: string;
+  /** When set, the row name links here (e.g. a detail page). */
+  nodeHref?: (node: RetroTreeNode) => string;
 }
 
 // The ancestor chain of `id`, so a deep-linked row can be revealed. `null` when
@@ -112,6 +115,7 @@ export function RetroTree({
   emptyState,
   leadingAction,
   focusId,
+  nodeHref,
 }: Readonly<RetroTreeProps>) {
   const [expanded, setExpanded] = useState<Set<string>>(
     () => new Set(getSet(storageKey)),
@@ -348,7 +352,20 @@ export function RetroTree({
                   node.isArchived ? "text-fg-muted" : "text-fg-ink"
                 }`}
               >
-                {node.name}
+                {nodeHref ? (
+                  // tabIndex -1: the treeitem owns keyboard focus (roving);
+                  // stopPropagation so following the link never toggles.
+                  <Link
+                    to={nodeHref(node)}
+                    tabIndex={-1}
+                    onClick={(e) => e.stopPropagation()}
+                    className="underline-offset-2 hover:underline"
+                  >
+                    {node.name}
+                  </Link>
+                ) : (
+                  node.name
+                )}
               </span>
 
               {/* Short code — muted mono, pinned to the RIGHT edge (ml-auto)
