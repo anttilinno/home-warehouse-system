@@ -37,12 +37,15 @@ SELECT EXISTS(
 );
 
 -- name: SearchBorrowers :many
+-- Typeahead, same shape as SearchItems: whole words OR the
+-- postgres.prefixTSQuery prefix form, so a partly typed name matches.
 SELECT * FROM warehouse.borrowers
-WHERE workspace_id = $1
+WHERE workspace_id = sqlc.arg('workspace_id')
   AND is_archived = false
-  AND search_vector @@ plainto_tsquery('english', $2)
-ORDER BY ts_rank(search_vector, plainto_tsquery('english', $2)) DESC
-LIMIT $3;
+  AND (search_vector @@ plainto_tsquery('english', sqlc.arg('query')::text)
+       OR search_vector @@ to_tsquery('english', sqlc.arg('prefix_query')::text))
+ORDER BY ts_rank(search_vector, to_tsquery('english', sqlc.arg('prefix_query')::text)) DESC
+LIMIT sqlc.arg('row_limit');
 
 -- name: DeleteBorrower :exec
 DELETE FROM warehouse.borrowers WHERE id = $1 AND workspace_id = $2;

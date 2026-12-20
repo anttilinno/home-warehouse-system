@@ -89,6 +89,12 @@ export function LoginPage() {
             error={errors.password && t`Password is required.`}
             {...register("password")}
           />
+          <Link
+            to="/forgot-password"
+            className="-mt-sp-2 justify-self-end text-12 font-semibold text-accent-blue-deep underline-offset-2 hover:underline"
+          >
+            <Trans>Forgot password?</Trans>
+          </Link>
           <BevelButton
             type="submit"
             variant="primary"

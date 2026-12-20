@@ -5,12 +5,10 @@ import type { Inventory } from "@/lib/types";
 
 // Phase 10b refactor — the three right-hand drawers (movements / repairs /
 // maintenance) the inventory list mounts, each resolving its item name from the
-// loaded entries by the open id. Extracted verbatim from InventoryListPage to
-// lift the repeated `id ? itemName(find…) : undefined` lookups out of the page
-// body. Each drawer no-ops when its id is null.
+// loaded entries (server-joined item_name) by the open id. Each drawer no-ops
+// when its id is null.
 export function InventoryDrawers({
   entries,
-  itemName,
   movementsId,
   repairsId,
   maintenanceId,
@@ -19,7 +17,6 @@ export function InventoryDrawers({
   onCloseMaintenance,
 }: Readonly<{
   entries: Inventory[];
-  itemName: (id: string) => string | undefined;
   movementsId: string | null;
   repairsId: string | null;
   maintenanceId: string | null;
@@ -28,7 +25,7 @@ export function InventoryDrawers({
   onCloseMaintenance: () => void;
 }>) {
   const nameFor = (id: string | null) =>
-    id ? itemName(entries.find((e) => e.id === id)?.item_id ?? "") : undefined;
+    id ? entries.find((e) => e.id === id)?.item_name : undefined;
 
   return (
     <>

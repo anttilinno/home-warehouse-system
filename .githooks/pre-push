@@ -3,7 +3,7 @@
 #
 # Mirrors the SonarQube rules that matter — backend: golangci-lint
 # (gocognit/goconst/dupl/gosec, see backend/.golangci.yml); frontend: biome +
-# tsc. Runs only for the part of the tree that changed relative to
+# tsrs. Runs only for the part of the tree that changed relative to
 # origin/master, and golangci uses --new-from-merge-base so it blocks NEW
 # regressions without flagging the legacy backlog.
 #
@@ -98,12 +98,12 @@ if grep -q '^backend/' <<<"$CHANGED"; then
 fi
 
 if grep -q '^frontend/' <<<"$CHANGED"; then
-  echo "pre-push: frontend changed — biome format + lint + tsc + complexity + dup…"
+  echo "pre-push: frontend changed — biome format + lint + tsrs + complexity + dup…"
   (
     cd frontend || exit 1
     require_tools bun bunx || exit 1
     # node_modules is not optional here: jscpd is invoked from it directly, and
-    # bun run <script> resolves biome/tsc/eslint/knip out of it too.
+    # bun run <script> resolves biome/tsrs/eslint/knip out of it too.
     if [ ! -d node_modules ]; then
       echo "pre-push: frontend/node_modules missing — run 'bun install' in frontend/." >&2
       exit 1
@@ -116,7 +116,7 @@ if grep -q '^frontend/' <<<"$CHANGED"; then
     # Gate on biome ERRORS (correctness) only — pre-existing style warnings
     # must not block pushes.
     bunx biome lint --diagnostic-level=error src || exit 1
-    bun run lint:tsc || exit 1
+    bun run lint:tsrs || exit 1
     # Complexity gate (cyclomatic + cognitive, threshold 15). The whole tree is
     # at zero offenders, so the config ERRORS on any regression anywhere. Mirrors
     # the backend gocognit/gocyclo gate.

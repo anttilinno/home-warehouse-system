@@ -83,9 +83,9 @@ func (m *MockService) ListByItem(ctx context.Context, workspaceID, itemID uuid.U
 	return args.Get(0).([]*inventory.Inventory), args.Error(1)
 }
 
-func (m *MockService) ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*inventory.Inventory, error) {
+func (m *MockService) ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]inventory.ListedInventory, error) {
 	args := m.Called(ctx, workspaceID, locationID)
-	return args.Get(0).([]*inventory.Inventory), args.Error(1)
+	return args.Get(0).([]inventory.ListedInventory), args.Error(1)
 }
 
 func (m *MockService) ListByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*inventory.Inventory, error) {
@@ -115,9 +115,9 @@ func (m *MockService) ListExpiring(ctx context.Context, workspaceID uuid.UUID, w
 	return args.Get(0).([]inventory.ExpiringInventory), args.Error(1)
 }
 
-func (m *MockService) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*inventory.Inventory, int, error) {
-	args := m.Called(ctx, workspaceID, pagination, includeArchived)
-	return args.Get(0).([]*inventory.Inventory), args.Int(1), args.Error(2)
+func (m *MockService) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]inventory.ListedInventory, int, error) {
+	args := m.Called(ctx, workspaceID, pagination, includeArchived, search)
+	return args.Get(0).([]inventory.ListedInventory), args.Int(1), args.Error(2)
 }
 
 // Tests
@@ -535,6 +535,30 @@ func TestInventoryHandler_Archive(t *testing.T) {
 	})
 }
 
+func TestInventoryHandler_ListByLocation(t *testing.T) {
+	setup := testutil.NewHandlerTestSetup()
+	mockSvc := new(MockService)
+	inventory.RegisterRoutes(setup.API, mockSvc, nil)
+
+	locationID := uuid.New()
+	inv, _ := inventory.NewInventory(setup.WorkspaceID, uuid.New(), locationID, nil, 2, inventory.ConditionNew, inventory.StatusAvailable, nil)
+	box := "Box A"
+	mockSvc.On("ListByLocation", mock.Anything, setup.WorkspaceID, locationID).
+		Return([]inventory.ListedInventory{{
+			Inventory: inv, ItemName: "Cordless Drill", ItemSKU: "SKU-1",
+			LocationName: "Garage", ContainerName: &box,
+		}}, nil).Once()
+
+	rec := setup.Get("/inventory/by-location/" + locationID.String())
+
+	testutil.AssertStatus(t, rec, http.StatusOK)
+	body := testutil.ParseJSONResponse[inventory.InventoryListResponse](t, rec)
+	assert.Len(t, body.Items, 1)
+	assert.Equal(t, "Cordless Drill", body.Items[0].ItemName)
+	assert.Equal(t, &box, body.Items[0].ContainerName)
+	mockSvc.AssertExpectations(t)
+}
+
 func TestInventoryHandler_List(t *testing.T) {
 	setup := testutil.NewHandlerTestSetup()
 	mockSvc := new(MockService)
@@ -550,11 +574,33 @@ func TestInventoryHandler_List(t *testing.T) {
 
 		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.MatchedBy(func(p shared.Pagination) bool {
 			return p.Page == 1 && p.PageSize == 50
-		}), false).Return([]*inventory.Inventory{inv1, inv2}, 2, nil).Once()
+		}), false, "").Return([]inventory.ListedInventory{{Inventory: inv1}, {Inventory: inv2}}, 2, nil).Once()
 
 		rec := setup.Get("/inventory")
 
 		testutil.AssertStatus(t, rec, http.StatusOK)
+		mockSvc.AssertExpectations(t)
+	})
+
+	t.Run("forwards q and returns joined display names", func(t *testing.T) {
+		inv1, _ := inventory.NewInventory(setup.WorkspaceID, uuid.New(), uuid.New(), nil, 5, inventory.ConditionNew, inventory.StatusAvailable, nil)
+		box := "Box A"
+
+		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, false, "cordless drill").
+			Return([]inventory.ListedInventory{{
+				Inventory: inv1, ItemName: "Cordless Drill", ItemSKU: "SKU-1",
+				LocationName: "Garage", ContainerName: &box,
+			}}, 1, nil).Once()
+
+		rec := setup.Get("/inventory?q=cordless%20drill")
+
+		testutil.AssertStatus(t, rec, http.StatusOK)
+		body := testutil.ParseJSONResponse[inventory.InventoryListResponse](t, rec)
+		assert.Len(t, body.Items, 1)
+		assert.Equal(t, "Cordless Drill", body.Items[0].ItemName)
+		assert.Equal(t, "SKU-1", body.Items[0].ItemSKU)
+		assert.Equal(t, "Garage", body.Items[0].LocationName)
+		assert.Equal(t, &box, body.Items[0].ContainerName)
 		mockSvc.AssertExpectations(t)
 	})
 
@@ -566,7 +612,7 @@ func TestInventoryHandler_List(t *testing.T) {
 
 		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.MatchedBy(func(p shared.Pagination) bool {
 			return p.Page == 2 && p.PageSize == 10
-		}), false).Return([]*inventory.Inventory{inv1}, 25, nil).Once()
+		}), false, "").Return([]inventory.ListedInventory{{Inventory: inv1}}, 25, nil).Once()
 
 		rec := setup.Get("/inventory?page=2&limit=10")
 
@@ -575,8 +621,8 @@ func TestInventoryHandler_List(t *testing.T) {
 	})
 
 	t.Run("returns empty list when no inventory found", func(t *testing.T) {
-		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, false).
-			Return([]*inventory.Inventory{}, 0, nil).Once()
+		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, false, "").
+			Return([]inventory.ListedInventory{}, 0, nil).Once()
 
 		rec := setup.Get("/inventory")
 
@@ -587,7 +633,7 @@ func TestInventoryHandler_List(t *testing.T) {
 	t.Run("handles page beyond total pages", func(t *testing.T) {
 		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.MatchedBy(func(p shared.Pagination) bool {
 			return p.Page == 999
-		}), false).Return([]*inventory.Inventory{}, 10, nil).Once()
+		}), false, "").Return([]inventory.ListedInventory{}, 10, nil).Once()
 
 		rec := setup.Get("/inventory?page=999")
 
@@ -617,8 +663,8 @@ func TestInventoryHandler_List(t *testing.T) {
 	})
 
 	t.Run("archived=true includes archived inventory", func(t *testing.T) {
-		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, true).
-			Return([]*inventory.Inventory{}, 0, nil).Once()
+		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, true, "").
+			Return([]inventory.ListedInventory{}, 0, nil).Once()
 
 		rec := setup.Get("/inventory?archived=true")
 
@@ -627,8 +673,8 @@ func TestInventoryHandler_List(t *testing.T) {
 	})
 
 	t.Run("returns 500 on service error", func(t *testing.T) {
-		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, false).
-			Return([]*inventory.Inventory{}, 0, fmt.Errorf("database error")).Once()
+		mockSvc.On("List", mock.Anything, setup.WorkspaceID, mock.Anything, false, "").
+			Return([]inventory.ListedInventory{}, 0, fmt.Errorf("database error")).Once()
 
 		rec := setup.Get("/inventory")
 
@@ -660,7 +706,7 @@ func TestInventoryHandler_List(t *testing.T) {
 		testutil.AssertStatus(t, rec, http.StatusOK)
 		// The container path must NOT invoke the unfiltered List path.
 		localMock.AssertExpectations(t)
-		localMock.AssertNotCalled(t, "List", mock.Anything, mock.Anything, mock.Anything)
+		localMock.AssertNotCalled(t, "List", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything)
 	})
 }
 

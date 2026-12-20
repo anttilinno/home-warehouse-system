@@ -13,7 +13,7 @@ import {
   useListViews,
 } from "@/components/retro";
 import { useShortcuts } from "@/components/shortcuts";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import {
   useBorrowersQuery,
   BORROWERS_PER_PAGE,
@@ -42,10 +42,6 @@ export function BorrowersListPage() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const [, setSearchParams] = useSearchParams();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // URL-backed search + saved views (design 1c). The query + committed terms
   // filter name/email on the client (the list endpoint has no search param).
@@ -119,7 +115,10 @@ export function BorrowersListPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`BORROWERS — ${workspaceName}`} titlebarVariant="mint">
+      <Window
+        title={<WorkspaceTitle>{t`BORROWERS`}</WorkspaceTitle>}
+        titlebarVariant="mint"
+      >
         <ViewBar
           {...viewBar}
           itemCount={rows.length}

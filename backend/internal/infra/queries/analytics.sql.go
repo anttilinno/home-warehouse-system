@@ -317,19 +317,21 @@ func (q *Queries) GetMonthlyLoanActivity(ctx context.Context, arg GetMonthlyLoan
 
 const getRecentActivity = `-- name: GetRecentActivity :many
 SELECT
-    id,
-    workspace_id,
-    user_id,
-    action,
-    entity_type,
-    entity_id,
-    entity_name,
-    changes,
-    metadata,
-    created_at
-FROM warehouse.activity_log
-WHERE workspace_id = $1
-ORDER BY created_at DESC
+    a.id,
+    a.workspace_id,
+    a.user_id,
+    a.action,
+    a.entity_type,
+    a.entity_id,
+    a.entity_name,
+    a.changes,
+    a.metadata,
+    a.created_at,
+    u.full_name AS user_name
+FROM warehouse.activity_log a
+LEFT JOIN auth.users u ON a.user_id = u.id
+WHERE a.workspace_id = $1
+ORDER BY a.created_at DESC
 LIMIT $2
 `
 
@@ -338,15 +340,29 @@ type GetRecentActivityParams struct {
 	Limit       int32     `json:"limit"`
 }
 
-func (q *Queries) GetRecentActivity(ctx context.Context, arg GetRecentActivityParams) ([]WarehouseActivityLog, error) {
+type GetRecentActivityRow struct {
+	ID          uuid.UUID                   `json:"id"`
+	WorkspaceID uuid.UUID                   `json:"workspace_id"`
+	UserID      pgtype.UUID                 `json:"user_id"`
+	Action      WarehouseActivityActionEnum `json:"action"`
+	EntityType  WarehouseActivityEntityEnum `json:"entity_type"`
+	EntityID    uuid.UUID                   `json:"entity_id"`
+	EntityName  *string                     `json:"entity_name"`
+	Changes     []byte                      `json:"changes"`
+	Metadata    []byte                      `json:"metadata"`
+	CreatedAt   pgtype.Timestamptz          `json:"created_at"`
+	UserName    *string                     `json:"user_name"`
+}
+
+func (q *Queries) GetRecentActivity(ctx context.Context, arg GetRecentActivityParams) ([]GetRecentActivityRow, error) {
 	rows, err := q.db.Query(ctx, getRecentActivity, arg.WorkspaceID, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []WarehouseActivityLog{}
+	items := []GetRecentActivityRow{}
 	for rows.Next() {
-		var i WarehouseActivityLog
+		var i GetRecentActivityRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.WorkspaceID,
@@ -358,6 +374,7 @@ func (q *Queries) GetRecentActivity(ctx context.Context, arg GetRecentActivityPa
 			&i.Changes,
 			&i.Metadata,
 			&i.CreatedAt,
+			&i.UserName,
 		); err != nil {
 			return nil, err
 		}

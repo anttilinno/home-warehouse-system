@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   BevelButton,
@@ -13,6 +13,7 @@ import { useContainersQuery } from "../hooks/useContainersQuery";
 import { useLocationsQuery } from "../hooks/useLocationsQuery";
 import { useContainerMutations } from "../hooks/useContainerMutations";
 import { useUsageCountTarget } from "../hooks/useUsageCountTarget";
+import { labelPrintPath } from "@/features/labels/labelPrintPath";
 import { ContainerFormDialog } from "./ContainerFormDialog";
 import { TaxonomyTabState } from "./TaxonomyTabState";
 
@@ -53,6 +54,14 @@ interface FormState {
 
 export function ContainersTab() {
   const { t } = useLingui();
+  const navigate = useNavigate();
+  const printLabels = (cs: Container[]) =>
+    navigate(
+      labelPrintPath(
+        "container",
+        cs.filter((c) => c.short_code).map((c) => c.id),
+      ),
+    );
 
   const { rows, isLoading, isError, refetch } = useContainersQuery();
   const { rows: locationRows } = useLocationsQuery();
@@ -194,8 +203,16 @@ export function ContainersTab() {
           <div className="flex flex-col gap-sp-5">
             {groups.map((group) => (
               <div key={group.key} className="flex flex-col">
-                <div className="bg-bg-panel-2 px-sp-2 py-sp-1 text-11 font-bold uppercase tracking-8 text-fg-muted">
+                <div className="flex items-center justify-between bg-bg-panel-2 px-sp-2 py-sp-1 text-11 font-bold uppercase tracking-8 text-fg-muted">
                   {group.name}
+                  <BevelButton
+                    type="button"
+                    className="!px-[8px] !py-[2px] !text-11"
+                    aria-label={t`Print labels for ${group.name}`}
+                    onClick={() => printLabels(group.containers)}
+                  >
+                    <Trans>PRINT LABELS</Trans>
+                  </BevelButton>
                 </div>
                 <RetroTable>
                   <tbody>
@@ -219,7 +236,7 @@ export function ContainersTab() {
                             {c.name}
                           </span>
                           {c.short_code && (
-                            <span className="ml-sp-2 font-mono text-11 text-fg-faint">
+                            <span className="ml-sp-2 font-mono text-11 text-fg-muted">
                               {c.short_code}
                             </span>
                           )}
@@ -238,6 +255,17 @@ export function ContainersTab() {
                             >
                               EDIT
                             </BevelButton>
+                            {c.short_code && (
+                              <BevelButton
+                                type="button"
+                                aria-label={t`Print label for ${c.name}`}
+                                title={t`Print label for ${c.name}`}
+                                className="!px-[8px] !py-[2px] !text-11"
+                                onClick={() => printLabels([c])}
+                              >
+                                <Trans>PRINT</Trans>
+                              </BevelButton>
+                            )}
                             <BevelButton
                               type="button"
                               variant="danger"

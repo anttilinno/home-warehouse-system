@@ -71,9 +71,7 @@ describe("shortCodeEntityPath", () => {
     expect(shortCodeEntityPath({ ...MATCH, entity_type: "item" })).toBe(
       "/items/loc-1",
     );
-    expect(shortCodeEntityPath(MATCH)).toBe(
-      "/taxonomy?tab=locations&focus=loc-1",
-    );
+    expect(shortCodeEntityPath(MATCH)).toBe("/locations/loc-1");
     expect(shortCodeEntityPath({ ...MATCH, entity_type: "container" })).toBe(
       "/taxonomy?tab=containers&focus=loc-1",
     );

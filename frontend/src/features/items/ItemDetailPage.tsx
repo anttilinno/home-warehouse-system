@@ -20,7 +20,9 @@ import { itemsApi } from "@/lib/api/items";
 import { photosApi } from "@/lib/api/photos";
 import type { Item } from "@/lib/types";
 import type { Category } from "@/lib/api/category";
+import { labelPrintPath } from "@/features/labels/labelPrintPath";
 import { useItemMutations } from "./hooks/useItemMutations";
+import { useFavoriteItems } from "./hooks/useFavoriteItems";
 import { PhotoGallery } from "./components/PhotoGallery";
 import { PhotoLightbox } from "./components/PhotoLightbox";
 import { PhotoUpload } from "./components/PhotoUpload";
@@ -32,6 +34,8 @@ import {
 import { ItemLabels } from "./components/ItemLabels";
 import { InventoryPanel } from "./components/InventoryPanel";
 import { ItemAttachmentPanel } from "./components/ItemAttachmentPanel";
+import { ItemChangesList } from "./components/ItemChangesList";
+import { PinButton } from "./components/PinButton";
 import { PaperlessLinkDialog } from "./components/PaperlessLinkDialog";
 import { useItemMovements } from "./hooks/useItemMovements";
 import { MovementsPanel } from "@/features/inventory/components/MovementsPanel";
@@ -76,6 +80,7 @@ export function ItemDetailPage() {
   const archiveItem = archive.mutate;
   const restoreItem = restore.mutate;
   const deleteItem = del.mutate;
+  const favorites = useFavoriteItems();
 
   const item = itemQuery.data;
   const photos = useMemo(() => photosQuery.data ?? [], [photosQuery.data]);
@@ -216,7 +221,10 @@ export function ItemDetailPage() {
       label: <Trans>HISTORY</Trans>,
       content: (
         <div className="flex flex-col gap-sp-4">
-          <LoanHistoryList history={historyLoans} />
+          <ItemChangesList wsId={wsId as string} itemId={item.id} />
+          <div className="border-t-2 border-border-ink pt-sp-3">
+            <LoanHistoryList history={historyLoans} />
+          </div>
           <div className="flex flex-col gap-sp-2 border-t-2 border-border-ink pt-sp-3">
             <MovementsPanel
               movements={itemMovements.movements}
@@ -240,6 +248,10 @@ export function ItemDetailPage() {
         titlebarVariant="mint"
         actions={
           <span className="flex items-center gap-sp-1">
+            <PinButton
+              pinned={favorites.isPinned(item.id)}
+              onToggle={() => favorites.toggle(item.id)}
+            />
             <BevelButton
               className="!px-[8px] !py-[2px] !text-11"
               onClick={() => navigate(`/items/${item.id}/edit`)}
@@ -292,6 +304,11 @@ export function ItemDetailPage() {
                   }}
                 >
                   <Trans>Link Paperless document</Trans>
+                </BevelButton>
+                <BevelButton
+                  onClick={() => navigate(labelPrintPath("item", [item.id]))}
+                >
+                  <Trans>PRINT LABEL</Trans>
                 </BevelButton>
                 <BevelButton
                   variant="danger"
@@ -444,7 +461,7 @@ function DetailsTab({
 
       {/* Labels row. */}
       <div className="flex flex-col gap-sp-2 border-t-2 border-border-ink pt-sp-3">
-        <p className="text-10 font-bold uppercase tracking-14 text-fg-muted">
+        <p className="text-11 font-bold uppercase tracking-14 text-fg-muted">
           <Trans>Labels</Trans>
         </p>
         <ItemLabels wsId={wsId} itemId={item.id} />

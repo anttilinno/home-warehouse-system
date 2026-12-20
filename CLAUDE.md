@@ -53,7 +53,7 @@ system Firefox/Zen, so a second project only adds a download for no coverage.
 
 The specs ARE typechecked: `frontend/tsconfig.e2e.json` covers `e2e/` +
 `playwright.config.ts` and is referenced from the root `tsconfig.json`, so
-`bun run lint:tsc` (and the pre-push hook) compile them. Before that project
+`bun run lint:tsrs` (and the pre-push hook) compile them. Before that project
 existed no tsconfig included `e2e/`, and a bad locator or a wrong Playwright
 API was only discoverable by running the whole live stack.
 
@@ -155,7 +155,7 @@ reaches master. `mise run setup` enables it; otherwise run once:
 - **Frontend:** `format:check` (read-only `biome format src`, no `--write` —
   mirrors the build's `prebuild`/CI so format drift can't sit uncommitted and
   dirty a deploy tag), `biome lint --diagnostic-level=error` (blocks correctness
-  errors; pre-existing style warnings don't), `tsc`, a **complexity gate**
+  errors; pre-existing style warnings don't), `tsrs` (`tsrs -b`, the oxc Rust port of tsc), a **complexity gate**
   (`bun run lint:complexity` — ESLint + sonarjs, cyclomatic AND cognitive
   threshold 15; config `frontend/eslint.complexity.config.mjs`, the
   gocognit/gocyclo analog), and a **duplication ceiling** (`jscpd` over `src`,

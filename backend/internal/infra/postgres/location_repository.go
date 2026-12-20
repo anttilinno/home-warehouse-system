@@ -156,9 +156,10 @@ func (r *LocationRepository) ShortCodeExists(ctx context.Context, shortCode stri
 
 func (r *LocationRepository) Search(ctx context.Context, workspaceID uuid.UUID, query string, limit int) ([]*location.Location, error) {
 	rows, err := r.queries.SearchLocations(ctx, queries.SearchLocationsParams{
-		WorkspaceID:    workspaceID,
-		PlaintoTsquery: query,
-		Limit:          int32(limit),
+		WorkspaceID: workspaceID,
+		Query:       query,
+		PrefixQuery: prefixTSQuery(query),
+		RowLimit:    int32(limit),
 	})
 	if err != nil {
 		return nil, err

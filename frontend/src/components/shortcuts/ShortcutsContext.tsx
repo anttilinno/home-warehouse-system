@@ -72,6 +72,10 @@ export function ShortcutsProvider({
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       // BAR-03: never fire while typing in an editable surface.
       if (isEditableTarget(e.target)) return;
+      // Page shortcuts act on the page behind an open modal (e.g. A = archive
+      // the selection while a bulk dialog is up), so they pause while any
+      // aria-modal dialog is mounted. Every modal here unmounts when closed.
+      if (document.querySelector('[aria-modal="true"]')) return;
       const match = shortcutsRef.current.find(
         (s) => s.key.toUpperCase() === e.key.toUpperCase(),
       );

@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { Link } from "react-router";
 import { PixelIcon } from "@/components/retro";
 import { BevelButton } from "../BevelButton";
 import { RetroBadge } from "../RetroBadge";
@@ -67,6 +68,8 @@ export interface RetroTreeProps {
    * links, which land on the tab and must point at one row in a big tree.
    */
   focusId?: string;
+  /** When set, the row name links here (e.g. a detail page). */
+  nodeHref?: (node: RetroTreeNode) => string;
 }
 
 // The ancestor chain of `id`, so a deep-linked row can be revealed. `null` when
@@ -112,6 +115,7 @@ export function RetroTree({
   emptyState,
   leadingAction,
   focusId,
+  nodeHref,
 }: Readonly<RetroTreeProps>) {
   const [expanded, setExpanded] = useState<Set<string>>(
     () => new Set(getSet(storageKey)),
@@ -295,7 +299,7 @@ export function RetroTree({
               onKeyDown={(e) => onKeyDown(e, row)}
               onClick={() => hasChildren && toggle(node.id)}
               data-focused={node.id === focusId ? "true" : undefined}
-              className={`group relative flex cursor-default items-center gap-sp-1 py-[3px] pr-sp-2 hover:bg-bg-panel-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-[-2px] ${
+              className={`group relative flex cursor-default items-center gap-sp-1 py-[3px] max-md:py-[4px] pr-sp-2 hover:bg-bg-panel-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-[-2px] ${
                 node.id === focusId ? "bg-titlebar-butter" : ""
               }`}
             >
@@ -324,7 +328,7 @@ export function RetroTree({
                     e.stopPropagation();
                     toggle(node.id);
                   }}
-                  className="w-[12px] shrink-0 text-center text-12 leading-none text-fg-ink"
+                  className="relative w-[12px] shrink-0 text-center text-12 leading-none text-fg-ink before:absolute before:-inset-x-[6px] before:-inset-y-[4px] before:content-['']"
                 >
                   {isOpen ? (
                     <PixelIcon name="chevron-down" size={16} />
@@ -348,13 +352,26 @@ export function RetroTree({
                   node.isArchived ? "text-fg-muted" : "text-fg-ink"
                 }`}
               >
-                {node.name}
+                {nodeHref ? (
+                  // tabIndex -1: the treeitem owns keyboard focus (roving);
+                  // stopPropagation so following the link never toggles.
+                  <Link
+                    to={nodeHref(node)}
+                    tabIndex={-1}
+                    onClick={(e) => e.stopPropagation()}
+                    className="underline-offset-2 hover:underline"
+                  >
+                    {node.name}
+                  </Link>
+                ) : (
+                  node.name
+                )}
               </span>
 
               {/* Short code — muted mono, pinned to the RIGHT edge (ml-auto)
                   instead of sitting right after the name with a dead gap. */}
               {node.shortCode && (
-                <span className="ml-auto shrink-0 pl-sp-2 font-mono text-11 text-fg-faint">
+                <span className="ml-auto shrink-0 pl-sp-2 font-mono text-11 text-fg-muted">
                   {node.shortCode}
                 </span>
               )}

@@ -16,7 +16,7 @@
     "lint:css": "bun ../scripts/check-arbitrary-typography.mjs src",
     "lint:i18n:format": "bun ../scripts/check-i18n-format.mjs",
     "lint:i18n": "bun ../scripts/check-i18n-catalog.mjs",
-    "lint:tsc": "tsrs -b --noEmit",
+    "lint:tsrs": "tsrs -b --noEmit",
     "lint:bundle": "vite build && bun ../scripts/check-bundle-budget.mjs",
     "lint:biome": "biome lint src",
     "lint:dup": "jscpd src --min-lines 8 --min-tokens 60 --format \"typescript,tsx\" --ignore \"**/*.test.ts,**/*.test.tsx,**/test/**\"",
@@ -49,6 +49,7 @@
     "recharts": "^3.11.3",
     "sonner": "2.0.8",
     "tinykeys": "4.0.1",
+    "uqr": "^0.1.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

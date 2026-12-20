@@ -51,7 +51,7 @@ function SortableTh({
         type="button"
         aria-label={ariaLabel}
         onClick={() => onSort(sortKey)}
-        className="cursor-pointer font-bold uppercase tracking-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink"
+        className="relative cursor-pointer font-bold uppercase tracking-7 before:absolute before:inset-x-0 before:-inset-y-[4px] before:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink"
       >
         {label}
         <span aria-hidden="true">{sortGlyph(sortKey)}</span>
@@ -64,7 +64,6 @@ export function InventoryResults({
   isLoading,
   isError,
   visible,
-  itemName,
   hasFilters,
   onAdd,
   onClearAll,
@@ -79,7 +78,6 @@ export function InventoryResults({
   isLoading: boolean;
   isError: boolean;
   visible: Inventory[];
-  itemName: (id: string) => string | undefined;
   hasFilters: boolean;
   onAdd: () => void;
   onClearAll: () => void;
@@ -192,7 +190,7 @@ export function InventoryResults({
             <InventoryRow
               key={entry.id}
               entry={entry}
-              name={itemName(entry.item_id)}
+              name={entry.item_name}
               {...rowActions}
             />
           ))}

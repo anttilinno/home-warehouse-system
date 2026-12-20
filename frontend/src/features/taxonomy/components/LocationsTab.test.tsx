@@ -73,9 +73,17 @@ describe("LocationsTab", () => {
     const user = userEvent.setup();
     renderTab();
     await screen.findByText("Garage");
-    await user.click(screen.getByText("Garage"));
+    await user.click(screen.getByRole("button", { name: "Expand" }));
     // Shelf A nests under Garage via parent_location (NOT _id — Pitfall 6).
     expect(await screen.findByText("Shelf A")).toBeInTheDocument();
+  });
+
+  it("each row name links to the location detail page", async () => {
+    renderTab();
+    expect(await screen.findByRole("link", { name: "Garage" })).toHaveAttribute(
+      "href",
+      "/locations/loc-1",
+    );
   });
 
   it("?focus= reveals a nested row without any clicking (scan deep link)", async () => {

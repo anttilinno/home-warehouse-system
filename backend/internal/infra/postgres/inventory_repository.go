@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -137,14 +138,16 @@ func (r *InventoryRepository) FindByID(ctx context.Context, id, workspaceID uuid
 	return r.rowToInventory(row), nil
 }
 
-func (r *InventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*inventory.Inventory, int, error) {
+func (r *InventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]inventory.ListedInventory, int, error) {
 	// Mirrors items: false → active only, true → include archived.
 	archived := &includeArchived
+	patterns := likePatterns(search)
 
 	// Get total count
 	total, err := r.q(ctx).CountInventory(ctx, queries.CountInventoryParams{
 		WorkspaceID: workspaceID,
 		Archived:    archived,
+		Patterns:    patterns,
 	})
 	if err != nil {
 		return nil, 0, err
@@ -156,17 +159,38 @@ func (r *InventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, p
 		Limit:       int32(pagination.Limit()),
 		Offset:      int32(pagination.Offset()),
 		Archived:    archived,
+		Patterns:    patterns,
 	})
 	if err != nil {
 		return nil, 0, err
 	}
 
-	inventories := make([]*inventory.Inventory, 0, len(rows))
+	inventories := make([]inventory.ListedInventory, 0, len(rows))
 	for _, row := range rows {
-		inventories = append(inventories, r.rowToInventory(row))
+		inventories = append(inventories, inventory.ListedInventory{
+			Inventory:     r.rowToInventory(row.WarehouseInventory),
+			ItemName:      row.ItemName,
+			ItemSKU:       row.ItemSku,
+			LocationName:  row.LocationName,
+			ContainerName: row.ContainerName,
+		})
 	}
 
 	return inventories, int(total), nil
+}
+
+// likePatterns turns a free-text search into ILIKE ALL patterns: one
+// "%term%" per whitespace-separated term, with LIKE metacharacters escaped so
+// they match literally. An empty search yields an empty (non-nil) slice, which
+// ILIKE ALL treats as "no filter".
+func likePatterns(search string) []string {
+	escape := strings.NewReplacer("\\", "\\\\", "%", "\\%", "_", "\\_")
+	terms := strings.Fields(search)
+	patterns := make([]string, len(terms))
+	for i, term := range terms {
+		patterns[i] = "%" + escape.Replace(term) + "%"
+	}
+	return patterns
 }
 
 func (r *InventoryRepository) FindByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*inventory.Inventory, error) {
@@ -186,7 +210,7 @@ func (r *InventoryRepository) FindByItem(ctx context.Context, workspaceID, itemI
 	return inventories, nil
 }
 
-func (r *InventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*inventory.Inventory, error) {
+func (r *InventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]inventory.ListedInventory, error) {
 	rows, err := r.q(ctx).ListInventoryByLocation(ctx, queries.ListInventoryByLocationParams{
 		WorkspaceID: workspaceID,
 		LocationID:  locationID,
@@ -195,9 +219,15 @@ func (r *InventoryRepository) FindByLocation(ctx context.Context, workspaceID, l
 		return nil, err
 	}
 
-	inventories := make([]*inventory.Inventory, 0, len(rows))
+	inventories := make([]inventory.ListedInventory, 0, len(rows))
 	for _, row := range rows {
-		inventories = append(inventories, r.rowToInventory(row))
+		inventories = append(inventories, inventory.ListedInventory{
+			Inventory:     r.rowToInventory(row.WarehouseInventory),
+			ItemName:      row.ItemName,
+			ItemSKU:       row.ItemSku,
+			LocationName:  row.LocationName,
+			ContainerName: row.ContainerName,
+		})
 	}
 
 	return inventories, nil

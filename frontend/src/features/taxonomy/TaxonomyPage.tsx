@@ -2,11 +2,12 @@ import { useCallback, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Window, RetroTabs } from "@/components/retro";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import { CategoriesTab } from "./components/CategoriesTab";
 import { LocationsTab } from "./components/LocationsTab";
 import { ContainersTab } from "./components/ContainersTab";
 import { LabelsTab } from "./components/LabelsTab";
+import { CompaniesTab } from "./components/CompaniesTab";
 
 // Phase 10 Plan 02 — the /taxonomy page shell (TAX-01). MIRRORS LoansListPage:
 // one mint Window, RetroTabs with the active tab in `?tab=` (the
@@ -18,7 +19,13 @@ import { LabelsTab } from "./components/LabelsTab";
 //
 // RetroTabs owns its panel padding (p-sp-4) — do NOT double-pad inside panels.
 
-const TAB_IDS = ["categories", "locations", "containers", "labels"] as const;
+const TAB_IDS = [
+  "categories",
+  "locations",
+  "containers",
+  "labels",
+  "companies",
+] as const;
 type TaxTab = (typeof TAB_IDS)[number];
 
 const TABS: { id: TaxTab; label: ReactNode }[] = [
@@ -26,6 +33,7 @@ const TABS: { id: TaxTab; label: ReactNode }[] = [
   { id: "locations", label: <Trans>LOCATIONS</Trans> },
   { id: "containers", label: <Trans>CONTAINERS</Trans> },
   { id: "labels", label: <Trans>LABELS</Trans> },
+  { id: "companies", label: <Trans>COMPANIES</Trans> },
 ];
 
 function isTaxTab(value: string | null): value is TaxTab {
@@ -35,24 +43,22 @@ function isTaxTab(value: string | null): value is TaxTab {
 export function TaxonomyPage() {
   const { t } = useLingui();
   const [params, setSearchParams] = useSearchParams();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
 
   const raw = params.get("tab");
   const tab: TaxTab = isTaxTab(raw) ? raw : "categories";
 
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
-
   const titleFor = (id: TaxTab): string => {
     switch (id) {
       case "categories":
-        return t`CATEGORIES — ${workspaceName}`;
+        return t`CATEGORIES`;
       case "locations":
-        return t`LOCATIONS — ${workspaceName}`;
+        return t`LOCATIONS`;
       case "containers":
-        return t`CONTAINERS — ${workspaceName}`;
+        return t`CONTAINERS`;
       case "labels":
-        return t`LABELS — ${workspaceName}`;
+        return t`LABELS`;
+      case "companies":
+        return t`COMPANIES`;
     }
   };
 
@@ -79,6 +85,8 @@ export function TaxonomyPage() {
         return <ContainersTab />;
       case "labels":
         return <LabelsTab />;
+      case "companies":
+        return <CompaniesTab />;
     }
   };
 
@@ -90,7 +98,10 @@ export function TaxonomyPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={titleFor(tab)} titlebarVariant="mint">
+      <Window
+        title={<WorkspaceTitle>{titleFor(tab)}</WorkspaceTitle>}
+        titlebarVariant="mint"
+      >
         {/* Tabs hidden on mobile — categories/locations/containers each have a
             Sidebar (mobile menu) entry, and the Window title names the active
             view, so the in-page strip is redundant and only forces a scroll. */}

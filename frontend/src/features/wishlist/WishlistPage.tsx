@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Window, RetroTabs, RetroConfirmDialog } from "@/components/retro";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import type { WishlistItem, WishlistStatus } from "@/lib/api/wishlist";
 import { useWishlist } from "./hooks/useWishlist";
 import { useWishlistMutations } from "./hooks/useWishlistMutations";
@@ -33,15 +33,11 @@ function readStatus(params: URLSearchParams): WishlistStatus {
 export function WishlistPage() {
   const { t } = useLingui();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
 
   const status = useMemo(() => readStatus(searchParams), [searchParams]);
   const { rows, isLoading, isError } = useWishlist(status);
   const { remove } = useWishlistMutations();
   const removeItem = remove.mutate;
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // Dialog state: closed | create | edit(item).
   const [dialog, setDialog] = useState<
@@ -88,7 +84,10 @@ export function WishlistPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`WISHLIST — ${workspaceName}`} titlebarVariant="blue">
+      <Window
+        title={<WorkspaceTitle>{t`WISHLIST`}</WorkspaceTitle>}
+        titlebarVariant="blue"
+      >
         <RetroTabs tabs={tabs} value={status} onChange={setStatus} />
       </Window>
 

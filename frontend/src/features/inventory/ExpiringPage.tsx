@@ -9,6 +9,7 @@ import {
   RetroEmptyState,
 } from "@/components/retro";
 import type { ExpiringEntry } from "@/lib/types";
+import { daysFromToday, inDaysLabel } from "@/lib/utils/days";
 import { InventoryScopeTabs } from "@/features/items/components/InventoryScopeTabs";
 import {
   useExpiringQuery,
@@ -24,31 +25,19 @@ import {
 //
 // Near-vs-past is CLIENT-computed (the backend returns the window but does not
 // classify): daysDelta = date − today.
-//   • daysDelta >= 0 → butter chip `in {n}d` (in 0d = today). Warning.
+//   • daysDelta >= 0 → butter chip `in {n}d` (`today` at 0). Warning.
 //   • daysDelta <  0 → danger chip `⚠ −{n}d`. Overdue.
 // The `in`/`−`/`⚠` prefix carries the signal for color-blind users — color is
 // never the sole signal (UI-SPEC §5, R12). Single list sorted by date asc
 // (most-overdue first).
 
-// Compute whole-day delta between a YYYY-MM-DD date and today (date-only, no
-// time component — the projection's `date` has no clock).
-function daysDeltaFrom(dateStr: string, today: Date): number {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const target = Date.UTC(y, (m ?? 1) - 1, d ?? 1);
-  const now = Date.UTC(
-    today.getUTCFullYear(),
-    today.getUTCMonth(),
-    today.getUTCDate(),
-  );
-  return Math.round((target - now) / 86_400_000);
-}
-
 function WhenChip({ delta }: Readonly<{ delta: number }>) {
+  const { t } = useLingui();
   if (delta >= 0) {
     // Near future (and today) — butter warning chip.
     return (
       <span className="inline-flex items-center rounded-chip border border-border-ink bg-titlebar-butter px-sp-2 py-px font-mono text-11 font-bold tabular-nums text-fg-ink">
-        in {delta}d
+        {inDaysLabel(t, delta)}
       </span>
     );
   }
@@ -75,7 +64,7 @@ export function ExpiringPage() {
     const today = new Date();
     const items: (ExpiringEntry & { delta: number })[] = (
       data?.items ?? []
-    ).map((e) => ({ ...e, delta: daysDeltaFrom(e.date, today) }));
+    ).map((e) => ({ ...e, delta: daysFromToday(e.date, today) ?? 0 }));
     items.sort((a, b) => {
       if (a.date < b.date) return -1;
       if (a.date > b.date) return 1;

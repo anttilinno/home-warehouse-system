@@ -48,6 +48,29 @@ func NewLoanReminderProcessor(pool *pgxpool.Pool, emailSender EmailSender, pushS
 	}
 }
 
+// loanPrefKey is the users.notification_preferences key gating loan
+// due-soon/overdue alerts. Missing key means enabled.
+const loanPrefKey = "loan_alerts"
+
+// Notification metadata keys shared with the other reminder jobs.
+const (
+	metaDedupeKey = "dedupe_key" // read back by CountNotificationsByDedupeKey
+	metaItemName  = "item_name"
+	metaIsOverdue = "is_overdue"
+)
+
+// DedupeKey identifies one (loan, due-soon|overdue, due date) notification
+// slot, so each workspace admin is alerted once when a loan nears its due date
+// and once more when it becomes overdue, instead of on every daily run.
+// Extending the due date produces a fresh key.
+func (p LoanReminderPayload) DedupeKey() string {
+	kind := "due"
+	if p.IsOverdue {
+		kind = "overdue"
+	}
+	return fmt.Sprintf("loan:%s:%s:%s", p.LoanID, kind, p.DueDate.Format("2006-01-02"))
+}
+
 // ProcessTask handles the loan reminder task.
 func (p *LoanReminderProcessor) ProcessTask(ctx context.Context, t *asynq.Task) error {
 	var payload LoanReminderPayload
@@ -58,8 +81,8 @@ func (p *LoanReminderProcessor) ProcessTask(ctx context.Context, t *asynq.Task) 
 	log.Printf("Processing loan reminder for loan %s, borrower: %s, item: %s",
 		payload.LoanID, payload.BorrowerName, payload.ItemName)
 
-	// Send the reminder email
-	if p.emailSender != nil {
+	// Email the borrower, when there is a mailer and an address.
+	if p.emailSender != nil && payload.BorrowerEmail != "" {
 		if err := p.emailSender.SendLoanReminder(
 			ctx,
 			payload.BorrowerEmail,
@@ -72,11 +95,12 @@ func (p *LoanReminderProcessor) ProcessTask(ctx context.Context, t *asynq.Task) 
 		}
 	}
 
-	// Send push notifications to workspace members (owners/admins)
-	if p.pushSender != nil && p.pushSender.IsEnabled() {
-		if err := p.sendPushNotifications(ctx, payload); err != nil {
-			// Log but don't fail the task if push fails
-			log.Printf("Failed to send push notification for loan %s: %v", payload.LoanID, err)
+	// Alert workspace owners/admins: in-app notification, plus web push when
+	// configured (same as the expiry/maintenance jobs).
+	if p.pool != nil {
+		if err := p.notifyMembers(ctx, payload); err != nil {
+			// Log but don't fail the task if alerting fails
+			log.Printf("Failed to alert members for loan %s: %v", payload.LoanID, err)
 		}
 	}
 
@@ -84,11 +108,23 @@ func (p *LoanReminderProcessor) ProcessTask(ctx context.Context, t *asynq.Task) 
 	return nil
 }
 
-// sendPushNotifications sends push notifications to workspace admins/owners about the loan.
-func (p *LoanReminderProcessor) sendPushNotifications(ctx context.Context, payload LoanReminderPayload) error {
+// loanMessage builds the notification type/title/body for a payload.
+func loanMessage(payload LoanReminderPayload) (notifType queries.AuthNotificationTypeEnum, title, body string) {
+	dateStr := payload.DueDate.Format("Jan 2, 2006")
+	if payload.IsOverdue {
+		return queries.AuthNotificationTypeEnumLOANOVERDUE, "Loan Overdue",
+			fmt.Sprintf("%s borrowed by %s was due on %s", payload.ItemName, payload.BorrowerName, dateStr)
+	}
+	return queries.AuthNotificationTypeEnumLOANDUESOON, "Loan Due Soon",
+		fmt.Sprintf("%s borrowed by %s is due on %s", payload.ItemName, payload.BorrowerName, dateStr)
+}
+
+// notifyMembers creates deduplicated in-app notifications for workspace
+// owners/admins with loan_alerts enabled and, when web push is configured,
+// pushes to exactly those users.
+func (p *LoanReminderProcessor) notifyMembers(ctx context.Context, payload LoanReminderPayload) error {
 	q := queries.New(p.pool)
 
-	// Get workspace members who should receive notifications (owners and admins)
 	members, err := q.ListWorkspaceMembersByRole(ctx, queries.ListWorkspaceMembersByRoleParams{
 		WorkspaceID: payload.WorkspaceID,
 		Column2:     []queries.AuthWorkspaceRoleEnum{queries.AuthWorkspaceRoleEnumOwner, queries.AuthWorkspaceRoleEnumAdmin},
@@ -97,45 +133,44 @@ func (p *LoanReminderProcessor) sendPushNotifications(ctx context.Context, paylo
 		return fmt.Errorf("failed to get workspace members: %w", err)
 	}
 
-	if len(members) == 0 {
+	notifType, title, body := loanMessage(payload)
+	metadata, _ := json.Marshal(map[string]interface{}{
+		metaDedupeKey:   payload.DedupeKey(),
+		"loan_id":       payload.LoanID.String(),
+		metaItemName:    payload.ItemName,
+		"borrower_name": payload.BorrowerName,
+		"due_date":      payload.DueDate.Format("2006-01-02"),
+		metaIsOverdue:   payload.IsOverdue,
+	})
+
+	userIDs := createDedupedNotifications(ctx, q, members, dedupedNotification{
+		WorkspaceID: payload.WorkspaceID,
+		PrefKey:     loanPrefKey,
+		Type:        notifType,
+		DedupeKey:   payload.DedupeKey(),
+		Title:       title,
+		Body:        body,
+		Metadata:    metadata,
+	})
+	if len(userIDs) == 0 || p.pushSender == nil || !p.pushSender.IsEnabled() {
 		return nil
 	}
 
-	// Collect user IDs
-	userIDs := make([]uuid.UUID, len(members))
-	for i, m := range members {
-		userIDs[i] = m.UserID
-	}
-
-	// Build push message
-	title := "Loan Due Soon"
-	body := fmt.Sprintf("%s borrowed by %s is due on %s",
-		payload.ItemName, payload.BorrowerName, payload.DueDate.Format("Jan 2, 2006"))
-	tag := "loan-due"
-
-	if payload.IsOverdue {
-		title = "Loan Overdue"
-		body = fmt.Sprintf("%s borrowed by %s was due on %s",
-			payload.ItemName, payload.BorrowerName, payload.DueDate.Format("Jan 2, 2006"))
-		tag = "loan-overdue"
-	}
-
-	message := webpush.PushMessage{
+	return p.pushSender.SendToUsers(ctx, userIDs, webpush.PushMessage{
 		Title: title,
 		Body:  body,
 		Icon:  "/icon-192.png",
-		Badge: "/favicon-32x32.png",
-		Tag:   tag,
-		URL:   fmt.Sprintf("/dashboard/loans/%s", payload.LoanID),
+		// Per-loan tag: two overdue loans must not replace each other on the
+		// device; a loan's overdue alert does replace its own due-soon one.
+		Tag: "loan-" + payload.LoanID.String(),
+		URL: "/loans",
 		Data: map[string]interface{}{
 			"type":         "loan_reminder",
 			"loan_id":      payload.LoanID.String(),
 			"workspace_id": payload.WorkspaceID.String(),
-			"is_overdue":   payload.IsOverdue,
+			metaIsOverdue:  payload.IsOverdue,
 		},
-	}
-
-	return p.pushSender.SendToUsers(ctx, userIDs, message)
+	})
 }
 
 // LoanReminderScheduler schedules loan reminder tasks.
@@ -171,8 +206,11 @@ func (s *LoanReminderScheduler) ScheduleReminders(ctx context.Context) error {
 
 	now := time.Now()
 	for _, loan := range loans {
-		if loan.BorrowerEmail == nil || *loan.BorrowerEmail == "" {
-			continue
+		// A borrower without an email still produces a reminder: the admin
+		// push does not depend on it, only the (optional) borrower email does.
+		var borrowerEmail string
+		if loan.BorrowerEmail != nil {
+			borrowerEmail = *loan.BorrowerEmail
 		}
 
 		var dueDate time.Time
@@ -184,7 +222,7 @@ func (s *LoanReminderScheduler) ScheduleReminders(ctx context.Context) error {
 			LoanID:        loan.ID,
 			WorkspaceID:   loan.WorkspaceID,
 			BorrowerName:  loan.BorrowerName,
-			BorrowerEmail: *loan.BorrowerEmail,
+			BorrowerEmail: borrowerEmail,
 			ItemName:      loan.ItemName,
 			DueDate:       dueDate,
 			IsOverdue:     dueDate.Before(now),

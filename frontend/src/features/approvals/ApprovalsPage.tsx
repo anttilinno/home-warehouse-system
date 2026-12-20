@@ -5,7 +5,6 @@ import {
   Window,
   BevelButton,
   RetroTable,
-  RetroBadge,
   RetroInput,
   RetroEmptyState,
   BulkActionBar,
@@ -14,8 +13,9 @@ import {
 import { RetroConfirmDialog } from "@/components/retro/overlay";
 import { useTableSelection } from "@/components/retro/data";
 import { useShortcuts } from "@/components/shortcuts";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
-import { lifecycleVerb, type PendingChangeDTO } from "@/lib/api/pendingChanges";
+import { ApprovalRow } from "./components/ApprovalRow";
 import { useApprovalsList } from "./hooks/useApprovalsList";
 import {
   useApproveChange,
@@ -37,24 +37,6 @@ import {
 // write). The shortcut bindings are useMemo'd over useCallback'd actions that
 // read `t` through a ref so the memo deps stay primitive (render-loop guard,
 // hit 4× in prior phases).
-
-const ACTION_VARIANT: Record<
-  PendingChangeDTO["action"],
-  "info" | "warn" | "danger"
-> = {
-  create: "info",
-  update: "warn",
-  delete: "danger",
-};
-
-function isoDate(value?: string): string {
-  return value ? value.slice(0, 10) : "—";
-}
-
-function shortId(value?: string | null): string {
-  if (!value) return "—";
-  return value.length > 8 ? `${value.slice(0, 8)}…` : value;
-}
 
 export function ApprovalsPage() {
   const { t } = useLingui();
@@ -102,7 +84,7 @@ export function ApprovalsPage() {
     reasonRequired: () => retroToast.error(t`A reason is required to reject.`),
   };
 
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
+  const { currentWorkspaceId: wsId } = useWorkspace();
   const queryClient = useQueryClient();
 
   const { rows, total, isLoading, isError, isForbidden } = useApprovalsList();
@@ -110,13 +92,16 @@ export function ApprovalsPage() {
   const approve = useApproveChange();
   const reject = useRejectChange();
 
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
-
   // ── Reject-reason dialog (the server requires a non-empty reason; gather one
   // for the whole batch via a small confirm dialog with a sunken input).
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState("");
+  // One change previewed at a time; the toggle never touches the selection.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const toggleOpen = useCallback(
+    (id: string) => setOpenId((cur) => (cur === id ? null : id)),
+    [],
+  );
 
   // ── Stable refs over the per-render-unstable values the bulk handlers close
   // over (`sel` is a fresh object each render; the react-query mutation objects
@@ -219,7 +204,7 @@ export function ApprovalsPage() {
     return (
       <div className="mx-auto min-w-0 max-w-[1280px]">
         <Window
-          title={t`APPROVALS — ${workspaceName}`}
+          title={<WorkspaceTitle>{t`APPROVALS`}</WorkspaceTitle>}
           titlebarVariant="butter"
         >
           <div className="p-sp-4">
@@ -243,7 +228,10 @@ export function ApprovalsPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`APPROVALS — ${workspaceName}`} titlebarVariant="butter">
+      <Window
+        title={<WorkspaceTitle>{t`APPROVALS`}</WorkspaceTitle>}
+        titlebarVariant="butter"
+      >
         {isLoading && (
           <p className="p-sp-4 font-mono text-13 text-fg-muted">
             <Trans>Loading…</Trans>
@@ -283,46 +271,21 @@ export function ApprovalsPage() {
                   <th>{t`Entity`}</th>
                   <th>{t`Action`}</th>
                   <th>{t`Requested`}</th>
+                  <th>
+                    <span className="sr-only">{t`Details`}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((change) => (
-                  <tr
+                  <ApprovalRow
                     key={change.id}
-                    aria-selected={sel.selected.has(change.id)}
-                    onClick={(e) => sel.onRowClick(change.id, e)}
-                    className={`cursor-pointer ${
-                      sel.selected.has(change.id) ? "bg-titlebar-blue/30" : ""
-                    }`}
-                  >
-                    <td>
-                      <span className="font-semibold">
-                        {change.requester_name || "—"}
-                      </span>
-                      {change.requester_email && (
-                        <span className="block font-mono text-11 text-fg-muted">
-                          {change.requester_email}
-                        </span>
-                      )}
-                    </td>
-                    <td className="font-mono text-12">
-                      <span className="font-semibold">
-                        {change.entity_type}
-                      </span>
-                      <span className="text-fg-muted">
-                        {" "}
-                        {shortId(change.entity_id)}
-                      </span>
-                    </td>
-                    <td>
-                      <RetroBadge variant={ACTION_VARIANT[change.action]}>
-                        {lifecycleVerb(change.path) ?? change.action}
-                      </RetroBadge>
-                    </td>
-                    <td className="font-mono tabular-nums text-fg-muted">
-                      {isoDate(change.created_at)}
-                    </td>
-                  </tr>
+                    change={change}
+                    selected={sel.selected.has(change.id)}
+                    open={openId === change.id}
+                    onRowClick={sel.onRowClick}
+                    onToggle={toggleOpen}
+                  />
                 ))}
               </tbody>
             </RetroTable>

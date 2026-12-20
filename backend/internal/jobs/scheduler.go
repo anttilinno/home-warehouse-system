@@ -84,13 +84,21 @@ type ThumbnailConfig struct {
 func (s *Scheduler) RegisterHandlers(emailSender EmailSender, pushSender *webpush.Sender, cleanupConfig CleanupConfig, thumbnailConfig *ThumbnailConfig) *asynq.ServeMux {
 	mux := asynq.NewServeMux()
 
-	// Loan reminder processor
+	// Loan and repair reminder processors. Like expiry/maintenance below, the
+	// ":schedule" fan-out handler MUST be registered explicitly: asynq's mux is
+	// prefix-based, so without it "loan:reminder:schedule" lands in ProcessTask
+	// with a nil payload, fails to unmarshal, and no reminder ever goes out.
 	loanProcessor := NewLoanReminderProcessor(s.pool, emailSender, pushSender)
 	mux.HandleFunc(TypeLoanReminder, loanProcessor.ProcessTask)
+	mux.HandleFunc(TypeLoanReminder+":schedule", func(ctx context.Context, t *asynq.Task) error {
+		return NewLoanReminderScheduler(s.pool, s.client).ScheduleReminders(ctx)
+	})
 
-	// Repair reminder processor
 	repairProcessor := NewRepairReminderProcessor(s.pool, pushSender)
 	mux.HandleFunc(TypeRepairReminder, repairProcessor.ProcessTask)
+	mux.HandleFunc(TypeRepairReminder+":schedule", func(ctx context.Context, t *asynq.Task) error {
+		return NewRepairReminderScheduler(s.pool, s.client).ScheduleReminders(ctx)
+	})
 
 	// Expiry reminder processor. The ":schedule" handler is registered
 	// explicitly (asynq's ServeMux is prefix-based, the longer pattern wins)

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Trans } from "@lingui/react/macro";
+import { useModalStack } from "@/components/modal";
 import { PixelIcon } from "@/components/retro";
 import type { User } from "@/lib/types";
 import { LogoutConfirm } from "./LogoutConfirm";
@@ -27,6 +28,14 @@ export function SidebarUserMenu({
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  // Join the modal stack while open: its capture-phase ESC listener closes the
+  // menu and preventDefault()s, so AppShell's ESC=history-back stays silent.
+  useModalStack(menuOpen, () => {
+    setMenuOpen(false);
+    triggerRef.current?.focus();
+  });
 
   // Close the popover on outside click (the confirm dialog owns its own dismiss).
   useEffect(() => {
@@ -45,6 +54,7 @@ export function SidebarUserMenu({
   return (
     <div ref={rootRef} className="relative mt-auto pt-sp-2">
       <button
+        ref={triggerRef}
         type="button"
         data-testid="sidebar-user-menu"
         aria-haspopup="menu"

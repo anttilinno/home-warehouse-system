@@ -3,7 +3,7 @@
   // `src`, tsconfig.node.json covers the three build configs, and nothing
   // covered `e2e`. So a bad locator, a wrong Playwright API or a stale helper
   // signature was caught only by running the whole live stack. This project
-  // puts them under `tsc -b` with the rest.
+  // puts them under `tsrs -b` with the rest.
   //
   // Separate from tsconfig.node.json because these need DOM types (page
   // evaluate callbacks, File/FormData) that the build-config project does not.

@@ -133,12 +133,12 @@ func (m *MockInventoryRepository) FindByItem(ctx context.Context, workspaceID, i
 	return mockSliceErr[*inventory.Inventory](args)
 }
 
-func (m *MockInventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*inventory.Inventory, error) {
+func (m *MockInventoryRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]inventory.ListedInventory, error) {
 	args := m.Called(ctx, workspaceID, locationID)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]*inventory.Inventory), args.Error(1)
+	return args.Get(0).([]inventory.ListedInventory), args.Error(1)
 }
 
 func (m *MockInventoryRepository) FindByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*inventory.Inventory, error) {
@@ -175,12 +175,12 @@ func (m *MockInventoryRepository) Delete(ctx context.Context, id, workspaceID uu
 	return args.Error(0)
 }
 
-func (m *MockInventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*inventory.Inventory, int, error) {
+func (m *MockInventoryRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]inventory.ListedInventory, int, error) {
 	args := m.Called(ctx, workspaceID, pagination)
 	if args.Get(0) == nil {
 		return nil, args.Int(1), args.Error(2)
 	}
-	return args.Get(0).([]*inventory.Inventory), args.Int(1), args.Error(2)
+	return args.Get(0).([]inventory.ListedInventory), args.Int(1), args.Error(2)
 }
 
 // Helper functions

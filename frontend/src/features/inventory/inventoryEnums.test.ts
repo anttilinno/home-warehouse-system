@@ -1,3 +1,4 @@
+import { i18n, type MessageDescriptor } from "@lingui/core";
 import { describe, expect, it } from "vitest";
 import type { Condition, InventoryStatus } from "@/lib/types";
 import {
@@ -74,9 +75,13 @@ describe("STATUS_VARIANT", () => {
   });
 });
 
+// Labels are lingui descriptors (translatable); resolve them like a render does.
+const render = (labels: Record<string, MessageDescriptor>) =>
+  Object.fromEntries(Object.entries(labels).map(([k, d]) => [k, i18n._(d)]));
+
 describe("CONDITION_LABEL", () => {
   it("returns Title-Case display strings (multi-word underscores collapse)", () => {
-    expect(CONDITION_LABEL).toEqual({
+    expect(render(CONDITION_LABEL)).toEqual({
       NEW: "New",
       EXCELLENT: "Excellent",
       GOOD: "Good",
@@ -90,7 +95,7 @@ describe("CONDITION_LABEL", () => {
 
 describe("STATUS_LABEL", () => {
   it("returns Title-Case display strings (ON_LOAN→On loan, IN_TRANSIT→In transit)", () => {
-    expect(STATUS_LABEL).toEqual({
+    expect(render(STATUS_LABEL)).toEqual({
       AVAILABLE: "Available",
       IN_USE: "In use",
       RESERVED: "Reserved",
@@ -113,11 +118,11 @@ describe("ordered arrays", () => {
 
   it("every array member has a label and a variant entry", () => {
     for (const c of CONDITIONS) {
-      expect(CONDITION_LABEL[c]).toBeTruthy();
+      expect(i18n._(CONDITION_LABEL[c])).toBeTruthy();
       expect(CONDITION_VARIANT[c]).toBeTruthy();
     }
     for (const s of STATUSES) {
-      expect(STATUS_LABEL[s]).toBeTruthy();
+      expect(i18n._(STATUS_LABEL[s])).toBeTruthy();
       expect(STATUS_VARIANT[s]).toBeTruthy();
     }
   });

@@ -130,9 +130,35 @@ describe("dark-mode tokens meet WCAG AA (>= 4.5:1)", () => {
       ["warn-deep", "dark"],
       ["bg-panel", "dark"],
     ],
-    // NOTE: accent-pink-deep/bg-panel and danger/danger-bg are NOT here — the 2a
-    // Solarized mock pins those exact hexes at ~4.2:1 (just under AA). Design
-    // fidelity wins; they get a documented near-AA floor below.
+    // Danger chips / alerts / overdue rows.
+    [
+      ["danger", "dark"],
+      ["danger-bg", "dark"],
+    ],
+    // Secondary text on an overdue (danger-tinted) row.
+    [
+      ["fg-muted", "dark"],
+      ["danger-bg", "dark"],
+    ],
+    // Secondary text on the hovered / keyboard-cursor row (info-bg).
+    [
+      ["fg-muted", "dark"],
+      ["info-bg", "dark"],
+    ],
+    // Selected-row text, muted cells included (globals.css remaps --fg-muted
+    // to fg-on-accent inside a selected row: fg-muted itself is 3.28:1 here).
+    [
+      ["fg-on-accent", "dark"],
+      ["selection-fill", "dark"],
+    ],
+    // "active now" mint text on the selected row.
+    [
+      ["accent-mint-deep", "dark"],
+      ["selection-fill", "dark"],
+    ],
+    // NOTE: accent-pink-deep/bg-panel is NOT here — the 2a Solarized mock pins
+    // that brand hex at ~4.2:1 (just under AA). Design fidelity wins; it gets a
+    // documented near-AA floor below.
     // On-accent ink (NON-flipping) on each (NON-flipping) pastel — the chrome
     // and selected-row contract.
     [
@@ -158,19 +184,14 @@ describe("dark-mode tokens meet WCAG AA (>= 4.5:1)", () => {
   });
 
   // Design-fidelity exception: the 2a Solarized mock pins accent-pink-deep
-  // (#dd6ea6) and danger (#e35f6b) on their dark surfaces at ~4.2:1 — just under
-  // AA. The visual match to the approved mock takes precedence, but the pair
+  // (#dd6ea6) on the dark panel at ~4.2:1 — just under AA. The visual match to the approved mock takes precedence, but the pair
   // must still clear this near-AA floor so a future edit can't quietly regress
-  // it to unreadable. If you raise the floor to 4.5, re-derive the two hexes.
+  // it to unreadable. If you raise the floor to 4.5, re-derive the hex.
   const NEAR_AA = 4.1;
   const exceptions: Array<[fg: Ref, bg: Ref]> = [
     [
       ["accent-pink-deep", "dark"],
       ["bg-panel", "dark"],
-    ],
-    [
-      ["danger", "dark"],
-      ["danger-bg", "dark"],
     ],
   ];
   it.each(exceptions)("%s on %s (mock exception, >= 4.1)", (fg, bg) => {

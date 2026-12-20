@@ -14,15 +14,17 @@
 export const INVALIDATION_MAP: Record<string, readonly (readonly unknown[])[]> =
   {
     category: [["categories"]],
-    location: [["locations"]],
-    container: [["containers"]],
-    item: [["items"]],
+    // Inventory list rows carry joined item/location/container names.
+    location: [["locations"], ["inventory"]],
+    container: [["containers"], ["inventory"]],
+    item: [["items"], ["inventory"]],
     inventory: [["inventory"]],
     loan: [["loans"]],
     borrower: [["borrowers"]],
     maintenance: [["maintenance"]],
     wishlist: [["wishlist"]],
     label: [["labels"]],
+    company: [["companies"]],
     repairlog: [["repairs"]],
     repair_photo: [["repairs"]],
     repairattachment: [["repairs"]],

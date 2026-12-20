@@ -20,6 +20,7 @@ import {
   valueLabelStyle,
   gridProps,
   truncateLabel,
+  useBarChartLayout,
 } from "../charts/retroChartTheme";
 
 // ANL-02 — top borrowers ranked by total_loans, single-series butter (the
@@ -28,18 +29,19 @@ import {
 export function TopBorrowersChart({ data }: Readonly<{ data: TopBorrower[] }>) {
   const { ink, grid, muted } = useChartColors();
   const isEmpty = data.length === 0;
+  const layout = useBarChartLayout(
+    data.map((b) => String(b.total_loans)),
+    90,
+  );
   return (
     <RetroChartFrame
       title={<Trans>Top borrowers</Trans>}
       accent="butter"
       isEmpty={isEmpty}
+      height={layout.height}
       emptyLabel={<Trans>No borrower activity for this range yet.</Trans>}
     >
-      <BarChart
-        layout="vertical"
-        data={data}
-        margin={{ top: 8, right: 16, bottom: 8, left: 8 }}
-      >
+      <BarChart layout="vertical" data={data} margin={layout.margin}>
         <CartesianGrid {...gridProps(grid)} horizontal={false} />
         <XAxis
           type="number"
@@ -51,8 +53,9 @@ export function TopBorrowersChart({ data }: Readonly<{ data: TopBorrower[] }>) {
         <YAxis
           type="category"
           dataKey="name"
-          width={90}
-          tickFormatter={(v: string) => truncateLabel(v, 11)}
+          width={layout.yWidth}
+          interval={0}
+          tickFormatter={(v: string) => truncateLabel(v, layout.maxChars)}
           tick={categoryLabelStyle(ink)}
           axisLine={axisLineProps(ink)}
           tickLine={false}

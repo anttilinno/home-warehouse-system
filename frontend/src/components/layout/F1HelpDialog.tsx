@@ -80,7 +80,8 @@ export function F1HelpDialog({
           <Row
             key={row.shortcutKey}
             shortcutKey={row.shortcutKey}
-            label={row.shortcutKey}
+            // Keycap only — the description column already says what it does.
+            label=""
             onActivate={() => {}}
             description={row.description}
           />
@@ -105,7 +106,8 @@ export function F1HelpDialog({
             <Row
               key={s.key}
               shortcutKey={s.key}
-              label={s.label}
+              label=""
+              title={s.label}
               danger={s.danger}
               onActivate={() => {
                 s.action();
@@ -129,7 +131,7 @@ function Group({
 }>) {
   return (
     <section className="flex flex-col gap-sp-2">
-      <h3 className="border-b border-dotted border-fg-faint pb-[3px] font-body text-10 font-bold uppercase tracking-14 text-fg-muted">
+      <h3 className="border-b border-dotted border-fg-faint pb-[3px] font-body text-11 font-bold uppercase tracking-14 text-fg-muted">
         {label}
       </h3>
       <div className="flex flex-col gap-sp-1">{children}</div>
@@ -140,12 +142,14 @@ function Group({
 function Row({
   shortcutKey,
   label,
+  title,
   description,
   danger,
   onActivate,
 }: Readonly<{
   shortcutKey: string;
   label: string;
+  title?: string;
   description: ReactNode;
   danger?: boolean;
   onActivate: () => void;
@@ -155,6 +159,7 @@ function Row({
       <ShortcutChip
         shortcutKey={shortcutKey}
         label={label}
+        title={title}
         danger={danger}
         onActivate={onActivate}
       />

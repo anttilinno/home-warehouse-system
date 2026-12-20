@@ -15,11 +15,12 @@ import {
   retroToast,
 } from "@/components/retro";
 import { useShortcuts } from "@/components/shortcuts";
-import { useWorkspace } from "@/features/workspace/useWorkspace";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import type { Loan } from "@/lib/types";
 import { loansToCsvBlob, triggerCsvDownload } from "./loanCsv";
 import { useLoansQuery, type LoansTab } from "./hooks/useLoansQuery";
 import { LoanRowActions } from "./components/LoanRowActions";
+import { daysFromToday, dueInLabel } from "@/lib/utils/days";
 
 // Phase 8 Plan 02 — the /loans tabbed list surface (LOAN-01). Mirrors
 // InventoryListPage's density / FilterBar / RetroTable composition and its
@@ -40,13 +41,6 @@ const TABS: { id: LoansTab; label: ReactNode }[] = [
   { id: "history", label: <Trans>HISTORY</Trans> },
 ];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Whole-day delta from now to a due date (positive = days remaining). */
-function daysUntil(due: string): number {
-  return Math.round((new Date(due).getTime() - Date.now()) / DAY_MS);
-}
-
 function isoDate(value?: string): string {
   return value ? value.slice(0, 10) : "—";
 }
@@ -58,12 +52,8 @@ export function LoansListPage() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const [, setSearchParams] = useSearchParams();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
 
   const { items, isLoading, isError, tab } = useLoansQuery();
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // ── URL-backed search + saved views (design 1c). The query + committed terms
   // filter item/borrower name on the client (the endpoint has no search param).
@@ -133,7 +123,7 @@ export function LoansListPage() {
       return <span className="text-fg-muted">—</span>;
     }
     if (loan.is_overdue) {
-      const overdueBy = Math.abs(daysUntil(loan.due_date));
+      const overdueBy = Math.abs(daysFromToday(loan.due_date) ?? 0);
       return (
         <span className="inline-flex items-center gap-[4px] rounded-chip border border-border-ink bg-danger-bg px-sp-2 py-px font-mono text-12 font-bold tabular-nums text-danger">
           <span aria-hidden="true">⚠</span>
@@ -141,10 +131,10 @@ export function LoansListPage() {
         </span>
       );
     }
-    const inDays = daysUntil(loan.due_date);
+    const inDays = daysFromToday(loan.due_date) ?? 0;
     return (
       <span className="font-mono tabular-nums text-fg-muted">
-        {inDays >= 0 ? t`due in ${inDays}d` : t`due ${isoDate(loan.due_date)}`}
+        {inDays >= 0 ? dueInLabel(t, inDays) : t`due ${isoDate(loan.due_date)}`}
       </span>
     );
   }
@@ -303,7 +293,10 @@ export function LoansListPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
-      <Window title={t`LOANS — ${workspaceName}`} titlebarVariant="mint">
+      <Window
+        title={<WorkspaceTitle>{t`LOANS`}</WorkspaceTitle>}
+        titlebarVariant="mint"
+      >
         <RetroTabs tabs={tabs} value={tab} onChange={setTab} />
         <div className="mt-sp-3">{tableContent}</div>
       </Window>

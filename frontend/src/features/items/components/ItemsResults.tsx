@@ -9,14 +9,6 @@ import {
 import type { Item } from "@/lib/types";
 import { ItemRow, type ItemRowActions } from "./ItemRow";
 
-// Sortable columns the backend supports (07-RESEARCH: name|sku|created_at|
-// updated_at). The list surfaces Name + SKU headers as sort triggers; the table
-// also shows Location/Qty/Status columns per the sketch-008 density set.
-const SORTABLE: { key: string; label: string; sort: string }[] = [
-  { key: "name", label: "Name", sort: "name" },
-  { key: "sku", label: "SKU", sort: "sku" },
-];
-
 // Phase 7 refactor — the items list results region: the loading / error / empty
 // / table+pagination switch the page used to inline. Pulling the four mutually-
 // exclusive view branches (and the select-all header + row map) out of
@@ -61,6 +53,12 @@ export function ItemsResults({
   rowActions: ItemRowActions;
 }>) {
   const { t } = useLingui();
+  // Sortable columns the backend supports (07-RESEARCH: name|sku|created_at|
+  // updated_at). Built inside render so the labels go through lingui.
+  const sortable = [
+    { key: "name", label: t`Name`, sort: "name" },
+    { key: "sku", label: t`SKU`, sort: "sku" },
+  ];
   const allSelected = selectedCount === items.length && items.length > 0;
   const someSelected = selectedCount > 0 && !allSelected;
 
@@ -138,13 +136,13 @@ export function ItemsResults({
                 <Trans>Photo</Trans>
               </span>
             </th>
-            {SORTABLE.map((col) => (
+            {sortable.map((col) => (
               <th key={col.key}>
                 <button
                   type="button"
                   aria-label={t`Sort by ${col.label}`}
                   onClick={() => onSort(col.sort)}
-                  className="cursor-pointer font-bold uppercase tracking-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink"
+                  className="relative cursor-pointer font-bold uppercase tracking-7 before:absolute before:inset-x-0 before:-inset-y-[4px] before:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink"
                 >
                   {col.label}
                   <span aria-hidden="true">{sortGlyph(col.sort)}</span>

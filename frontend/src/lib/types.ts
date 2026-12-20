@@ -138,6 +138,8 @@ export interface RecentActivity {
   entity_type: string;
   entity_id: string;
   entity_name?: string;
+  /** Actor's full name (auth.users join); absent for system rows. */
+  user_name?: string;
   changes?: Record<string, unknown>;
   metadata?: Record<string, unknown>;
   created_at: string;
@@ -313,6 +315,12 @@ export interface Inventory {
   is_archived: boolean;
   created_at: string;
   updated_at: string;
+  // Display names joined server-side — ONLY on GET /inventory and
+  // GET /inventory/by-location rows.
+  item_name?: string;
+  item_sku?: string;
+  location_name?: string;
+  container_name?: string;
 }
 
 // ONLY the top-level GET /inventory carries the full envelope. The scoped reads

@@ -13,6 +13,7 @@ import {
   retroToast,
 } from "@/components/retro";
 import { useShortcuts } from "@/components/shortcuts";
+import { WorkspaceTitle } from "@/components/layout/WorkspaceTitle";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 import { useCategoriesQuery } from "@/features/taxonomy/hooks/useCategoriesQuery";
 import type { TreeNode } from "@/features/taxonomy/lib/buildTree";
@@ -21,11 +22,13 @@ import { photosApi } from "@/lib/api/photos";
 import type { Item } from "@/lib/types";
 import { useItemsQuery } from "./hooks/useItemsQuery";
 import { useItemMutations } from "./hooks/useItemMutations";
+import { useFavoriteItems } from "./hooks/useFavoriteItems";
 import { ItemsResults } from "./components/ItemsResults";
 import { InventoryScopeTabs } from "./components/InventoryScopeTabs";
 import { ItemsBulkBar } from "./components/ItemsBulkBar";
 import { DeleteItemDialog } from "./components/DeleteItemDialog";
 import { BulkDeleteItemsDialog } from "./components/BulkDeleteItemsDialog";
+import { MoveCategoryDialog } from "./components/MoveCategoryDialog";
 
 const SAVED_VIEWS_KEY = "items-list-views/v2";
 const LEGACY_FILTERS_KEY = "items-list-filters/v1";
@@ -47,11 +50,11 @@ function flattenCategoryTree(nodes: TreeNode<Category>[]): FilterOption[] {
 export function ItemsListPage() {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const { currentWorkspaceId: wsId, workspaces } = useWorkspace();
+  const { currentWorkspaceId: wsId } = useWorkspace();
   const [, setSearchParams] = useSearchParams();
 
   const { data, isLoading, isError, state } = useItemsQuery();
-  const { archive, restore, del } = useItemMutations();
+  const { archive, restore, del, setCategory } = useItemMutations();
   // RQ v5 returns a NEW mutation object each render, but the `.mutate` function
   // identity is stable. Depend on the stable mutate fns (NOT the wrapper
   // objects) so the shortcut-binding memos below don't churn the registry into
@@ -59,13 +62,12 @@ export function ItemsListPage() {
   const archiveItem = archive.mutate;
   const restoreItem = restore.mutate;
   const deleteItem = del.mutate;
+  const setItemsCategory = setCategory.mutate;
+  const favorites = useFavoriteItems();
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const totalPages = data?.total_pages ?? 1;
   const currentPage = data?.page ?? state.page;
-
-  const workspaceName =
-    workspaces?.find((w) => w.id === wsId)?.name ?? t`Workspace`;
 
   // ── Filter definitions (the generic filter system). Category is a single-select
   // enum built from the workspace category tree (indented); insured + needs-review
@@ -75,18 +77,29 @@ export function ItemsListPage() {
     () => new Map(categoryRows.map((c) => [c.id, c.name])),
     [categoryRows],
   );
+  const categoryOptions = useMemo(
+    () => flattenCategoryTree(categoryTree),
+    [categoryTree],
+  );
+  // The move dialog offers live categories only (as the item form does).
+  const moveOptions = useMemo(() => {
+    const archived = new Set(
+      categoryRows.filter((c) => c.is_archived).map((c) => c.id),
+    );
+    return categoryOptions.filter((o) => !archived.has(o.value));
+  }, [categoryRows, categoryOptions]);
   const filterDefs = useMemo<FilterDef[]>(
     () => [
       {
         key: "category",
         label: t`Category`,
         kind: "enum",
-        options: flattenCategoryTree(categoryTree),
+        options: categoryOptions,
       },
       { key: "insured", label: t`Insured`, kind: "boolean" },
       { key: "needs_review", label: t`Needs review`, kind: "boolean" },
     ],
-    [categoryTree, t],
+    [categoryOptions, t],
   );
   // ── URL-backed filters + saved views (design 1c), bundled by useListViews.
   const { filters, viewBar } = useListViews(filterDefs, {
@@ -163,17 +176,37 @@ export function ItemsListPage() {
   // Labels via the `t` macro directly; memo keys on the resolved strings
   // (stable within a locale, re-run on language switch) so the register effect
   // never loops.
+  const [moveOpen, setMoveOpen] = useState(false);
+  const openMove = useCallback(() => setMoveOpen(true), []);
+  const confirmMove = useCallback(
+    (categoryId: string) => {
+      setItemsCategory({ ids: selectedItems.map((i) => i.id), categoryId });
+      clearSelection();
+    },
+    [selectedItems, setItemsCategory, clearSelection],
+  );
+
   const archiveLabel = t`Archive ${selectedCount} selected`;
+  const moveLabel = t`Move ${selectedCount} to category`;
   const deleteLabel = t`Delete ${selectedCount} selected`;
   const bulkActions = useMemo(
     () =>
       selectedCount > 0
         ? [
             { key: "A", label: archiveLabel, action: bulkArchive },
+            { key: "C", label: moveLabel, action: openMove },
             { key: "X", label: deleteLabel, action: bulkDelete, danger: true },
           ]
         : [],
-    [selectedCount, bulkArchive, bulkDelete, archiveLabel, deleteLabel],
+    [
+      selectedCount,
+      bulkArchive,
+      openMove,
+      bulkDelete,
+      archiveLabel,
+      moveLabel,
+      deleteLabel,
+    ],
   );
   useShortcuts("bulk-actions", bulkActions);
 
@@ -245,7 +278,7 @@ export function ItemsListPage() {
   return (
     <div className="mx-auto min-w-0 max-w-[1280px]">
       <Window
-        title={t`ITEMS — ${workspaceName}`}
+        title={<WorkspaceTitle>{t`ITEMS`}</WorkspaceTitle>}
         titlebarVariant="mint"
         bodyClassName=""
         actions={
@@ -276,6 +309,7 @@ export function ItemsListPage() {
           allSelectedArchived={allSelectedArchived}
           onClear={clearSelection}
           onArchive={bulkArchive}
+          onMove={openMove}
           onDelete={bulkDelete}
         />
 
@@ -311,6 +345,8 @@ export function ItemsListPage() {
                 ctrlKey: false,
                 shiftKey: false,
               }),
+            isPinned: favorites.isPinned,
+            onTogglePin: favorites.toggle,
           }}
         />
       </Window>
@@ -327,6 +363,15 @@ export function ItemsListPage() {
           setPendingDelete(null);
           setConfirmName("");
         }}
+      />
+
+      {/* Bulk move-to-category (F8). */}
+      <MoveCategoryDialog
+        open={moveOpen}
+        count={selectedCount}
+        options={moveOptions}
+        onConfirm={confirmMove}
+        onClose={() => setMoveOpen(false)}
       />
 
       {/* Count-to-confirm bulk delete (A1) — no more silent delete loop. */}

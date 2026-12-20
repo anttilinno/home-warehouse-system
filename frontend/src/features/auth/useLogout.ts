@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { post, setRefreshToken } from "@/lib/api";
 import { purgePersistedCache } from "@/lib/offline/persister";
+import { pushApi } from "@/lib/api/push";
 
 // useLogout — the AUTH-12 frontend half (05-RESEARCH Pattern 3). Logout that
 // ACTUALLY revokes: it POSTs /auth/logout (the backend reads the refresh_token
@@ -26,6 +27,10 @@ export function useLogout(): () => Promise<void> {
 
   return useCallback(async () => {
     try {
+      // Drop this device's push subscription while still authenticated, so
+      // the next user of a shared device doesn't get this user's alerts
+      // (subscriptions are keyed by user + endpoint). Best-effort.
+      await pushApi.disable().catch(() => {});
       // Best-effort server-side revocation: swallow any failure (network error,
       // already-expired/revoked session, 5xx) — the client cleanup below is
       // unconditional, so a failed POST must NOT reject the logout promise or

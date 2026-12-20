@@ -23,6 +23,7 @@ import (
 	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/member"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/notification"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/oauth"
+	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/passwordreset"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/pushsubscription"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/session"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/auth/user"
@@ -59,6 +60,7 @@ import (
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/repairlog"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/repairphoto"
 	"github.com/antti/home-warehouse/go-backend/internal/domain/warehouse/wishlist"
+	"github.com/antti/home-warehouse/go-backend/internal/infra/email"
 	infraEvents "github.com/antti/home-warehouse/go-backend/internal/infra/events"
 	"github.com/antti/home-warehouse/go-backend/internal/infra/imageprocessor"
 	infrapaperless "github.com/antti/home-warehouse/go-backend/internal/infra/paperless"
@@ -244,7 +246,9 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 
 	// Initialize web push sender (optional - only if VAPID keys are configured)
 	var pushSender *webpush.Sender
+	var vapidPublicKey string // exposed via /push/status only when sending works
 	if cfg.VAPIDPublicKey != "" && cfg.VAPIDPrivateKey != "" {
+		vapidPublicKey = cfg.VAPIDPublicKey
 		pushSender = webpush.NewSender(
 			cfg.VAPIDPublicKey,
 			cfg.VAPIDPrivateKey,
@@ -395,6 +399,15 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 	importExportHandler := importexport.NewHandler(importExportSvc, workspaceBackupSvc)
 	syncHandler := sync.NewHandler(syncSvc)
 
+	// Forgot / reset password. Without RESEND_API_KEY the link goes to the
+	// log (DEBUG only) so the request never fails on missing mail config.
+	var mailer passwordreset.Mailer = email.LogSender{Debug: cfg.DebugMode}
+	if cfg.ResendAPIKey != "" {
+		mailer = email.NewResendSender(cfg.ResendAPIKey, cfg.EmailFromName, cfg.EmailFromAddress)
+	}
+	passwordResetHandler := passwordreset.NewHandler(passwordreset.NewService(
+		postgres.NewPasswordResetRepository(pool), userRepo, sessionSvc, mailer, cfg.AppURL))
+
 	// Rate limiter for auth endpoints (20 requests per minute per IP)
 	authRateLimiter := appMiddleware.NewRateLimiter(20, time.Minute)
 
@@ -406,6 +419,7 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 		rateLimitedConfig.OpenAPIPath = ""
 		rateLimitedAPI := humachi.New(r, rateLimitedConfig)
 		userHandler.RegisterPublicRoutes(rateLimitedAPI)
+		passwordResetHandler.RegisterPublicRoutes(rateLimitedAPI)
 	})
 
 	// OAuth initiate (public, no rate limit -- just redirects)
@@ -497,7 +511,7 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config) chi.Router {
 		notification.RegisterRoutes(protectedAPI, notificationSvc)
 
 		// Register push subscription routes (user-level)
-		pushsubscription.RegisterRoutes(protectedAPI, pushSubscriptionSvc)
+		pushsubscription.RegisterRoutes(protectedAPI, pushSubscriptionSvc, vapidPublicKey)
 
 		// Workspace-scoped routes
 		r.Route("/workspaces/{workspace_id}", func(r chi.Router) {

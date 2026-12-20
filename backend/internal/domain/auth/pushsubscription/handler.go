@@ -12,8 +12,10 @@ import (
 
 const msgAuthenticationRequired = "authentication required"
 
-// RegisterRoutes registers push subscription routes.
-func RegisterRoutes(api huma.API, svc *Service) {
+// RegisterRoutes registers push subscription routes. vapidPublicKey is
+// returned by /push/status so clients can subscribe; empty means web push is
+// not configured on this server.
+func RegisterRoutes(api huma.API, svc *Service, vapidPublicKey string) {
 	// Subscribe to push notifications
 	huma.Post(api, "/push/subscribe", func(ctx context.Context, input *SubscribeRequest) (*SubscribeResponse, error) {
 		authUser, ok := appMiddleware.GetAuthUser(ctx)
@@ -96,9 +98,10 @@ func RegisterRoutes(api huma.API, svc *Service) {
 
 		return &PushStatusResponse{
 			Body: PushStatus{
-				Enabled:     len(subscriptions) > 0,
-				DeviceCount: len(subscriptions),
-				Devices:     devices,
+				Enabled:        len(subscriptions) > 0,
+				DeviceCount:    len(subscriptions),
+				Devices:        devices,
+				VAPIDPublicKey: vapidPublicKey,
 			},
 		}, nil
 	})
@@ -146,9 +149,10 @@ type PushStatusResponse struct {
 }
 
 type PushStatus struct {
-	Enabled     bool         `json:"enabled" doc:"Whether push notifications are enabled for this user"`
-	DeviceCount int          `json:"device_count" doc:"Number of registered devices"`
-	Devices     []DeviceInfo `json:"devices" doc:"List of registered devices"`
+	Enabled        bool         `json:"enabled" doc:"Whether push notifications are enabled for this user"`
+	DeviceCount    int          `json:"device_count" doc:"Number of registered devices"`
+	Devices        []DeviceInfo `json:"devices" doc:"List of registered devices"`
+	VAPIDPublicKey string       `json:"vapid_public_key,omitempty" doc:"VAPID application server key for PushManager.subscribe; absent when web push is not configured"`
 }
 
 type DeviceInfo struct {

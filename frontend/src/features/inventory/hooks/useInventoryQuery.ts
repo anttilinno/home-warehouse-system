@@ -7,9 +7,9 @@ import type { InventoryListResponse } from "@/lib/types";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 
 // Per-page is fixed at 25 (CONTEXT-locked, mirrors ITEMS_LIMIT). GET /inventory
-// accepts ONLY page + limit — there is NO server-side facet filter (R1). Every
-// other facet (search / status / condition / location) lives in COMPONENT state
-// and is applied client-side to the loaded page (07b-RESEARCH endpoint table).
+// takes page + limit + the free-text `q` search (server-side, so it spans the
+// whole list); status / condition facets are still applied client-side to the
+// loaded page.
 export const INVENTORY_LIMIT = 25;
 
 /** The decoded, URL-driven list state. Only `page` round-trips to the URL. */
@@ -52,8 +52,9 @@ export interface UseInventoryQueryResult {
  * WITHOUT `exact:true`. Returns the query result plus the decoded URL state the
  * page renders its pager from. `enabled` only when a workspace is selected.
  */
-export function useInventoryQuery(): UseQueryResult<InventoryListResponse> &
-  UseInventoryQueryResult {
+export function useInventoryQuery(
+  search = "",
+): UseQueryResult<InventoryListResponse> & UseInventoryQueryResult {
   const { currentWorkspaceId: wsId } = useWorkspace();
   const [searchParams] = useSearchParams();
 
@@ -71,8 +72,9 @@ export function useInventoryQuery(): UseQueryResult<InventoryListResponse> &
     () => ({
       ...toListParams(state),
       archived: showArchived ? true : undefined,
+      q: search.trim() || undefined,
     }),
-    [state, showArchived],
+    [state, showArchived, search],
   );
 
   const query = useQuery({

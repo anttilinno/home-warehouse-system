@@ -95,6 +95,17 @@ export const itemsApi = {
     return del<void>(`/workspaces/${wsId}/items/${id}`);
   },
 
+  // GET /items/search — FTS over name/brand/model/description, limit ≤ 100.
+  // Full list envelope; unwrapped to the rows (picker type-ahead).
+  search(wsId: string, q: string, limit = 100): Promise<Item[]> {
+    return get<ItemListResponse>(
+      `/workspaces/${wsId}/items/search?q=${encodeURIComponent(q)}&limit=${Math.min(
+        limit,
+        100,
+      )}`,
+    ).then((res) => res.items.map(mapItem));
+  },
+
   // ITEM-09 — re-added per the locked Phase 65 pattern. encodeURIComponent the
   // barcode (path-injection guard T-07-02); NO client-side case normalization
   // (server is the case-sensitive authority — Phase 65 D-07). 404 → null; every

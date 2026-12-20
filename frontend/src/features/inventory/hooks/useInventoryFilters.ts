@@ -1,15 +1,13 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { matchesFragments } from "@/components/retro";
 import { settingsApi } from "@/lib/api/settings";
 import type { Condition, Inventory, InventoryStatus } from "@/lib/types";
 
 // Phase 7b refactor, revised for design 1c — the client-side filter/sort machine
-// for the inventory list (INV-01 R1: the list endpoint has NO server filter
-// params, so status + condition + search + sort are all applied to the loaded
-// page). Status/condition/search now come from the URL (design 1c ViewBar);
-// this hook keeps only the client SORT state and applies the composed filter.
-// `itemName` is injected so the search predicate can match the joined item name.
+// for the inventory list. Search runs server-side (GET /inventory?q), so this
+// hook applies only status + condition + sort to the loaded page. Status/
+// condition come from the URL (design 1c ViewBar); `fragments` only feeds
+// `hasFilters` (the filtered-empty state).
 // Archived visibility reads from the global, backend-synced `show_archived`
 // user preference (shared ["me"] query), toggled on Settings → Data & Storage.
 
@@ -27,7 +25,6 @@ export interface UseInventoryVisibleInput {
 
 export function useInventoryVisible(
   entries: Inventory[],
-  itemName: (id: string) => string | undefined,
   { statusFilter, conditionFilter, fragments }: UseInventoryVisibleInput,
 ) {
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
@@ -46,9 +43,9 @@ export function useInventoryVisible(
     let rows = entries.filter((e) => {
       if (!showArchived && e.is_archived) return false;
       if (statusFilter.length && !statusFilter.includes(e.status)) return false;
-      if (conditionFilter.length && !conditionFilter.includes(e.condition))
-        return false;
-      return matchesFragments([itemName(e.item_id)], fragments);
+      return !(
+        conditionFilter.length && !conditionFilter.includes(e.condition)
+      );
     });
     if (sortKey) {
       const dir = sortDir === "asc" ? 1 : -1;
@@ -61,16 +58,7 @@ export function useInventoryVisible(
       });
     }
     return rows;
-  }, [
-    entries,
-    statusFilter,
-    conditionFilter,
-    fragments,
-    showArchived,
-    sortKey,
-    sortDir,
-    itemName,
-  ]);
+  }, [entries, statusFilter, conditionFilter, showArchived, sortKey, sortDir]);
 
   function onSort(key: SortKey) {
     if (sortKey === key) {

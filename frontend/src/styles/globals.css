@@ -57,6 +57,20 @@ body {
   line-height: 1.5;
 }
 
+/* Silkscreen is latin-only: Russian display text fell back to the system
+   monospace. Under ru (<html lang> follows the active locale, lib/i18n.ts) the
+   display face swaps to IBM Plex Mono, which ships cyrillic — still uppercase,
+   per-element tracking (tracking-2) kept. Unlayered so it beats the
+   font-display utility; et keeps Silkscreen (its glyphs are latin-ext). */
+:lang(ru) {
+  --font-display: var(--font-mono);
+}
+:lang(ru) .font-display {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 /* Square-corners reset (design hard rule 4: "Radii 0 everywhere except
    badges 2px"). tokens.css zeroes Tailwind's default --radius-* scale so the
    rounded-* utilities collapse to 0; this catches raw border-radius set
@@ -103,6 +117,11 @@ body {
 [data-theme="dark"] .hover\:bg-titlebar-butter:hover,
 [data-theme="dark"] .rtable tbody tr[aria-selected="true"] td {
   color: var(--fg-on-accent);
+}
+/* …and a cell's own text-fg-muted (dates, SKUs) would override that colour
+   at 3.28:1 on the dark selection fill — remap the token inside the row. */
+[data-theme="dark"] .rtable tbody tr[aria-selected="true"] {
+  --fg-muted: var(--fg-on-accent);
 }
 
 [data-theme="dark"] .shadow-hard {
@@ -219,11 +238,18 @@ body {
   .app-shell[data-collapsed="true"] {
     --sidebar-w: 60px;
   }
-  /* Rail mode hides the nav text hooks (Plan 04 .nav-label / .nav-count) and
-     reveals the badge-dot signal, leaving the glyph cell centered. */
+  /* Rail mode VISUALLY hides the nav text hooks (Plan 04 .nav-label /
+     .nav-count) and reveals the badge-dot signal, leaving the glyph cell
+     centered. Visually-hidden, not display:none: the text stays the links' and
+     group headers' accessible name (sighted users get a title tooltip). */
   .app-shell[data-collapsed="true"] .nav-label,
   .app-shell[data-collapsed="true"] .nav-count {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .app-shell[data-collapsed="true"] .nav-badge-dot {
     display: block;
@@ -423,6 +449,27 @@ body {
       margin: 0 10px 4px 0;
       border-bottom: 0;
     }
+    /* Cells are inline-blocks with gaps here, so a per-cell stripe/hover/
+       selection paints a patchwork. Paint the row; cells stay transparent. */
+    .rtable tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+    .rtable tbody tr:hover,
+    .rtable tbody tr[data-active-row="true"] {
+      background: var(--info-bg);
+    }
+    .rtable tbody tr[aria-selected="true"] {
+      background: var(--selection-fill);
+      border-bottom-color: var(--border-ink);
+    }
+    .rtable tbody tr td,
+    .rtable tbody tr:nth-child(even) td,
+    .rtable tbody tr.bg-danger-bg td,
+    .rtable tbody tr:hover td,
+    .rtable tbody tr[aria-selected="true"] td,
+    .rtable tbody tr[data-active-row="true"] td {
+      background: transparent;
+    }
   }
 }
 
@@ -552,4 +599,19 @@ body {
 ::selection {
   background: var(--selection-text-bg);
   color: var(--selection-text-fg);
+}
+
+/* Label sheet printing (/labels/print): the sheet is portalled straight under
+   <body>, so hiding every other body child drops the app chrome and its scroll
+   container from the printout. Exact colors so the QR modules print black. */
+@media print {
+  body > :not(.label-sheet) {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .label-sheet {
+    print-color-adjust: exact;
+  }
 }

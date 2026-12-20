@@ -42,12 +42,12 @@ func (m *MockRepository) FindByItem(ctx context.Context, workspaceID, itemID uui
 	return args.Get(0).([]*Inventory), args.Error(1)
 }
 
-func (m *MockRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*Inventory, error) {
+func (m *MockRepository) FindByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]ListedInventory, error) {
 	args := m.Called(ctx, workspaceID, locationID)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
-	return args.Get(0).([]*Inventory), args.Error(1)
+	return args.Get(0).([]ListedInventory), args.Error(1)
 }
 
 func (m *MockRepository) FindByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*Inventory, error) {
@@ -88,12 +88,12 @@ func (m *MockRepository) Delete(ctx context.Context, id, workspaceID uuid.UUID) 
 	return args.Error(0)
 }
 
-func (m *MockRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*Inventory, int, error) {
-	args := m.Called(ctx, workspaceID, pagination, includeArchived)
+func (m *MockRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]ListedInventory, int, error) {
+	args := m.Called(ctx, workspaceID, pagination, includeArchived, search)
 	if args.Get(0) == nil {
 		return nil, args.Int(1), args.Error(2)
 	}
-	return args.Get(0).([]*Inventory), args.Int(1), args.Error(2)
+	return args.Get(0).([]ListedInventory), args.Int(1), args.Error(2)
 }
 
 // mockItemRepo is a permissive mock that returns a valid item for any FindByID call.
@@ -1622,9 +1622,9 @@ func TestService_List_PassesIncludeArchived(t *testing.T) {
 	pagination := shared.Pagination{Page: 1, PageSize: 50}
 
 	mockRepo := new(MockRepository)
-	mockRepo.On("List", ctx, workspaceID, pagination, true).Return([]*Inventory{}, 0, nil)
+	mockRepo.On("List", ctx, workspaceID, pagination, true, "drill").Return([]ListedInventory{}, 0, nil)
 
-	_, _, err := newTestService(mockRepo).List(ctx, workspaceID, pagination, true)
+	_, _, err := newTestService(mockRepo).List(ctx, workspaceID, pagination, true, "drill")
 
 	assert.NoError(t, err)
 	mockRepo.AssertExpectations(t)
@@ -1707,10 +1707,10 @@ func TestService_ListByLocation(t *testing.T) {
 		{
 			testName: "list with results",
 			setupMock: func(m *MockRepository) {
-				invs := []*Inventory{
-					{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 10},
-					{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 5},
-					{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 3},
+				invs := []ListedInventory{
+					{Inventory: &Inventory{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 10}, ItemName: "Drill"},
+					{Inventory: &Inventory{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 5}, ItemName: "Saw"},
+					{Inventory: &Inventory{id: uuid.New(), workspaceID: workspaceID, locationID: locationID, quantity: 3}, ItemName: "Hammer"},
 				}
 				m.On("FindByLocation", ctx, workspaceID, locationID).Return(invs, nil)
 			},

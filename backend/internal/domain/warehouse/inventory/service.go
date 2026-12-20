@@ -26,9 +26,9 @@ type ServiceInterface interface {
 	Move(ctx context.Context, id, workspaceID, locationID uuid.UUID, containerID *uuid.UUID) (*Inventory, error)
 	Archive(ctx context.Context, id, workspaceID uuid.UUID) error
 	Restore(ctx context.Context, id, workspaceID uuid.UUID) error
-	List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*Inventory, int, error)
+	List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]ListedInventory, int, error)
 	ListByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error)
-	ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*Inventory, error)
+	ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]ListedInventory, error)
 	ListByContainer(ctx context.Context, workspaceID, containerID uuid.UUID) ([]*Inventory, error)
 	GetAvailable(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error)
 	GetTotalQuantity(ctx context.Context, workspaceID, itemID uuid.UUID) (int, error)
@@ -322,15 +322,15 @@ func (s *Service) Restore(ctx context.Context, id, workspaceID uuid.UUID) error 
 	return s.repo.Save(ctx, inv)
 }
 
-func (s *Service) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*Inventory, int, error) {
-	return s.repo.List(ctx, workspaceID, pagination, includeArchived)
+func (s *Service) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]ListedInventory, int, error) {
+	return s.repo.List(ctx, workspaceID, pagination, includeArchived, search)
 }
 
 func (s *Service) ListByItem(ctx context.Context, workspaceID, itemID uuid.UUID) ([]*Inventory, error) {
 	return s.repo.FindByItem(ctx, workspaceID, itemID)
 }
 
-func (s *Service) ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]*Inventory, error) {
+func (s *Service) ListByLocation(ctx context.Context, workspaceID, locationID uuid.UUID) ([]ListedInventory, error) {
 	return s.repo.FindByLocation(ctx, workspaceID, locationID)
 }
 

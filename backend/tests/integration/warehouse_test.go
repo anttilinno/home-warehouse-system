@@ -1529,11 +1529,14 @@ func TestBorrowerSearch(t *testing.T) {
 		} `json:"items"`
 	}](t, resp)
 
-	// Borrower search is full-text (plainto_tsquery), so it matches whole
-	// lexemes, not substrings: "John" matches "John Smith" but not the distinct
-	// lexeme "Johnson".
-	assert.Equal(t, 1, len(searchResult.Items), "Should find 1 borrower with the 'John' lexeme in name")
-	assert.Equal(t, "John Smith", searchResult.Items[0].Name)
+	// Borrower search is full-text with the last word matched as a prefix
+	// (typeahead), so "John" matches "John Smith" and "Bob Johnson" but not
+	// "Jane Doe" or "Alice Williams".
+	names := make([]string, 0, len(searchResult.Items))
+	for _, it := range searchResult.Items {
+		names = append(names, it.Name)
+	}
+	assert.ElementsMatch(t, []string{"John Smith", "Bob Johnson"}, names, "'John' should prefix-match John and Johnson")
 
 	// Test search by email
 	resp = ts.Get(workspacePath + "/borrowers/search?q=jane.doe@example.com&limit=10")

@@ -138,6 +138,32 @@ describe("useShortcuts / ShortcutsProvider", () => {
     expect(action).not.toHaveBeenCalled();
   });
 
+  it("does NOT fire while an aria-modal dialog is open", () => {
+    const action = vi.fn();
+    wrapper(
+      <Register
+        id="items"
+        bindings={[{ key: "A", label: "Archive", action }]}
+      />,
+    );
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    const button = document.createElement("button");
+    dialog.appendChild(button);
+    document.body.appendChild(dialog);
+    button.focus();
+    act(() => {
+      dispatchKey("a", button);
+    });
+    expect(action).not.toHaveBeenCalled();
+    dialog.remove();
+    act(() => {
+      dispatchKey("a");
+    });
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
   it("does NOT fire single-letter shortcuts when a modifier is held", () => {
     const action = vi.fn();
     wrapper(

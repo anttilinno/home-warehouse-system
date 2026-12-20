@@ -281,7 +281,7 @@ export function RepairsDrawer({
       >
         {/* (1) Cost-rollup header — recessed strip, one mono line per currency. */}
         <div className="bg-bg-panel-2 px-sp-3 py-sp-2">
-          <h4 className="mb-sp-1 text-10 font-bold uppercase tracking-14 text-fg-muted">
+          <h4 className="mb-sp-1 text-11 font-bold uppercase tracking-14 text-fg-muted">
             <Trans>Repair cost</Trans>
           </h4>
           {summaries.length === 0 ? (

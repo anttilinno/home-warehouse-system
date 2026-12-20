@@ -23,10 +23,9 @@ msgid "— No container"
 msgstr "— Без контейнера"
 
 #: src/features/loans/LoanFormPage.tsx
-msgid "— Select a borrower"
-msgstr "— Выберите получателя"
+#~ msgid "— Select a borrower"
+#~ msgstr "— Выберите получателя"
 
-#: src/features/inventory/components/InventoryWhereFields.tsx
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "— Select a location"
 msgstr "— Выберите местоположение"
@@ -36,8 +35,8 @@ msgid "— Select an inventory entry"
 msgstr "— Выберите складскую запись"
 
 #: src/features/inventory/components/InventoryWhereFields.tsx
-msgid "— Select an item"
-msgstr "— Выберите предмет"
+#~ msgid "— Select an item"
+#~ msgstr "— Выберите предмет"
 
 #: src/features/items/components/LoanPanels.tsx
 #: src/features/loans/components/BorrowerLoanPanels.tsx
@@ -76,6 +75,14 @@ msgstr "(истекает срок предметов)"
 msgid "(No location)"
 msgstr "(Без местоположения)"
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "(off)"
+msgstr "(выкл.)"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "(on)"
+msgstr "(вкл.)"
+
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 #: src/features/taxonomy/components/LocationFormDialog.tsx
 msgid "(Root — no parent)"
@@ -98,6 +105,7 @@ msgstr "{0} — выдано получателю {1}."
 
 #. placeholder {0}: a.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
 msgid "{0} archived."
@@ -107,6 +115,7 @@ msgstr "{0} — в архиве."
 #. placeholder {0}: cat.name
 #. placeholder {0}: label.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
@@ -114,6 +123,7 @@ msgid "{0} created."
 msgstr "{0} создан."
 
 #. placeholder {0}: a.name
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "{0} deleted."
@@ -126,6 +136,7 @@ msgstr "Фото будет безвозвратно удалено: {0}."
 
 #. placeholder {0}: a.name
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
 msgid "{0} restored."
@@ -135,6 +146,10 @@ msgstr "{0} восстановлен."
 msgid "{captured} captured"
 msgstr "{captured} захвачено"
 
+#: src/features/items/components/MoveCategoryDialog.tsx
+msgid "{count, plural, one {MOVE # ITEM} other {MOVE # ITEMS}}"
+msgstr "{count, plural, one {ПЕРЕМЕСТИТЬ # ПРЕДМЕТ} few {ПЕРЕМЕСТИТЬ # ПРЕДМЕТА} many {ПЕРЕМЕСТИТЬ # ПРЕДМЕТОВ} other {ПЕРЕМЕСТИТЬ # ПРЕДМЕТА}}"
+
 #: src/features/inventory/ExpiringPage.tsx
 msgid "{count} expiring"
 msgstr "истекает: {count}"
@@ -143,10 +158,18 @@ msgstr "истекает: {count}"
 msgid "{d} days"
 msgstr "{d} дн."
 
+#: src/features/items/hooks/useItemMutations.ts
+msgid "{done, plural, one {Moved # item.} other {Moved # items.}}"
+msgstr "{done, plural, one {Перемещён # предмет.} few {Перемещено # предмета.} many {Перемещено # предметов.} other {Перемещено # предмета.}}"
+
 #. placeholder {0}: queue.length
 #: src/features/items/components/PhotoUpload.tsx
 msgid "{done}/{0} uploaded"
 msgstr "загружено {done}/{0}"
+
+#: src/features/items/hooks/useItemMutations.ts
+msgid "{failed, plural, one {Couldn't move # item.} other {Couldn't move # items.}}"
+msgstr "{failed, plural, one {Не удалось переместить # предмет.} few {Не удалось переместить # предмета.} many {Не удалось переместить # предметов.} other {Не удалось переместить # предмета.}}"
 
 #: src/features/settings/AccountsPage.tsx
 msgid "{label} unlinked."
@@ -184,6 +207,10 @@ msgstr "на рассмотрении: {total}"
 msgid "••••••• (stored — leave blank to keep)"
 msgstr "••••••• (сохранено — оставьте пустым, чтобы не менять)"
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "← BACK"
+msgstr "← НАЗАД"
+
 #: src/features/borrowers/BorrowerDetailPage.tsx
 msgid "← BACK TO BORROWERS"
 msgstr "← НАЗАД К ПОЛУЧАТЕЛЯМ"
@@ -195,6 +222,10 @@ msgstr "← НАЗАД К СКЛАДУ"
 #: src/features/items/ItemDetailPage.tsx
 msgid "← BACK TO ITEMS"
 msgstr "← НАЗАД К ПРЕДМЕТАМ"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "← BACK TO LOCATIONS"
+msgstr "← НАЗАД К МЕСТОПОЛОЖЕНИЯМ"
 
 #: src/features/inventory/components/InventoryRow.tsx
 #~ msgid "↧"
@@ -468,6 +499,10 @@ msgstr "Добавить заёмщика"
 msgid "ADD BORROWER"
 msgstr "ДОБАВИТЬ ПОЛУЧАТЕЛЯ"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "ADD COMPANY"
+msgstr "ДОБАВИТЬ КОМПАНИЮ"
+
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "ADD CONTAINER"
 msgstr "ДОБАВИТЬ КОНТЕЙНЕР"
@@ -605,8 +640,12 @@ msgid "Approvals"
 msgstr "Утверждения"
 
 #: src/features/approvals/ApprovalsPage.tsx
-msgid "APPROVALS — {workspaceName}"
-msgstr "СОГЛАСОВАНИЯ — {workspaceName}"
+msgid "APPROVALS"
+msgstr "СОГЛАСОВАНИЯ"
+
+#: src/features/approvals/ApprovalsPage.tsx
+#~ msgid "APPROVALS — {workspaceName}"
+#~ msgstr "СОГЛАСОВАНИЯ — {workspaceName}"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "Approve selected"
@@ -638,7 +677,9 @@ msgstr "В АРХИВ"
 msgid "Archive \"{0}\"? You can restore it later."
 msgstr "Архивировать «{0}»? Вы сможете восстановить позже."
 
+#. placeholder {0}: c.name
 #. placeholder {0}: label.name
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Archive {0}"
 msgstr "Архивировать {0}"
@@ -669,7 +710,9 @@ msgstr "в архиве"
 #~ msgstr "В архиве"
 
 #: src/features/inventory/components/InventoryRow.tsx
+#: src/features/items/components/ItemChangesList.tsx
 #: src/features/items/components/ItemRow.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "ARCHIVED"
 msgstr "В АРХИВЕ"
@@ -695,13 +738,22 @@ msgstr "Прикрепить фото"
 #~ msgid "Attachments"
 #~ msgstr "Вложения"
 
+#: src/features/inventory/inventoryEnums.ts
 #: src/features/items/components/LoanPanels.tsx
 msgid "Available"
 msgstr "Доступно"
 
+#: src/components/layout/Bottombar.tsx
+msgid "Back"
+msgstr "Назад"
+
 #: src/routes/NotFoundPage.tsx
 msgid "Back to dashboard"
 msgstr "Вернуться на панель управления"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Back to log in"
+msgstr "Назад ко входу"
 
 #: src/features/auth/CallbackPage.tsx
 msgid "Back to login"
@@ -730,6 +782,7 @@ msgstr "ниже порога"
 
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/loans/LoansListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Borrower"
 msgstr "Заёмщик"
 
@@ -764,8 +817,12 @@ msgid "Borrowers"
 msgstr "Заёмщики"
 
 #: src/features/borrowers/BorrowersListPage.tsx
-msgid "BORROWERS — {workspaceName}"
-msgstr "ПОЛУЧАТЕЛИ — {workspaceName}"
+msgid "BORROWERS"
+msgstr "ПОЛУЧАТЕЛИ"
+
+#: src/features/borrowers/BorrowersListPage.tsx
+#~ msgid "BORROWERS — {workspaceName}"
+#~ msgstr "ПОЛУЧАТЕЛИ — {workspaceName}"
 
 #: src/features/settings/DataStoragePage.tsx
 msgid "Bring data in from a file."
@@ -826,6 +883,8 @@ msgstr "Без сети проверить нельзя. Всё равно до�
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/taxonomy/components/CategoriesTab.tsx
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelFormDialog.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
@@ -866,6 +925,8 @@ msgid "Caption"
 msgstr "Подпись"
 
 #: src/components/layout/breadcrumbs.tsx
+#: src/components/layout/Sidebar.tsx
+#: src/features/command-palette/paletteRoutes.ts
 msgid "Capture"
 msgstr "Захват"
 
@@ -889,21 +950,23 @@ msgid "CATEGORIES"
 msgstr "КАТЕГОРИИ"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "CATEGORIES — {workspaceName}"
-msgstr "КАТЕГОРИИ — {workspaceName}"
+#~ msgid "CATEGORIES — {workspaceName}"
+#~ msgstr "КАТЕГОРИИ — {workspaceName}"
 
 #: src/features/analytics/components/OutOfStockTable.tsx
 #: src/features/declutter/DeclutterPage.tsx
 #: src/features/items/components/ItemsResults.tsx
+#: src/features/items/components/MoveCategoryDialog.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/items/ItemFormPage.tsx
 #: src/features/items/ItemsListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Category"
 msgstr "Категория"
 
-#: src/features/items/ItemsListPage.tsx
-#~ msgid "CATEGORY"
-#~ msgstr "КАТЕГОРИЯ"
+#: src/features/items/components/ItemsBulkBar.tsx
+msgid "CATEGORY"
+msgstr "КАТЕГОРИЯ"
 
 #: src/features/analytics/components/CategoryValueChart.tsx
 msgid "Category breakdown"
@@ -917,6 +980,10 @@ msgstr "Изменить пароль"
 msgid "Change photo…"
 msgstr "Изменить фото…"
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "Changes"
+msgstr "Изменения"
+
 #: src/features/settings/LanguagePage.tsx
 msgid "Changes apply immediately."
 msgstr "Изменения применяются сразу."
@@ -924,6 +991,7 @@ msgstr "Изменения применяются сразу."
 #: src/features/settings/DataStoragePage.tsx
 #: src/features/settings/RegionalFormatsPage.tsx
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
+#: src/features/taxonomy/hooks/useCompanies.ts
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 #: src/features/taxonomy/hooks/useLocationMutations.ts
@@ -934,9 +1002,17 @@ msgstr "Изменения сохранены."
 #~ msgid "Checked / unchecked"
 #~ msgstr "Отмечено / снято"
 
+#: src/features/items/components/MoveCategoryDialog.tsx
+msgid "Choose a category…"
+msgstr "Выберите категорию…"
+
 #: src/features/imports/ImportsPage.tsx
 msgid "Choose a CSV file first."
 msgstr "Сначала выберите CSV-файл."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Choose a new password"
+msgstr "Придумайте новый пароль"
 
 #: src/features/scan/ClaimPage.tsx
 msgid "Claim code"
@@ -1011,6 +1087,15 @@ msgstr "Командная палитра"
 msgid "Command Palette"
 msgstr "Командная палитра"
 
+#: src/features/command-palette/paletteRoutes.ts
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "Companies"
+msgstr "Компании"
+
+#: src/features/taxonomy/TaxonomyPage.tsx
+msgid "COMPANIES"
+msgstr "КОМПАНИИ"
+
 #: src/features/maintenance/components/CompleteMaintenanceDialog.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
@@ -1072,6 +1157,7 @@ msgstr "Подтвердите название предмета"
 msgid "Confirm new password"
 msgstr "Подтвердите новый пароль"
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 msgid "Confirm password"
 msgstr "Подтвердите пароль"
@@ -1087,6 +1173,8 @@ msgstr "Контакты"
 
 #: src/components/scan/ScanResultBanner.tsx
 #: src/features/inventory/components/InventoryWhereFields.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Container"
 msgstr "Контейнер"
 
@@ -1099,6 +1187,7 @@ msgstr "КОНТЕЙНЕР"
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/dashboard/components/DashboardStatTiles.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Containers"
 msgstr "Контейнеры"
 
@@ -1107,8 +1196,8 @@ msgid "CONTAINERS"
 msgstr "КОНТЕЙНЕРЫ"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "CONTAINERS — {workspaceName}"
-msgstr "КОНТЕЙНЕРЫ — {workspaceName}"
+#~ msgid "CONTAINERS — {workspaceName}"
+#~ msgstr "КОНТЕЙНЕРЫ — {workspaceName}"
 
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "Containers live inside a location. Add one to start grouping items by box, bin, or drawer."
@@ -1122,6 +1211,10 @@ msgstr "КОПИРОВАТЬ"
 #: src/features/repairs/components/RepairRecordDialog.tsx
 msgid "Cost"
 msgstr "Стоимость"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Could not change push notifications. Try again."
+msgstr "Не удалось изменить push-уведомления. Попробуйте снова."
 
 #: src/features/dashboard/components/RecentActivityCard.tsx
 msgid "Could not load activity."
@@ -1146,6 +1239,10 @@ msgstr "Не удалось архивировать этот предмет."
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
 msgid "Couldn't archive this category."
 msgstr "Не удалось архивировать эту категорию."
+
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't archive this company."
+msgstr "Не удалось архивировать эту компанию."
 
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "Couldn't archive this label."
@@ -1178,6 +1275,10 @@ msgstr "Не удалось изменить роль."
 #: src/features/settings/MembersPage.tsx
 msgid "Couldn't change role. Try again."
 msgstr "Не удалось изменить роль. Попробуйте снова."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Couldn't change the password. Try again."
+msgstr "Не удалось изменить пароль. Попробуйте снова."
 
 #: src/features/repairs/hooks/useRepairMutations.ts
 msgid "Couldn't complete this repair."
@@ -1215,6 +1316,10 @@ msgstr "Не удалось удалить фото."
 #: src/features/borrowers/hooks/useBorrowerMutations.ts
 msgid "Couldn't delete this borrower."
 msgstr "Не удалось удалить этого получателя."
+
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't delete this company."
+msgstr "Не удалось удалить эту компанию."
 
 #: src/features/taxonomy/hooks/useContainerMutations.ts
 msgid "Couldn't delete this container."
@@ -1278,6 +1383,10 @@ msgstr "Не удалось загрузить получателей. Попр�
 msgid "COULDN'T LOAD CATEGORIES"
 msgstr "НЕ УДАЛОСЬ ЗАГРУЗИТЬ КАТЕГОРИИ"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "COULDN'T LOAD COMPANIES"
+msgstr "НЕ УДАЛОСЬ ЗАГРУЗИТЬ КОМПАНИИ"
+
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "COULDN'T LOAD CONTAINERS"
 msgstr "НЕ УДАЛОСЬ ЗАГРУЗИТЬ КОНТЕЙНЕРЫ"
@@ -1315,6 +1424,10 @@ msgstr "НЕ УДАЛОСЬ ЗАГРУЗИТЬ МЕТКИ"
 msgid "Couldn't load loans. Try again."
 msgstr "Не удалось загрузить выдачи. Попробуйте снова."
 
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "COULDN'T LOAD LOCATION"
+msgstr "НЕ УДАЛОСЬ ЗАГРУЗИТЬ МЕСТОПОЛОЖЕНИЕ"
+
 #: src/features/taxonomy/components/LocationsTab.tsx
 msgid "COULDN'T LOAD LOCATIONS"
 msgstr "НЕ УДАЛОСЬ ЗАГРУЗИТЬ МЕСТОПОЛОЖЕНИЯ"
@@ -1340,6 +1453,10 @@ msgstr "Не удалось загрузить фото. Попробуйте с
 msgid "Couldn't load repairs. Try again."
 msgstr "Не удалось загрузить ремонты. Попробуйте снова."
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "Couldn't load the change history."
+msgstr "Не удалось загрузить историю изменений."
+
 #: src/features/declutter/DeclutterPage.tsx
 msgid "Couldn't load the declutter analysis. Try again."
 msgstr "Не удалось загрузить анализ разгрузки. Попробуйте снова."
@@ -1360,6 +1477,10 @@ msgstr "Не удалось загрузить этот предмет."
 msgid "Couldn't load your changes. Try again."
 msgstr "Не удалось загрузить ваши изменения. Попробуйте снова."
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Couldn't load: {failed}"
+msgstr "Не удалось загрузить: {failed}"
+
 #: src/components/scan/ScanResultBanner.tsx
 msgid "Couldn't look up that code."
 msgstr "Не удалось найти этот код."
@@ -1375,6 +1496,10 @@ msgstr "Не удалось отметить этот предмет просм�
 #: src/features/notifications/hooks/useNotificationMutations.ts
 msgid "Couldn't mark this notification read."
 msgstr "Не удалось отметить это уведомление прочитанным."
+
+#: src/features/items/hooks/useItemMutations.ts
+#~ msgid "Couldn't move {failed} items."
+#~ msgstr ""
 
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Couldn't move this entry."
@@ -1416,6 +1541,10 @@ msgstr "Не удалось восстановить этот предмет."
 msgid "Couldn't restore this category."
 msgstr "Не удалось восстановить эту категорию."
 
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't restore this company."
+msgstr "Не удалось восстановить эту компанию."
+
 #: src/features/taxonomy/hooks/useLabelMutations.ts
 msgid "Couldn't restore this label."
 msgstr "Не удалось восстановить эту метку."
@@ -1446,6 +1575,11 @@ msgstr "Не удалось сохранить этого получателя."
 #: src/features/taxonomy/hooks/useCategoryMutations.ts
 msgid "Couldn't save this category."
 msgstr "Не удалось сохранить эту категорию."
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+#: src/features/taxonomy/hooks/useCompanies.ts
+msgid "Couldn't save this company."
+msgstr "Не удалось сохранить эту компанию."
 
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 #: src/features/taxonomy/hooks/useContainerMutations.ts
@@ -1494,6 +1628,10 @@ msgstr "Не удалось сохранить этот предмет из сп
 #: src/features/settings/ProfilePage.tsx
 msgid "Couldn't save. Try again."
 msgstr "Не удалось сохранить. Попробуйте снова."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Couldn't send the link. Try again in a minute."
+msgstr "Не удалось отправить ссылку. Попробуйте через минуту."
 
 #: src/features/items/hooks/usePhotoMutations.ts
 msgid "Couldn't set the primary photo."
@@ -1552,6 +1690,10 @@ msgstr "Не удалось обновить количество."
 msgid "Couldn't update status."
 msgstr "Не удалось обновить статус."
 
+#: src/features/items/hooks/useFavoriteItems.ts
+msgid "Couldn't update the pin."
+msgstr "Не удалось обновить закрепление."
+
 #: src/features/settings/AvatarUploader.tsx
 msgid "Couldn't upload the photo. Try again."
 msgstr "Не удалось загрузить фото. Попробуйте снова."
@@ -1603,8 +1745,13 @@ msgstr "Создать выдачу"
 #: src/features/borrowers/components/BorrowerProfile.tsx
 #: src/features/imports/components/ImportHistory.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Created"
 msgstr "Создано"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "CREATED"
+msgstr "СОЗДАНО"
 
 #: src/features/imports/ImportsPage.tsx
 msgid "CSV file"
@@ -1629,6 +1776,10 @@ msgstr "Текущий пароль неверен."
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Currently in {currentPath}."
 msgstr "Сейчас в {currentPath}."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Damaged"
+msgstr "Повреждено"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Danger Zone"
@@ -1687,8 +1838,12 @@ msgid "Declutter"
 msgstr "Расхламление"
 
 #: src/features/declutter/DeclutterPage.tsx
-msgid "DECLUTTER — {workspaceName}"
-msgstr "РАЗГРУЗКА — {workspaceName}"
+msgid "DECLUTTER"
+msgstr "РАЗГРУЗКА"
+
+#: src/features/declutter/DeclutterPage.tsx
+#~ msgid "DECLUTTER — {workspaceName}"
+#~ msgstr "РАЗГРУЗКА — {workspaceName}"
 
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
@@ -1710,12 +1865,14 @@ msgstr "Удаление"
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 #: src/features/repairs/components/RepairsDrawer.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "DELETE"
 msgstr "DELETE"
 
 #. placeholder {0}: deleteTarget?.name ?? ""
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Delete \"{0}\"? This can't be undone."
@@ -1725,6 +1882,7 @@ msgstr "Удалить «{0}»? Это действие нельзя отмен�
 #. placeholder {0}: label.name
 #. placeholder {0}: photo.filename
 #: src/features/items/components/PhotoTile.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/ContainersTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Delete {0}"
@@ -1750,6 +1908,10 @@ msgstr "Удалить аккаунт"
 #: src/features/borrowers/BorrowerDetailPage.tsx
 msgid "DELETE BORROWER?"
 msgstr "УДАЛИТЬ ПОЛУЧАТЕЛЯ?"
+
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "DELETE COMPANY?"
+msgstr "УДАЛИТЬ КОМПАНИЮ?"
 
 #: src/features/taxonomy/components/ContainersTab.tsx
 msgid "DELETE CONTAINER?"
@@ -1842,6 +2004,10 @@ msgstr "УДАЛИТЬ ПРЕДМЕТ ИЗ СПИСКА ЖЕЛАЕМОГО?"
 msgid "DELETE…"
 msgstr "УДАЛИТЬ…"
 
+#: src/lib/entityLabels.ts
+msgid "Deleted"
+msgstr "Удалено"
+
 #: src/features/settings/SecurityPage.tsx
 msgid "Deleting your account is permanent and cannot be undone."
 msgstr "Удаление аккаунта необратимо и не может быть отменено."
@@ -1864,6 +2030,10 @@ msgstr "Открепить {0}"
 
 #: src/components/layout/breadcrumbs.tsx
 msgid "Detail"
+msgstr "Подробности"
+
+#: src/features/approvals/ApprovalsPage.tsx
+msgid "Details"
 msgstr "Подробности"
 
 #: src/features/items/ItemDetailPage.tsx
@@ -1920,6 +2090,10 @@ msgstr "Отвязать"
 #: src/components/scan/UpcSuggestionBanner.tsx
 msgid "DISMISS"
 msgstr "СКРЫТЬ"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Disposed"
+msgstr "Списано"
 
 #: src/features/items/components/PaperlessLinkDialog.tsx
 msgid "Document linked."
@@ -2018,10 +2192,10 @@ msgstr "Срок продлён."
 
 #. placeholder {0}: Math.max(days, 0)
 #: src/features/loans/components/BorrowerLoanPanels.tsx
-msgid "due in {0}d"
-msgstr "срок через {0}д"
+#~ msgid "due in {0}d"
+#~ msgstr "срок через {0}д"
 
-#: src/features/loans/LoansListPage.tsx
+#: src/lib/utils/days.ts
 msgid "due in {inDays}d"
 msgstr "срок через {inDays}д"
 
@@ -2031,8 +2205,16 @@ msgid "Due Maintenance"
 msgstr "Требуется обслуживание"
 
 #: src/features/maintenance/MaintenanceDuePage.tsx
-msgid "DUE MAINTENANCE — {workspaceName}"
-msgstr "ТРЕБУЕТСЯ ОБСЛУЖИВАНИЕ — {workspaceName}"
+msgid "DUE MAINTENANCE"
+msgstr "ТРЕБУЕТСЯ ОБСЛУЖИВАНИЕ"
+
+#: src/features/maintenance/MaintenanceDuePage.tsx
+#~ msgid "DUE MAINTENANCE — {workspaceName}"
+#~ msgstr "ТРЕБУЕТСЯ ОБСЛУЖИВАНИЕ — {workspaceName}"
+
+#: src/lib/utils/days.ts
+msgid "due today"
+msgstr "срок сегодня"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "e.g. duplicate request"
@@ -2052,11 +2234,15 @@ msgstr "Изменить"
 #: src/features/loans/components/LoanRowActions.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/repairs/components/RepairsDrawer.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "EDIT"
 msgstr "ИЗМЕНИТЬ"
 
+#. placeholder {0}: c.name
 #. placeholder {0}: label.name
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Edit {0}"
 msgstr "Изменить {0}"
@@ -2079,6 +2265,10 @@ msgstr "Изменить подпись для {0}"
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 msgid "EDIT CATEGORY"
 msgstr "ИЗМЕНИТЬ КАТЕГОРИЮ"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "EDIT COMPANY"
+msgstr "ИЗМЕНИТЬ КОМПАНИЮ"
 
 #: src/features/inventory/components/InlineEditCell.tsx
 msgid "Edit condition for {itemName}"
@@ -2129,6 +2319,7 @@ msgid "EDIT WISHLIST ITEM"
 msgstr "ИЗМЕНИТЬ ПРЕДМЕТ В СПИСКЕ ЖЕЛАЕМОГО"
 
 #: src/features/auth/LoginPage.tsx
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/borrowers/components/BorrowerProfile.tsx
@@ -2154,6 +2345,7 @@ msgid "End this session? You will need to sign in again."
 msgstr "Завершить этот сеанс? Вам потребуется войти снова."
 
 #: src/features/auth/LoginPage.tsx
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 msgid "Enter a valid email address."
 msgstr "Введите корректный адрес email."
@@ -2166,6 +2358,10 @@ msgstr "Введите корректный email."
 #: src/components/scan/ManualBarcodeEntry.tsx
 msgid "ENTER CODE"
 msgstr "ВВЕСТИ КОД"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Enter your email and we'll send you a link to choose a new password."
+msgstr "Введите email, и мы пришлём ссылку для создания нового пароля."
 
 #: src/features/auth/RegisterPage.tsx
 #: src/features/settings/ProfilePage.tsx
@@ -2210,6 +2406,10 @@ msgstr "Все отслеживаемые предметы недавно исп
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Example Dialog"
 #~ msgstr "Пример диалога"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Excellent"
+msgstr "Отличное"
 
 #: src/features/auth/CallbackPage.tsx
 msgid "exchanging credentials"
@@ -2300,6 +2500,10 @@ msgstr "Ошибка"
 #: src/features/repairs/components/AddAttachmentDialog.tsx
 msgid "FAILED"
 msgstr "НЕ УДАЛОСЬ"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Fair"
+msgstr "Удовлетворительное"
 
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Feedback Atoms"
@@ -2397,6 +2601,14 @@ msgstr "Перейти к поиску"
 msgid "Follow the operating system setting."
 msgstr "Следовать настройке операционной системы."
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "For repair"
+msgstr "На ремонт"
+
+#: src/features/auth/LoginPage.tsx
+msgid "Forgot password?"
+msgstr "Забыли пароль?"
+
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Form Atoms"
 #~ msgstr "Атомы форм"
@@ -2427,6 +2639,10 @@ msgstr "Полное имя"
 msgid "GLOBAL"
 msgstr "ГЛОБАЛЬНО"
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Good"
+msgstr "Хорошее"
+
 #: src/features/declutter/DeclutterPage.tsx
 msgid "Group by"
 msgstr "Группировать по"
@@ -2438,6 +2654,14 @@ msgstr "Сгруппируйте склад, создав категорию в�
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Heads up."
 #~ msgstr "Внимание."
+
+#: src/components/layout/Bottombar.tsx
+msgid "Help"
+msgstr "Справка"
+
+#: src/features/approvals/components/ApprovalRow.tsx
+msgid "Hide change"
+msgstr "Скрыть изменение"
 
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/loans/LoansListPage.tsx
@@ -2461,6 +2685,10 @@ msgstr "терминал домашнего склада · v3.0"
 #: src/features/maintenance/components/MaintenanceForm.tsx
 msgid "How often this repeats, in days."
 msgstr "Как часто это повторяется, в днях."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "If an account exists for that email, a reset link is on its way. It works for one hour."
+msgstr "Если аккаунт с этим email существует, ссылка для сброса уже в пути. Она действует один час."
 
 #: src/features/settings/DataStoragePage.tsx
 msgid "Import"
@@ -2495,18 +2723,35 @@ msgid "Importing…"
 msgstr "Импорт…"
 
 #: src/components/layout/breadcrumbs.tsx
+#: src/components/layout/Sidebar.tsx
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/imports/components/ImportHistory.tsx
 msgid "Imports"
 msgstr "Импорт"
 
 #: src/features/imports/ImportsPage.tsx
-msgid "IMPORTS — {workspaceName}"
-msgstr "ИМПОРТ — {workspaceName}"
+msgid "IMPORTS"
+msgstr "ИМПОРТ"
+
+#: src/features/imports/ImportsPage.tsx
+#~ msgid "IMPORTS — {workspaceName}"
+#~ msgstr "ИМПОРТ — {workspaceName}"
+
+#: src/lib/utils/days.ts
+msgid "in {delta}d"
+msgstr "через {delta}д"
 
 #: src/features/items/components/InventoryPanel.tsx
 msgid "IN STOCK"
 msgstr "В НАЛИЧИИ"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "In transit"
+msgstr "В пути"
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "In use"
+msgstr "Используется"
 
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "Indeterminate (partial)"
@@ -2532,6 +2777,8 @@ msgstr "Интервал (дни)"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Inventory"
 msgstr "Инвентарь"
 
@@ -2563,6 +2810,8 @@ msgstr "IP"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/loans/LoansListPage.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Item"
 msgstr "Предмет"
 
@@ -2602,12 +2851,13 @@ msgid "Items"
 msgstr "Предметы"
 
 #: src/features/items/components/InventoryScopeTabs.tsx
+#: src/features/items/ItemsListPage.tsx
 msgid "ITEMS"
 msgstr "ПРЕДМЕТЫ"
 
 #: src/features/items/ItemsListPage.tsx
-msgid "ITEMS — {workspaceName}"
-msgstr "ПРЕДМЕТЫ — {workspaceName}"
+#~ msgid "ITEMS — {workspaceName}"
+#~ msgstr "ПРЕДМЕТЫ — {workspaceName}"
 
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/inventory/InventoryFormPage.tsx
@@ -2622,6 +2872,10 @@ msgstr "Продолжить редактирование"
 msgid "KEEP EDITING"
 msgstr "ПРОДОЛЖИТЬ РЕДАКТИРОВАНИЕ"
 
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "Keep track of the brands and manufacturers behind your items."
+msgstr "Отслеживайте бренды и производителей ваших предметов."
+
 #: src/components/layout/F1HelpDialog.tsx
 msgid "KEYBOARD SHORTCUTS"
 msgstr "ГОРЯЧИЕ КЛАВИШИ"
@@ -2630,7 +2884,12 @@ msgstr "ГОРЯЧИЕ КЛАВИШИ"
 msgid "Kind"
 msgstr "Вид"
 
+#: src/lib/entityLabels.ts
+msgid "Label"
+msgstr "Метка"
+
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/labels/LabelPrintPage.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "Labels"
 msgstr "Метки"
@@ -2640,8 +2899,13 @@ msgid "LABELS"
 msgstr "МЕТКИ"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "LABELS — {workspaceName}"
-msgstr "МЕТКИ — {workspaceName}"
+#~ msgid "LABELS — {workspaceName}"
+#~ msgstr "МЕТКИ — {workspaceName}"
+
+#. placeholder {0}: labels.length
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Labels: {0} · 40 × 14 mm · print at 100% scale"
+msgstr "Меток: {0} · 40 × 14 мм · печать в масштабе 100%"
 
 #: src/components/layout/breadcrumbs.tsx
 #: src/features/settings/LanguagePage.tsx
@@ -2745,8 +3009,10 @@ msgstr "Загрузка рабочих пространств…"
 #: src/features/inventory/ExpiringPage.tsx
 #: src/features/items/components/InventoryPanel.tsx
 #: src/features/items/components/ItemAttachmentPanel.tsx
+#: src/features/items/components/ItemChangesList.tsx
 #: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/labels/LabelPrintPage.tsx
 #: src/features/loans/LoansListPage.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
@@ -2756,9 +3022,14 @@ msgstr "Загрузка рабочих пространств…"
 #: src/features/repairs/components/RepairsDrawer.tsx
 #: src/features/settings/PaperlessPage.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 #: src/features/wishlist/components/WishlistTable.tsx
 msgid "Loading…"
 msgstr "Загрузка…"
+
+#: src/lib/entityLabels.ts
+msgid "Loan"
+msgstr "Заём"
 
 #: src/components/scan/QuickActionMenu.tsx
 #: src/features/items/components/LoanPanels.tsx
@@ -2786,6 +3057,7 @@ msgid "LOAN THIS ITEM"
 msgstr "ВЫДАТЬ ЭТОТ ПРЕДМЕТ"
 
 #: src/features/loans/LoansListPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Loaned"
 msgstr "Выдано"
 
@@ -2806,8 +3078,12 @@ msgid "Loans"
 msgstr "Займы"
 
 #: src/features/loans/LoansListPage.tsx
-msgid "LOANS — {workspaceName}"
-msgstr "ВЫДАЧИ — {workspaceName}"
+msgid "LOANS"
+msgstr "ВЫДАЧИ"
+
+#: src/features/loans/LoansListPage.tsx
+#~ msgid "LOANS — {workspaceName}"
+#~ msgstr "ВЫДАЧИ — {workspaceName}"
 
 #: src/features/analytics/components/MonthlyLoanActivityChart.tsx
 msgid "Loans out"
@@ -2822,8 +3098,21 @@ msgstr "ЛОКАЛЬНО"
 #: src/features/inventory/components/InventoryResults.tsx
 #: src/features/inventory/components/InventoryWhereFields.tsx
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
+#: src/lib/entityLabels.ts
 msgid "Location"
 msgstr "Местоположение"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "LOCATION"
+msgstr "МЕСТОПОЛОЖЕНИЕ"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "LOCATION NOT FOUND"
+msgstr "МЕСТОПОЛОЖЕНИЕ НЕ НАЙДЕНО"
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "Location path"
+msgstr "Путь местоположения"
 
 #: src/features/analytics/components/LocationValueChart.tsx
 msgid "Location value"
@@ -2834,6 +3123,7 @@ msgstr "Значение местоположения"
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/dashboard/components/DashboardStatTiles.tsx
 #: src/features/taxonomy/components/LocationsTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Locations"
 msgstr "Места"
 
@@ -2842,8 +3132,8 @@ msgid "LOCATIONS"
 msgstr "МЕСТОПОЛОЖЕНИЯ"
 
 #: src/features/taxonomy/TaxonomyPage.tsx
-msgid "LOCATIONS — {workspaceName}"
-msgstr "МЕСТОПОЛОЖЕНИЯ — {workspaceName}"
+#~ msgid "LOCATIONS — {workspaceName}"
+#~ msgstr "МЕСТОПОЛОЖЕНИЯ — {workspaceName}"
 
 #: src/features/auth/LoginPage.tsx
 #: src/features/auth/RegisterPage.tsx
@@ -2869,6 +3159,7 @@ msgstr "Мало на складе"
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 #: src/features/maintenance/MaintenanceDuePage.tsx
+#: src/lib/entityLabels.ts
 msgid "Maintenance"
 msgstr "Обслуживание"
 
@@ -2977,6 +3268,10 @@ msgstr "Мин. запас"
 msgid "Mirror Paperless tags"
 msgstr "Зеркалить теги Paperless"
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Missing"
+msgstr "Отсутствует"
+
 #: src/features/analytics/components/MonthlyLoanActivityChart.tsx
 msgid "Monthly loan activity"
 msgstr "Активность выдач по месяцам"
@@ -3003,8 +3298,13 @@ msgstr "Переместить"
 
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/items/components/InventoryPanel.tsx
+#: src/features/items/components/MoveCategoryDialog.tsx
 msgid "MOVE"
 msgstr "ПЕРЕМЕСТИТЬ"
+
+#: src/features/items/components/MoveCategoryDialog.tsx
+#~ msgid "MOVE {count} ITEMS"
+#~ msgstr ""
 
 #: src/features/items/components/PhotoTile.tsx
 msgid "Move {label} earlier"
@@ -3014,9 +3314,21 @@ msgstr "Переместить {label} выше"
 msgid "Move {label} later"
 msgstr "Переместить {label} ниже"
 
+#: src/features/items/ItemsListPage.tsx
+msgid "Move {selectedCount} to category"
+msgstr "Переместить ({selectedCount}) в категорию"
+
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "MOVE ENTRY"
 msgstr "ПЕРЕМЕСТИТЬ ЗАПИСЬ"
+
+#: src/lib/entityLabels.ts
+msgid "Moved"
+msgstr "Перемещено"
+
+#: src/features/items/hooks/useItemMutations.ts
+#~ msgid "Moved {done} items."
+#~ msgstr ""
 
 #: src/features/inventory/components/MoveDialog.tsx
 msgid "Moved to {dest}."
@@ -3049,12 +3361,17 @@ msgid "My Changes"
 msgstr "Мои изменения"
 
 #: src/features/my-changes/MyChangesPage.tsx
-msgid "MY CHANGES — {workspaceName}"
-msgstr "МОИ ИЗМЕНЕНИЯ — {workspaceName}"
+msgid "MY CHANGES"
+msgstr "МОИ ИЗМЕНЕНИЯ"
+
+#: src/features/my-changes/MyChangesPage.tsx
+#~ msgid "MY CHANGES — {workspaceName}"
+#~ msgstr "МОИ ИЗМЕНЕНИЯ — {workspaceName}"
 
 #: src/features/borrowers/BorrowerFormPage.tsx
 #: src/features/borrowers/BorrowersListPage.tsx
 #: src/features/borrowers/components/BorrowerProfile.tsx
+#: src/features/items/components/ItemsResults.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/items/ItemFormPage.tsx
 #: src/features/settings/MembersPage.tsx
@@ -3080,6 +3397,11 @@ msgstr "никогда"
 msgid "New"
 msgstr "Создать"
 
+#: src/features/inventory/inventoryEnums.ts
+msgctxt "condition"
+msgid "New"
+msgstr "Новое"
+
 #: src/features/command-palette/paletteRoutes.ts
 msgid "New borrower"
 msgstr "Новый заёмщик"
@@ -3091,6 +3413,10 @@ msgstr "НОВЫЙ ПОЛУЧАТЕЛЬ"
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
 msgid "NEW CATEGORY"
 msgstr "НОВАЯ КАТЕГОРИЯ"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "NEW COMPANY"
+msgstr "НОВАЯ КОМПАНИЯ"
 
 #: src/features/repairs/components/CompleteRepairDialog.tsx
 msgid "New condition"
@@ -3136,6 +3462,7 @@ msgstr "НОВАЯ ВЫДАЧА"
 msgid "NEW LOCATION"
 msgstr "НОВОЕ МЕСТОПОЛОЖЕНИЕ"
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/settings/SecurityPage.tsx
 msgid "New password"
 msgstr "Новый пароль"
@@ -3203,6 +3530,10 @@ msgstr "За этот период данных по категориям пок
 msgid "No changes are waiting for review. New requests appear here."
 msgstr "Нет изменений, ожидающих рассмотрения. Новые запросы появятся здесь."
 
+#: src/features/items/components/ItemChangesList.tsx
+msgid "No changes recorded yet."
+msgstr "Изменений пока не записано."
+
 #: src/features/my-changes/MyChangesPage.tsx
 msgid "No changes yet"
 msgstr "Изменений пока нет"
@@ -3210,6 +3541,10 @@ msgstr "Изменений пока нет"
 #: src/features/taxonomy/components/ColorSwatchPicker.tsx
 msgid "No color"
 msgstr "Без цвета"
+
+#: src/features/taxonomy/components/CompaniesTab.tsx
+msgid "NO COMPANIES YET"
+msgstr "КОМПАНИЙ ПОКА НЕТ"
 
 #: src/features/repairs/components/RepairsDrawer.tsx
 msgid "No completed repairs yet."
@@ -3243,6 +3578,10 @@ msgstr "без срока"
 msgid "No entries match these filters. Clear a filter or adjust your search."
 msgstr "Нет записей, соответствующих фильтрам. Сбросьте фильтр или измените запрос."
 
+#: src/features/approvals/components/ChangePreview.tsx
+msgid "No field changes."
+msgstr "Поля не изменены."
+
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 msgid "NO FILES"
@@ -3259,6 +3598,10 @@ msgstr "ИМПОРТОВ ПОКА НЕТ"
 #: src/features/loans/LoanFormPage.tsx
 msgid "No inventory entries yet — add one first."
 msgstr "Складских записей пока нет — сначала добавьте одну."
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "No inventory stored directly here."
+msgstr "Здесь напрямую ничего не хранится."
 
 #: src/features/scan/ClaimPage.tsx
 #~ msgid "No item matches this code yet. Create one with the code attached."
@@ -3444,6 +3787,7 @@ msgstr "НЕ ПРИВЯЗАНО"
 #: src/features/loans/LoanFormPage.tsx
 #: src/features/maintenance/components/MaintenanceForm.tsx
 #: src/features/repairs/components/RepairRecordDialog.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "Notes"
 msgstr "Заметки"
@@ -3522,6 +3866,10 @@ msgstr "НЕЧЕГО РАЗГРУЖАТЬ"
 msgid "Nothing to export."
 msgstr "Нечего экспортировать."
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "NOTHING TO PRINT"
+msgstr "НЕЧЕГО ПЕЧАТАТЬ"
+
 #: src/features/settings/NotificationsPage.tsx
 msgid "Notification settings saved."
 msgstr "Настройки уведомлений сохранены."
@@ -3533,6 +3881,10 @@ msgstr "Настройки уведомлений сохранены."
 #: src/features/settings/SettingsLandingPage.tsx
 msgid "Notifications"
 msgstr "Уведомления"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Notifications are blocked for this site."
+msgstr "Уведомления для этого сайта заблокированы."
 
 #: src/features/settings/RegionalFormatsPage.tsx
 msgid "Number"
@@ -3550,6 +3902,10 @@ msgstr "ОФЛАЙН"
 #: src/features/scan/CapturePage.tsx
 msgid "Offline — saved to the queue and synced later. Couldn't check whether this label is already registered."
 msgstr "Без сети — сохранено в очередь и синхронизируется позже. Не удалось проверить, зарегистрирована ли уже эта метка."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "On loan"
+msgstr "Выдано"
 
 #. placeholder {0}: loan.borrower.name
 #: src/features/items/components/LoanPanels.tsx
@@ -3582,6 +3938,10 @@ msgstr "ОТКРЫТЬ"
 #: src/features/items/components/PhotoTile.tsx
 msgid "Open {label}"
 msgstr "Открыть {label}"
+
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Open a location, container, or item and choose Print label."
+msgstr "Откройте местоположение, контейнер или предмет и выберите «Печать метки»."
 
 #: src/features/repairs/components/RepairForm.tsx
 msgid "Optional — a follow-up maintenance reminder."
@@ -3713,6 +4073,10 @@ msgstr "Родительское местоположение"
 msgid "Password"
 msgstr "Пароль"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Password changed. Log in with your new password."
+msgstr "Пароль изменён. Войдите с новым паролем."
+
 #: src/features/auth/LoginPage.tsx
 msgid "Password is required."
 msgstr "Требуется пароль."
@@ -3721,6 +4085,7 @@ msgstr "Требуется пароль."
 msgid "Password updated."
 msgstr "Пароль обновлён."
 
+#: src/features/auth/PasswordResetPages.tsx
 #: src/features/auth/RegisterPage.tsx
 #: src/features/settings/SecurityPage.tsx
 msgid "Passwords don't match."
@@ -3796,6 +4161,18 @@ msgstr "ФОТО"
 msgid "Pick a different location or container."
 msgstr "Выберите другое местоположение или контейнер."
 
+#: src/features/items/components/ItemRow.tsx
+msgid "Pin"
+msgstr "Закрепить"
+
+#: src/features/items/components/PinButton.tsx
+msgid "PIN"
+msgstr "ЗАКРЕПИТЬ"
+
+#: src/features/items/components/PinnedItemsCard.tsx
+msgid "Pinned"
+msgstr "Закреплённые"
+
 #: src/components/layout/breadcrumbs.tsx
 #: src/components/layout/Sidebar.tsx
 msgid "Planning"
@@ -3808,6 +4185,10 @@ msgstr "PNG/JPG · макс. 5 МБ"
 #: src/components/scan/ScanViewfinderOverlay.tsx
 msgid "Point the camera at a barcode or QR code."
 msgstr "Наведите камеру на штрихкод или QR-код."
+
+#: src/features/inventory/inventoryEnums.ts
+msgid "Poor"
+msgstr "Плохое"
 
 #: src/features/items/components/DuplicateWarningDialog.tsx
 msgid "POSSIBLE DUPLICATE"
@@ -3854,6 +4235,36 @@ msgstr "Оценка цены"
 msgid "PRIMARY"
 msgstr "ОСНОВНОЕ"
 
+#: src/features/labels/LabelPrintPage.tsx
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "PRINT"
+msgstr "ПЕЧАТЬ"
+
+#: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "PRINT LABEL"
+msgstr "ПЕЧАТЬ МЕТКИ"
+
+#. placeholder {0}: c.name
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "Print label for {0}"
+msgstr "Печать метки: {0}"
+
+#: src/components/layout/breadcrumbs.tsx
+msgid "Print labels"
+msgstr "Печать меток"
+
+#: src/features/labels/LabelPrintPage.tsx
+#: src/features/taxonomy/components/ContainersTab.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "PRINT LABELS"
+msgstr "ПЕЧАТЬ МЕТОК"
+
+#. placeholder {0}: group.name
+#: src/features/taxonomy/components/ContainersTab.tsx
+msgid "Print labels for {0}"
+msgstr "Печать меток: {0}"
+
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 #: src/features/wishlist/components/WishlistTable.tsx
 msgid "Priority"
@@ -3882,8 +4293,29 @@ msgstr "Профиль"
 msgid "Progress"
 msgstr "Прогресс"
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push needs the installed app. Reload the page and try again."
+msgstr "Для push-уведомлений нужно установленное приложение. Перезагрузите страницу и попробуйте снова."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications are not set up on this server."
+msgstr "Push-уведомления на этом сервере не настроены."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications off."
+msgstr "Push-уведомления выключены."
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications on this device"
+msgstr "Push-уведомления на этом устройстве"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Push notifications on."
+msgstr "Push-уведомления включены."
+
 #: src/features/inventory/components/InventoryResults.tsx
 #: src/features/inventory/ExpiringPage.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Qty"
 msgstr "Кол-во"
 
@@ -4016,6 +4448,10 @@ msgstr "РЕМОНТЫ"
 msgid "REPAIRS — {itemName}"
 msgstr "РЕМОНТЫ — {itemName}"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Request a new link"
+msgstr "Запросить новую ссылку"
+
 #: src/features/approvals/ApprovalsPage.tsx
 #: src/features/my-changes/MyChangesPage.tsx
 msgid "Requested"
@@ -4029,6 +4465,14 @@ msgstr "Запросивший"
 msgid "Required — every container lives in a location."
 msgstr "Обязательно — каждый контейнер находится в местоположении."
 
+#: src/features/inventory/inventoryEnums.ts
+msgid "Reserved"
+msgstr "Зарезервировано"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Reset password"
+msgstr "Сброс пароля"
+
 #: src/features/scan/ClaimPage.tsx
 msgid "Resolving code…"
 msgstr "Распознавание кода…"
@@ -4036,9 +4480,14 @@ msgstr "Распознавание кода…"
 #: src/features/inventory/components/InventoryRow.tsx
 #: src/features/items/components/ItemRow.tsx
 #: src/features/items/ItemDetailPage.tsx
+#: src/features/taxonomy/components/CompaniesTab.tsx
 #: src/features/taxonomy/components/LabelsTab.tsx
 msgid "RESTORE"
 msgstr "ВОССТАНОВИТЬ"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "RESTORED"
+msgstr "ВОССТАНОВЛЕНО"
 
 #: src/features/approvals/ApprovalsPage.tsx
 msgid "RESTRICTED"
@@ -4117,6 +4566,7 @@ msgstr "Повторить"
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/repairs/components/AddAttachmentDialog.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "RETRY"
 msgstr "ПОВТОРИТЬ"
 
@@ -4138,9 +4588,9 @@ msgstr "ВЕРНУТЬ ВЫДАЧУ?"
 msgid "Return the active loans before deleting this borrower."
 msgstr "Верните активные выдачи перед удалением этого получателя."
 
-#: src/features/loans/LoansListPage.tsx
-#~ msgid "Returned"
-#~ msgstr "Возвращено"
+#: src/lib/entityLabels.ts
+msgid "Returned"
+msgstr "Возвращено"
 
 #: src/features/loans/components/ReturnLoanDialog.tsx
 msgid "Returned — moved to History."
@@ -4237,6 +4687,7 @@ msgstr "Сохранить категорию"
 #: src/features/settings/ProfilePage.tsx
 #: src/features/settings/RegionalFormatsPage.tsx
 #: src/features/taxonomy/components/CategoryFormDialog.tsx
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 #: src/features/taxonomy/components/LabelFormDialog.tsx
 #: src/features/taxonomy/components/LocationFormDialog.tsx
@@ -4248,6 +4699,10 @@ msgstr "Сохранить изменения"
 #: src/features/repairs/components/RepairForm.tsx
 msgid "SAVE CHANGES"
 msgstr "СОХРАНИТЬ ИЗМЕНЕНИЯ"
+
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "Save company"
+msgstr "Сохранить компанию"
 
 #: src/features/taxonomy/components/ContainerFormDialog.tsx
 msgid "Save container"
@@ -4424,6 +4879,10 @@ msgstr "Выбрать все строки"
 msgid "SELECTED"
 msgstr "ВЫБРАНО"
 
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Send reset link"
+msgstr "Отправить ссылку для сброса"
+
 #: src/lib/formError.ts
 msgid "Sent for approval — an admin will review it."
 msgstr "Отправлено на утверждение — администратор его рассмотрит."
@@ -4444,6 +4903,10 @@ msgstr "Сеанс завершён."
 #: src/features/settings/SecurityPage.tsx
 msgid "Sessions"
 msgstr "Сеансы"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Set new password"
+msgstr "Задать новый пароль"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Set password"
@@ -4522,6 +4985,10 @@ msgstr "Короткий код {code} уже занят: {0}."
 msgid "Show archived items"
 msgstr "Показывать архивные предметы"
 
+#: src/features/approvals/components/ApprovalRow.tsx
+msgid "Show change"
+msgstr "Показать изменение"
+
 #: src/features/inventory/InventoryListPage.tsx
 #: src/features/items/ItemsListPage.tsx
 #~ msgid "shown"
@@ -4567,11 +5034,16 @@ msgstr "ПРОПУСТИТЬ"
 msgid "Skip to content"
 msgstr "Перейти к содержимому"
 
+#: src/features/labels/LabelPrintPage.tsx
+msgid "Skipped (no short code): {noCode}"
+msgstr "Пропущено (нет короткого кода): {noCode}"
+
 #: src/features/items/components/PhotoUpload.tsx
 msgid "Skipped (possible duplicate)."
 msgstr "Пропущено (возможный дубликат)."
 
 #: src/features/analytics/components/OutOfStockTable.tsx
+#: src/features/items/components/ItemsResults.tsx
 #: src/features/items/components/SkuField.tsx
 msgid "SKU"
 msgstr "Артикул"
@@ -4587,6 +5059,7 @@ msgstr "Артикул нельзя изменить после создания
 #: src/features/borrowers/BorrowerDetailPage.tsx
 #: src/features/items/ItemDetailPage.tsx
 #: src/features/taxonomy/components/TaxonomyTabState.tsx
+#: src/features/taxonomy/LocationDetailPage.tsx
 msgid "Something went wrong. Try again."
 msgstr "Что-то пошло не так. Попробуйте снова."
 
@@ -4648,17 +5121,22 @@ msgstr "Остаться"
 msgid "Stock"
 msgstr "Запас"
 
+#: src/features/inventory/InventoryListPage.tsx
 #: src/features/items/components/InventoryScopeTabs.tsx
 msgid "STOCK"
 msgstr "ЗАПАС"
 
 #: src/features/inventory/InventoryListPage.tsx
-msgid "STOCK — {workspaceName}"
-msgstr "ЗАПАС — {workspaceName}"
+#~ msgid "STOCK — {workspaceName}"
+#~ msgstr "ЗАПАС — {workspaceName}"
 
 #: src/features/items/components/InventoryPanelStub.tsx
 msgid "Stock entries arrive in 7b."
 msgstr "Складские записи появятся на этапе 7b."
+
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "Sub-locations"
+msgstr "Под-местоположения"
 
 #: src/features/scan/ScanPage.tsx
 msgid "SWITCH TO MANUAL"
@@ -4777,6 +5255,10 @@ msgstr "Этот получатель пока ничего не вернул."
 msgid "This borrower may have been deleted. Return to the borrowers list."
 msgstr "Возможно, этот получатель был удалён. Вернитесь к списку получателей."
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "This browser does not support push notifications."
+msgstr "Этот браузер не поддерживает push-уведомления."
+
 #: src/routes/demo/DemoPage.tsx
 #~ msgid "This can’t be undone."
 #~ msgstr "Это действие нельзя отменить."
@@ -4833,6 +5315,10 @@ msgstr "Возможно, этот предмет был удалён. Верн�
 msgid "This loan is overdue."
 msgstr "Эта выдача просрочена."
 
+#: src/features/taxonomy/LocationDetailPage.tsx
+msgid "This location may have been deleted."
+msgstr "Возможно, это местоположение было удалено."
+
 #: src/features/maintenance/components/MaintenanceDrawer.tsx
 msgid "This maintenance schedule will be permanently removed."
 msgstr "Этот график обслуживания будет безвозвратно удалён."
@@ -4852,6 +5338,10 @@ msgstr "Это удалит его из вашего списка желаемо
 #: src/features/repairs/components/RepairsDrawer.tsx
 msgid "This repair and its photos and files will be permanently removed."
 msgstr "Этот ремонт вместе с его фото и файлами будет безвозвратно удалён."
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "This reset link is invalid, used or expired."
+msgstr "Эта ссылка для сброса недействительна, уже использована или устарела."
 
 #: src/components/layout/F1HelpDialog.tsx
 msgid "This route has no quick actions yet. Press F1 anytime for the full list."
@@ -4908,6 +5398,10 @@ msgstr "В местоположение"
 #~ msgid "Toast: warning"
 #~ msgstr "Тост: предупреждение"
 
+#: src/lib/utils/days.ts
+msgid "today"
+msgstr "сегодня"
+
 #: src/features/items/components/PhotoTile.tsx
 msgid "Toggle {label}"
 msgstr "Переключить {label}"
@@ -4950,6 +5444,14 @@ msgstr "ПОПРОБОВАТЬ СНОВА"
 msgid "Try again."
 msgstr "Попробуйте снова."
 
+#: src/features/settings/NotificationsPage.tsx
+msgid "Turn off push"
+msgstr "Выключить push"
+
+#: src/features/settings/NotificationsPage.tsx
+msgid "Turn on push"
+msgstr "Включить push"
+
 #: src/features/imports/components/ImportHistory.tsx
 msgid "Type"
 msgstr "Тип"
@@ -4967,9 +5469,21 @@ msgstr "Тип *"
 msgid "Type a category…"
 msgstr "Введите категорию…"
 
-#: src/features/items/ItemFormPage.tsx
-#~ msgid "Type a location…"
-#~ msgstr "Введите местоположение…"
+#: src/features/inventory/components/InventoryWhereFields.tsx
+msgid "Type a location…"
+msgstr "Введите местоположение…"
+
+#: src/features/loans/LoanFormPage.tsx
+msgid "Type a name…"
+msgstr "Введите имя…"
+
+#: src/features/inventory/components/InventoryWhereFields.tsx
+msgid "Type an item name…"
+msgstr "Введите название предмета…"
+
+#: src/features/loans/LoanFormPage.tsx
+msgid "Type an item or location…"
+msgstr "Введите предмет или местоположение…"
 
 #: src/features/settings/SecurityPage.tsx
 msgid "Type DELETE to confirm"
@@ -5010,6 +5524,10 @@ msgstr "Отвязать {0}"
 msgid "Unlink {0}? You'll no longer be able to sign in with it."
 msgstr "Отвязать {0}? Вы больше не сможете входить с его помощью."
 
+#: src/features/items/components/ItemRow.tsx
+msgid "Unpin"
+msgstr "Открепить"
+
 #: src/features/items/components/ItemAttachmentPanel.tsx
 #: src/features/repairs/components/RepairAttachmentPanel.tsx
 msgid "Untitled"
@@ -5020,8 +5538,13 @@ msgid "UPDATE “{activeViewName}”"
 msgstr "ОБНОВИТЬ «{activeViewName}»"
 
 #: src/features/items/ItemDetailPage.tsx
+#: src/lib/entityLabels.ts
 msgid "Updated"
 msgstr "Обновлено"
+
+#: src/features/items/components/ItemChangesList.tsx
+msgid "UPDATED"
+msgstr "ОБНОВЛЕНО"
 
 #: src/features/items/components/DuplicateWarningDialog.tsx
 msgid "UPLOAD ANYWAY"
@@ -5038,6 +5561,10 @@ msgstr "загрузка…"
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "URL"
 msgstr "URL"
+
+#: src/features/auth/PasswordResetPages.tsx
+msgid "Use 8 to 72 characters."
+msgstr "Используйте от 8 до 72 символов."
 
 #: src/components/scan/UpcSuggestionBanner.tsx
 msgid "USE ALL"
@@ -5097,6 +5624,10 @@ msgstr "Гарантия истекает"
 msgid "We couldn't access the camera. Enter the code by hand instead."
 msgstr "Не удалось получить доступ к камере. Введите код вручную."
 
+#: src/features/taxonomy/components/CompanyFormDialog.tsx
+msgid "Website"
+msgstr "Сайт"
+
 #: src/features/inventory/ExpiringPage.tsx
 msgid "When"
 msgstr "Когда"
@@ -5109,12 +5640,17 @@ msgstr "Окно"
 #: src/components/layout/Sidebar.tsx
 #: src/features/command-palette/paletteRoutes.ts
 #: src/features/wishlist/components/WishlistTable.tsx
+#: src/lib/entityLabels.ts
 msgid "Wishlist"
 msgstr "Список желаний"
 
 #: src/features/wishlist/WishlistPage.tsx
-msgid "WISHLIST — {workspaceName}"
-msgstr "СПИСОК ЖЕЛАЕМОГО — {workspaceName}"
+msgid "WISHLIST"
+msgstr "СПИСОК ЖЕЛАЕМОГО"
+
+#: src/features/wishlist/WishlistPage.tsx
+#~ msgid "WISHLIST — {workspaceName}"
+#~ msgstr "СПИСОК ЖЕЛАЕМОГО — {workspaceName}"
 
 #: src/features/wishlist/components/WishlistFormDialog.tsx
 msgid "Wishlist item saved."
@@ -5129,17 +5665,6 @@ msgstr "Предмет из списка желаемого сохранён."
 #~ msgstr "С подсказкой"
 
 #: src/components/layout/WorkspaceSwitcher.tsx
-#: src/features/approvals/ApprovalsPage.tsx
-#: src/features/borrowers/BorrowersListPage.tsx
-#: src/features/declutter/DeclutterPage.tsx
-#: src/features/imports/ImportsPage.tsx
-#: src/features/inventory/InventoryListPage.tsx
-#: src/features/items/ItemsListPage.tsx
-#: src/features/loans/LoansListPage.tsx
-#: src/features/maintenance/MaintenanceDuePage.tsx
-#: src/features/my-changes/MyChangesPage.tsx
-#: src/features/taxonomy/TaxonomyPage.tsx
-#: src/features/wishlist/WishlistPage.tsx
 msgid "Workspace"
 msgstr "Рабочее пространство"
 
