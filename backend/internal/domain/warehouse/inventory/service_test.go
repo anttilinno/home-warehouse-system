@@ -88,12 +88,12 @@ func (m *MockRepository) Delete(ctx context.Context, id, workspaceID uuid.UUID) 
 	return args.Error(0)
 }
 
-func (m *MockRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool) ([]*Inventory, int, error) {
-	args := m.Called(ctx, workspaceID, pagination, includeArchived)
+func (m *MockRepository) List(ctx context.Context, workspaceID uuid.UUID, pagination shared.Pagination, includeArchived bool, search string) ([]ListedInventory, int, error) {
+	args := m.Called(ctx, workspaceID, pagination, includeArchived, search)
 	if args.Get(0) == nil {
 		return nil, args.Int(1), args.Error(2)
 	}
-	return args.Get(0).([]*Inventory), args.Int(1), args.Error(2)
+	return args.Get(0).([]ListedInventory), args.Int(1), args.Error(2)
 }
 
 // mockItemRepo is a permissive mock that returns a valid item for any FindByID call.
@@ -1622,9 +1622,9 @@ func TestService_List_PassesIncludeArchived(t *testing.T) {
 	pagination := shared.Pagination{Page: 1, PageSize: 50}
 
 	mockRepo := new(MockRepository)
-	mockRepo.On("List", ctx, workspaceID, pagination, true).Return([]*Inventory{}, 0, nil)
+	mockRepo.On("List", ctx, workspaceID, pagination, true, "drill").Return([]ListedInventory{}, 0, nil)
 
-	_, _, err := newTestService(mockRepo).List(ctx, workspaceID, pagination, true)
+	_, _, err := newTestService(mockRepo).List(ctx, workspaceID, pagination, true, "drill")
 
 	assert.NoError(t, err)
 	mockRepo.AssertExpectations(t)
