@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { MessageDescriptor } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
 import { RetroInput, RetroSelect, StatusPill } from "@/components/retro";
 import type { Condition, InventoryStatus } from "@/lib/types";
@@ -123,13 +124,15 @@ export function InlineEditCell(props: InlineEditCellProps) {
     } else if (field === "status") {
       const s = props.value;
       display = (
-        <StatusPill variant={STATUS_VARIANT[s]}>{STATUS_LABEL[s]}</StatusPill>
+        <StatusPill variant={STATUS_VARIANT[s]}>
+          {t(STATUS_LABEL[s])}
+        </StatusPill>
       );
     } else {
       const c = props.value;
       display = (
         <StatusPill variant={CONDITION_VARIANT[c]}>
-          {CONDITION_LABEL[c]}
+          {t(CONDITION_LABEL[c])}
         </StatusPill>
       );
     }
@@ -210,7 +213,7 @@ export function InlineEditCell(props: InlineEditCellProps) {
     >
       {options.map((opt) => (
         <option key={opt} value={opt}>
-          {(labels as Record<string, string>)[opt]}
+          {t((labels as Record<string, MessageDescriptor>)[opt])}
         </option>
       ))}
     </RetroSelect>

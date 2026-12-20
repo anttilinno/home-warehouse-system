@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from "recharts";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { StatusBreakdown } from "@/features/analytics/types";
 import { Window, RetroEmptyState } from "@/components/retro";
 import { useChartColors } from "@/lib/useChartColors";
@@ -24,6 +24,7 @@ const MIN_SEGMENT_PCT = 3;
 export function StatusStackChart({
   data,
 }: Readonly<{ data: StatusBreakdown[] }>) {
+  const { t } = useLingui();
   const { ink } = useChartColors();
   const hatchId = hatchIdFrom(useId());
   const isEmpty = data.length === 0;
@@ -82,7 +83,9 @@ export function StatusStackChart({
                   style={seriesSwatchStyle(i)}
                 />
                 <span>
-                  {STATUS_LABEL[d.status as InventoryStatus] ?? d.status}
+                  {d.status in STATUS_LABEL
+                    ? t(STATUS_LABEL[d.status as InventoryStatus])
+                    : d.status}
                 </span>
                 <span className="ml-1 font-mono text-fg-muted tabular-nums">
                   {d.count}

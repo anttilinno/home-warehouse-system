@@ -63,7 +63,7 @@ export function InventoryListPage() {
         label: t`Status`,
         kind: "enum",
         multi: true,
-        options: STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })),
+        options: STATUSES.map((s) => ({ value: s, label: t(STATUS_LABEL[s]) })),
       },
       {
         key: "condition",
@@ -72,7 +72,7 @@ export function InventoryListPage() {
         multi: true,
         options: CONDITIONS.map((c) => ({
           value: c,
-          label: CONDITION_LABEL[c],
+          label: t(CONDITION_LABEL[c]),
         })),
       },
     ],

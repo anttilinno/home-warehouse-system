@@ -77,7 +77,7 @@ export function CompleteRepairDialog({
         <option value="">{t`— Keep current condition`}</option>
         {CONDITIONS.map((c) => (
           <option key={c} value={c}>
-            {CONDITION_LABEL[c]}
+            {t(CONDITION_LABEL[c])}
           </option>
         ))}
       </RetroSelect>

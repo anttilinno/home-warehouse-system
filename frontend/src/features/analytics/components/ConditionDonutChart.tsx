@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { PieChart, Pie, Cell } from "recharts";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { ConditionBreakdown } from "@/features/analytics/types";
 import { Window, RetroEmptyState } from "@/components/retro";
 import { useChartColors } from "@/lib/useChartColors";
@@ -21,6 +21,7 @@ import { SeriesHatchDefs, hatchIdFrom } from "../charts/SeriesHatchDefs";
 export function ConditionDonutChart({
   data,
 }: Readonly<{ data: ConditionBreakdown[] }>) {
+  const { t } = useLingui();
   const { ink } = useChartColors();
   const hatchId = hatchIdFrom(useId());
   const isEmpty = data.length === 0;
@@ -72,7 +73,9 @@ export function ConditionDonutChart({
                   style={seriesSwatchStyle(i)}
                 />
                 <span>
-                  {CONDITION_LABEL[d.condition as Condition] ?? d.condition}
+                  {d.condition in CONDITION_LABEL
+                    ? t(CONDITION_LABEL[d.condition as Condition])
+                    : d.condition}
                 </span>
                 <span className="ml-1 font-mono text-fg-muted tabular-nums">
                   {d.count}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { BevelButton, PixelIcon, StatusPill } from "@/components/retro";
 import { inventoryApi } from "@/lib/api/inventory";
@@ -70,6 +70,7 @@ export function InventoryPanel({
   wsId,
   itemId,
 }: Readonly<InventoryPanelProps>) {
+  const { t } = useLingui();
   const entriesQuery = useQuery({
     queryKey: ["inventory", wsId, "by-item", itemId],
     queryFn: () => inventoryApi.byItem(wsId, itemId),
@@ -192,10 +193,10 @@ export function InventoryPanel({
                   ×{entry.quantity}
                 </span>
                 <StatusPill variant={STATUS_VARIANT[entry.status]}>
-                  {STATUS_LABEL[entry.status]}
+                  {t(STATUS_LABEL[entry.status])}
                 </StatusPill>
                 <StatusPill variant={CONDITION_VARIANT[entry.condition]}>
-                  {CONDITION_LABEL[entry.condition]}
+                  {t(CONDITION_LABEL[entry.condition])}
                 </StatusPill>
               </div>
 
