@@ -5,11 +5,9 @@ import type { Crumb } from "./breadcrumbs";
 
 // PageHeader (SHELL-05): rendered at the top of `main`, above route content.
 // A route breadcrumb (ancestors muted+linked, leaf ink, joined by an ink "›")
-// on the left; a right-aligned LAST SYNC meta line bound to live SSE (Phase 6).
+// on the left; a right-aligned LAST SYNC meta line bound to live SSE (Phase 6),
+// shown only once a sync time is known (a permanent "—" read as broken).
 // SESSION lives only in the Bottombar clock — one readout, not two.
-
-// Em-dash placeholder for LAST SYNC until a live value arrives.
-const LAST_SYNC_PLACEHOLDER = "—";
 
 const CRUMB_LINK =
   "text-fg-muted hover:text-fg-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink focus-visible:outline-offset-2";
@@ -17,14 +15,11 @@ const CRUMB_LINK =
 export interface PageHeaderProps {
   /** Breadcrumb chain, ancestor-first. Ancestors with a `to` render as links. */
   crumbs: Crumb[];
-  /** Live last-sync time; defaults to the "—" placeholder this phase. */
+  /** Live last-sync time; the LAST SYNC slot is hidden while undefined. */
   lastSync?: string;
 }
 
-export function PageHeader({
-  crumbs,
-  lastSync = LAST_SYNC_PLACEHOLDER,
-}: Readonly<PageHeaderProps>) {
+export function PageHeader({ crumbs, lastSync }: Readonly<PageHeaderProps>) {
   const lastIndex = crumbs.length - 1;
 
   return (
@@ -67,19 +62,21 @@ export function PageHeader({
 
         {/* LAST SYNC is decorative chrome; hidden below lg so the breadcrumb +
           content column never overflow on narrow viewports (POL-05). */}
-        <div className="hidden items-center gap-sp-3 font-mono text-12 tabular-nums text-fg-muted lg:flex">
-          <span className="inline-flex items-center gap-sp-1">
-            <span className="text-11 font-bold uppercase tracking-10 text-fg-muted">
-              <Trans>LAST SYNC</Trans>
+        {lastSync && (
+          <div className="hidden items-center gap-sp-3 font-mono text-12 tabular-nums text-fg-muted lg:flex">
+            <span className="inline-flex items-center gap-sp-1">
+              <span className="text-11 font-bold uppercase tracking-10 text-fg-muted">
+                <Trans>LAST SYNC</Trans>
+              </span>
+              <span
+                data-testid="page-header-lastsync"
+                className="tabular-nums text-fg-ink"
+              >
+                {lastSync}
+              </span>
             </span>
-            <span
-              data-testid="page-header-lastsync"
-              className="tabular-nums text-fg-ink"
-            >
-              {lastSync}
-            </span>
-          </span>
-        </div>
+          </div>
+        )}
       </div>
     </>
   );

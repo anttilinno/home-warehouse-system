@@ -138,6 +138,8 @@ export interface RecentActivity {
   entity_type: string;
   entity_id: string;
   entity_name?: string;
+  /** Actor's full name (auth.users join); absent for system rows. */
+  user_name?: string;
   changes?: Record<string, unknown>;
   metadata?: Record<string, unknown>;
   created_at: string;

@@ -8,8 +8,7 @@ import { get, post } from "@/lib/api";
 // `total` for the side-rail count.
 
 // PendingChangeDTO — typed only for the JSON fields a consumer surfaces (a
-// subset of PendingChangeResponse; ReviewedBy/Payload/etc. are intentionally
-// omitted — the side-rail card needs none of them).
+// subset of PendingChangeResponse; ReviewedBy/etc. are intentionally omitted).
 export interface PendingChangeDTO {
   id: string;
   workspace_id: string;
@@ -18,7 +17,11 @@ export interface PendingChangeDTO {
   requester_email: string;
   entity_type: string;
   entity_id?: string | null;
+  /** Target's current name, else the queued payload's (list endpoints only). */
+  entity_name?: string;
   action: "create" | "update" | "delete";
+  /** The queued request body: create/update fields; {} for most deletes. */
+  payload?: Record<string, unknown> | null;
   // The queued request — tells a lifecycle action (POST /items/{id}/archive)
   // apart from a plain update, which `action` alone cannot.
   method: string;

@@ -66,6 +66,7 @@ function activityFixture() {
     {
       id: "act-1",
       user_id: "abcd1234-ef56-7890-aaaa-bbbbbbbbbbbb",
+      user_name: "Alice Admin",
       action: "CREATE",
       entity_type: "item",
       entity_id: "it-1",
@@ -165,12 +166,12 @@ describe("DashboardPage (extended — W2)", () => {
     )!;
     // The Action column carries the action-derived badge (CREATE → ok
     // variant); the word appears once, not again in a Status column.
-    const creates = within(createRow).getAllByText("CREATE");
+    const creates = within(createRow).getAllByText("Created");
     expect(creates).toHaveLength(1);
     expect(creates[0].className).toContain("rounded-chip");
   });
 
-  it("renders an Actor column: user_id → short slug, missing → '—'", async () => {
+  it("renders an Actor column: user_name, never the id slug; missing → '—'", async () => {
     setContext();
     mountHandlers();
     renderDashboard();
@@ -178,11 +179,29 @@ describe("DashboardPage (extended — W2)", () => {
     const createRow = (await screen.findByText("Cordless drill")).closest(
       "tr",
     )!;
-    // First 8 chars of the user_id.
-    expect(within(createRow).getByText("abcd1234")).toBeInTheDocument();
+    expect(within(createRow).getByText("Alice Admin")).toBeInTheDocument();
+    expect(within(createRow).queryByText("abcd1234")).toBeNull();
 
     const deleteRow = (await screen.findByText("Old battery")).closest("tr")!;
     expect(within(deleteRow).getByText("—")).toBeInTheDocument();
+  });
+
+  it("translates the entity type and links live entities, not deleted ones", async () => {
+    setContext();
+    mountHandlers();
+    renderDashboard();
+
+    const createRow = (await screen.findByText("Cordless drill")).closest(
+      "tr",
+    )!;
+    expect(within(createRow).getByText("Item")).toBeInTheDocument();
+    expect(within(createRow).getByRole("link")).toHaveAttribute(
+      "href",
+      "/items/it-1",
+    );
+    const deleteRow = screen.getByText("Old battery").closest("tr")!;
+    expect(within(deleteRow).queryByRole("link")).toBeNull();
+    expect(screen.queryByText("limit=10")).toBeNull();
   });
 
   it("renders relative time for a recent activity row", async () => {

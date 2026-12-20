@@ -29,6 +29,10 @@ type Repository interface {
 	// FindByEntity retrieves pending changes for a specific entity, scoped to the workspace
 	FindByEntity(ctx context.Context, workspaceID uuid.UUID, entityType string, entityID uuid.UUID) ([]*PendingChange, error)
 
+	// EntityNames resolves a display name per change id (the target's current
+	// name, else the queued payload's); changes without one are absent.
+	EntityNames(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]string, error)
+
 	// Delete removes a pending change by ID, scoped to the workspace
 	Delete(ctx context.Context, id, workspaceID uuid.UUID) error
 }

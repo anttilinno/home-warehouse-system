@@ -51,10 +51,10 @@ describe("PageHeader", () => {
     expect(leaf.className).toContain("text-fg-ink");
   });
 
-  it("renders the LAST SYNC em-dash placeholder by default this phase", () => {
+  it("hides the LAST SYNC slot until a sync time is known", () => {
     renderPageHeader(<PageHeader crumbs={CRUMBS} />);
-    expect(screen.getByText("LAST SYNC")).toBeInTheDocument();
-    expect(screen.getByTestId("page-header-lastsync")).toHaveTextContent("—");
+    expect(screen.queryByText("LAST SYNC")).toBeNull();
+    expect(screen.queryByTestId("page-header-lastsync")).toBeNull();
   });
 
   it("honors a provided lastSync value", () => {
@@ -73,7 +73,7 @@ describe("PageHeader", () => {
 
   it("renders the meta line with tabular-nums", () => {
     const { container } = renderPageHeader(
-      <PageHeader crumbs={[{ label: "Overview" }]} />,
+      <PageHeader crumbs={[{ label: "Overview" }]} lastSync="10:00:00" />,
     );
     expect(container.querySelector(".tabular-nums")).not.toBeNull();
   });

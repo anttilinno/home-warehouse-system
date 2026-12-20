@@ -60,19 +60,21 @@ LIMIT $2;
 
 -- name: GetRecentActivity :many
 SELECT
-    id,
-    workspace_id,
-    user_id,
-    action,
-    entity_type,
-    entity_id,
-    entity_name,
-    changes,
-    metadata,
-    created_at
-FROM warehouse.activity_log
-WHERE workspace_id = $1
-ORDER BY created_at DESC
+    a.id,
+    a.workspace_id,
+    a.user_id,
+    a.action,
+    a.entity_type,
+    a.entity_id,
+    a.entity_name,
+    a.changes,
+    a.metadata,
+    a.created_at,
+    u.full_name AS user_name
+FROM warehouse.activity_log a
+LEFT JOIN auth.users u ON a.user_id = u.id
+WHERE a.workspace_id = $1
+ORDER BY a.created_at DESC
 LIMIT $2;
 
 -- name: GetItemsByCondition :many

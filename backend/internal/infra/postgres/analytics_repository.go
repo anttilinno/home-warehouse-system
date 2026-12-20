@@ -53,7 +53,7 @@ func (r *AnalyticsRepository) GetInventoryValueByLocation(ctx context.Context, w
 }
 
 // GetRecentActivity returns recent activity log entries
-func (r *AnalyticsRepository) GetRecentActivity(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.WarehouseActivityLog, error) {
+func (r *AnalyticsRepository) GetRecentActivity(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.GetRecentActivityRow, error) {
 	return r.q.GetRecentActivity(ctx, queries.GetRecentActivityParams{
 		WorkspaceID: workspaceID,
 		Limit:       limit,

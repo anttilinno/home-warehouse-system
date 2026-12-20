@@ -71,6 +71,14 @@ func (m *MockPendingChangeRepository) FindByEntity(ctx context.Context, workspac
 	return args.Get(0).([]*PendingChange), args.Error(1)
 }
 
+func (m *MockPendingChangeRepository) EntityNames(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	args := m.Called(ctx, ids)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(map[uuid.UUID]string), args.Error(1)
+}
+
 func (m *MockPendingChangeRepository) Delete(ctx context.Context, id, workspaceID uuid.UUID) error {
 	return m.Called(ctx, id).Error(0)
 }

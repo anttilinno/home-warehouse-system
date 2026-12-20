@@ -16,7 +16,7 @@ type Repository interface {
 	GetCategoryStats(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.GetCategoryStatsRow, error)
 	GetLoanStats(ctx context.Context, workspaceID uuid.UUID) (queries.GetLoanStatsRow, error)
 	GetInventoryValueByLocation(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.GetInventoryValueByLocationRow, error)
-	GetRecentActivity(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.WarehouseActivityLog, error)
+	GetRecentActivity(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.GetRecentActivityRow, error)
 	GetItemsByCondition(ctx context.Context, workspaceID uuid.UUID) ([]queries.GetItemsByConditionRow, error)
 	GetItemsByStatus(ctx context.Context, workspaceID uuid.UUID) ([]queries.GetItemsByStatusRow, error)
 	GetTopBorrowers(ctx context.Context, workspaceID uuid.UUID, limit int32) ([]queries.GetTopBorrowersRow, error)
@@ -163,6 +163,7 @@ func (s *Service) GetRecentActivity(ctx context.Context, workspaceID uuid.UUID, 
 			EntityType: string(row.EntityType),
 			EntityID:   row.EntityID,
 			EntityName: row.EntityName,
+			UserName:   row.UserName,
 			CreatedAt:  createdAt,
 		}
 	}

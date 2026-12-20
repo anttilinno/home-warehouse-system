@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -69,13 +70,25 @@ func parseStatusFilter(raw string) (*Status, error) {
 // enrichChanges converts a change slice into the list response envelope using
 // a memoized user lookup (collapsing the per-change requester/reviewer fetches
 // into one query per distinct user in the page).
-func enrichChanges(ctx context.Context, userRepo user.Repository, changes []*PendingChange) (*ListPendingChangesOutput, error) {
+func enrichChanges(ctx context.Context, repo Repository, userRepo user.Repository, changes []*PendingChange) (*ListPendingChangesOutput, error) {
 	users := newUserLookup(userRepo)
+	ids := make([]uuid.UUID, len(changes))
+	for i, change := range changes {
+		ids[i] = change.ID()
+	}
+	// Names are display sugar: a failed lookup leaves them empty, never fails the list.
+	names, err := repo.EntityNames(ctx, ids)
+	if err != nil {
+		slog.WarnContext(ctx, "pending change entity names", "error", err)
+	}
 	responses := make([]PendingChangeResponse, len(changes))
 	for i, change := range changes {
 		resp, err := toPendingChangeResponse(ctx, change, users.find)
 		if err != nil {
 			return nil, huma.Error500InternalServerError(msgFailedFetchUserDetails)
+		}
+		if name, ok := names[change.ID()]; ok {
+			resp.EntityName = &name
 		}
 		responses[i] = resp
 	}
@@ -115,7 +128,7 @@ func listPendingChanges(svc *Service, userRepo user.Repository) func(context.Con
 			return nil, huma.Error500InternalServerError("failed to list pending changes")
 		}
 
-		return enrichChanges(ctx, userRepo, changes)
+		return enrichChanges(ctx, svc.repo, userRepo, changes)
 	}
 }
 
@@ -188,7 +201,7 @@ func listMyPendingChanges(svc *Service, userRepo user.Repository) func(context.C
 			}
 		}
 
-		return enrichChanges(ctx, userRepo, filteredChanges)
+		return enrichChanges(ctx, svc.repo, userRepo, filteredChanges)
 	}
 }
 
@@ -430,6 +443,7 @@ type PendingChangeResponse struct {
 	RequesterEmail  string          `json:"requester_email" doc:"Email of the requester"`
 	EntityType      string          `json:"entity_type" doc:"Type of entity being changed (item/category/location/etc)"`
 	EntityID        *uuid.UUID      `json:"entity_id,omitempty" doc:"ID of the entity (null for create operations)"`
+	EntityName      *string         `json:"entity_name,omitempty" doc:"Display name of the entity (current name, else the queued payload's); list endpoints only"`
 	Action          string          `json:"action" enum:"create,update,delete" doc:"Type of change requested"`
 	Payload         json.RawMessage `json:"payload" doc:"JSON payload of the requested change"`
 	Method          string          `json:"method" doc:"HTTP method of the queued request (tells a lifecycle action apart from a plain update)"`
