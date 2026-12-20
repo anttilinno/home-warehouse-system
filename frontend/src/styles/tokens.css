@@ -233,7 +233,7 @@
 
   /* ---------- Ink (warm paper scale on teal) ---------- */
   --fg-ink:   #eee8d5;  /* solarized base2 */
-  --fg-muted: #93a1a1;  /* base1 */
+  --fg-muted: #96a4a4;  /* base1, nudged: clears AA on the info-bg hover/cursor row too */
   --fg-faint: #657b83;  /* base00 — decorative/disabled only */
 
   /* ---------- On-accent ink: chrome fills are dark → text stays LIGHT --- */
@@ -254,12 +254,13 @@
   /* ---------- Deep companions → bright solarized accents ---------- */
   --accent-blue-deep: #59a7d7;
   --accent-pink-deep: #dd6ea6;  /* 2a mock exact; 4.24:1 on bg-panel — see tokens.test.ts exception */
-  --accent-mint-deep: #35b8a2;
+  --accent-mint-deep: #3cd0b7;  /* brightened: clears AA on selection-fill ("active now" row) */
   --warn-deep:        #cfa02e;
 
   /* ---------- Status (bright hue ink + saturated dark tints) ---------- */
-  --danger:    #e35f6b;
-  --danger-bg: #4a1a22;  /* 2a mock exact; 4.18:1 under --danger — see tokens.test.ts exception */
+  --danger:    #ec636f;
+  --danger-bg: #39212a;  /* desaturated from the 2a mock #4a1a22: overdue rows read as a
+                            tint, not a maroon slab; --danger on it clears AA */
   --warn-bg:   #423408;
   --ok-bg:     #0c3a2e;
   --info-bg:   #103c4e;

@@ -126,7 +126,7 @@ export function CallbackPage() {
           <p className="text-14 text-fg-muted">
             <Trans>Completing sign-in…</Trans>
           </p>
-          <p className="mt-sp-1 font-mono text-12 tabular-nums text-fg-faint">
+          <p className="mt-sp-1 font-mono text-12 tabular-nums text-fg-muted">
             <Trans>exchanging credentials</Trans>
           </p>
         </div>

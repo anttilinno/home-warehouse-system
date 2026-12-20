@@ -102,7 +102,7 @@ export function ClaimPage() {
             <p className="text-14 text-fg-muted">
               <Trans>Resolving code…</Trans>
             </p>
-            <p className="mt-sp-1 break-all font-mono text-12 tabular-nums text-fg-faint">
+            <p className="mt-sp-1 break-all font-mono text-12 tabular-nums text-fg-muted">
               {code}
             </p>
           </div>
