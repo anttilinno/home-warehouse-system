@@ -74,9 +74,9 @@ does nothing until a phase registers it.
 | `entity_type` (lowercase) | invalidates query-key prefix(es) | registered by |
 |---------------------------|----------------------------------|---------------|
 | `category` | `["categories"]` | Phase 6 (06-01) |
-| `location` | `["locations"]` | Phase 6 (06-01) |
-| `container` | `["containers"]` | Phase 6 (06-01) |
-| `item` (and `ITEM` outlier) | `["items"]` | Phase 6 (06-01) |
+| `location` | `["locations"]`, `["inventory"]` (list rows carry location names) | Phase 6 (06-01) |
+| `container` | `["containers"]`, `["inventory"]` (list rows carry container names) | Phase 6 (06-01) |
+| `item` (and `ITEM` outlier) | `["items"]`, `["inventory"]` (list rows carry item names) | Phase 6 (06-01) |
 | `inventory` | `["inventory"]` | Phase 6 (06-01) |
 | `loan` | `["loans"]` | Phase 6 (06-01) |
 | `borrower` | `["borrowers"]` | Phase 6 (06-01) |
