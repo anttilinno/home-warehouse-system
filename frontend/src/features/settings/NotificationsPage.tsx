@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { settingsApi } from "@/lib/api/settings";
+import { pushApi, pushSupported } from "@/lib/api/push";
 import type { User } from "@/lib/types";
 import {
   BevelButton,
@@ -37,6 +38,84 @@ function buildState(prefs: Record<string, boolean> | undefined): PrefMap {
     acc[key] = prefs?.[key] ?? true;
     return acc;
   }, {} as PrefMap);
+}
+
+// Web push for THIS device: an immediate action, not part of the Save map
+// (subscriptions are per-browser, preferences are per-user). The checkboxes
+// above still decide WHICH alerts are pushed.
+function PushSection() {
+  const { t } = useLingui();
+  const queryClient = useQueryClient();
+  const supported = pushSupported();
+
+  const status = useQuery({
+    queryKey: ["push", "status"],
+    queryFn: () => pushApi.getStatus(),
+    enabled: supported,
+  });
+  const device = useQuery({
+    queryKey: ["push", "device"],
+    queryFn: () => pushApi.currentSubscription(),
+    enabled: supported,
+  });
+
+  const isOn = Boolean(device.data);
+  const vapidKey = status.data?.vapid_public_key;
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      if (isOn) {
+        await pushApi.disable();
+        return "off" as const;
+      }
+      return pushApi.enable(vapidKey ?? "");
+    },
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ["push"] });
+      if (result === "ok") retroToast.success(t`Push notifications on.`);
+      else if (result === "off") retroToast.success(t`Push notifications off.`);
+      else if (result === "denied")
+        retroToast.error(t`Notifications are blocked for this site.`);
+      else
+        retroToast.error(
+          t`Push needs the installed app. Reload the page and try again.`,
+        );
+    },
+    onError: () =>
+      retroToast.error(t`Could not change push notifications. Try again.`),
+  });
+
+  let hint: ReactNode = null;
+  if (!supported) {
+    hint = <Trans>This browser does not support push notifications.</Trans>;
+  } else if (status.isSuccess && !vapidKey) {
+    hint = <Trans>Push notifications are not set up on this server.</Trans>;
+  }
+
+  return (
+    <div className="grid gap-sp-2 border-t border-border-ink pt-sp-4">
+      <p className="text-14 text-fg-ink">
+        <span className="font-bold">
+          <Trans>Push notifications on this device</Trans>
+        </span>{" "}
+        <span className="text-fg-muted">
+          {isOn ? <Trans>(on)</Trans> : <Trans>(off)</Trans>}
+        </span>
+      </p>
+      {hint ? <p className="text-14 text-fg-muted">{hint}</p> : null}
+      <div>
+        <BevelButton
+          type="button"
+          disabled={
+            !supported || !vapidKey || device.isPending || mutation.isPending
+          }
+          onClick={() => mutation.mutate()}
+        >
+          {isOn ? <Trans>Turn off push</Trans> : <Trans>Turn on push</Trans>}
+        </BevelButton>
+      </div>
+    </div>
+  );
 }
 
 export function NotificationsPage() {
@@ -158,6 +237,8 @@ export function NotificationsPage() {
           <Trans>Save changes</Trans>
         </BevelButton>
       </div>
+
+      <PushSection />
     </Window>
   );
 }

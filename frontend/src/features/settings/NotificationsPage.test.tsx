@@ -92,3 +92,105 @@ describe("NotificationsPage — preferences (SETT-07)", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("NotificationsPage — push on this device", () => {
+  const SUB = {
+    endpoint: "https://push.example/abc",
+    keys: { p256dh: "p-key", auth: "a-key" },
+  };
+
+  // jsdom has no service worker / PushManager: install fakes whose device
+  // subscription flips once pushManager.subscribe runs.
+  function installPushBrowser() {
+    let current: unknown = null;
+    const sub = {
+      endpoint: SUB.endpoint,
+      toJSON: () => SUB,
+      unsubscribe: vi.fn().mockResolvedValue(true),
+    };
+    const pushManager = {
+      subscribe: vi.fn(async () => {
+        current = sub;
+        return sub;
+      }),
+      getSubscription: vi.fn(async () => current),
+    };
+    vi.stubGlobal("PushManager", function PushManager() {});
+    vi.stubGlobal("Notification", {
+      requestPermission: vi.fn().mockResolvedValue("granted"),
+    });
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: { getRegistration: vi.fn().mockResolvedValue({ pushManager }) },
+    });
+    return pushManager;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    // biome-ignore lint/performance/noDelete: undo the defineProperty stub
+    delete (navigator as { serviceWorker?: unknown }).serviceWorker;
+  });
+
+  it("turning push on subscribes this device with the server's VAPID key", async () => {
+    const pushManager = installPushBrowser();
+    let subscribed: Record<string, unknown> | null = null;
+    server.use(
+      http.get(ME_PATH, () => HttpResponse.json(ME)),
+      http.get("/api/push/status", () =>
+        HttpResponse.json({
+          enabled: false,
+          device_count: 0,
+          devices: [],
+          vapid_public_key: "AQID",
+        }),
+      ),
+      http.post("/api/push/subscribe", async ({ request }) => {
+        subscribed = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ id: "s-1" });
+      }),
+    );
+
+    renderPage();
+    const on = await screen.findByRole("button", { name: /turn on push/i });
+    await waitFor(() => expect(on).toBeEnabled());
+    await userEvent.click(on);
+
+    await waitFor(() => expect(subscribed).toMatchObject(SUB));
+    expect(pushManager.subscribe).toHaveBeenCalledTimes(1);
+    expect(
+      await screen.findByRole("button", { name: /turn off push/i }),
+    ).toBeInTheDocument();
+    // The preference checkboxes are untouched (push is not part of Save).
+    expect(screen.getAllByRole("checkbox")).toHaveLength(5);
+  });
+
+  it("disables the toggle with a hint when the server has no VAPID key", async () => {
+    installPushBrowser();
+    server.use(
+      http.get(ME_PATH, () => HttpResponse.json(ME)),
+      http.get("/api/push/status", () =>
+        HttpResponse.json({ enabled: false, device_count: 0, devices: [] }),
+      ),
+    );
+
+    renderPage();
+    expect(
+      await screen.findByText(/not set up on this server/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /turn on push/i }),
+    ).toBeDisabled();
+  });
+
+  it("explains when the browser cannot do push at all", async () => {
+    server.use(http.get(ME_PATH, () => HttpResponse.json(ME)));
+    renderPage();
+    expect(
+      await screen.findByText(/does not support push/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /turn on push/i }),
+    ).toBeDisabled();
+  });
+});

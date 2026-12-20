@@ -33,6 +33,10 @@ export default defineConfig({
         // /auth/callback is intentionally NOT denylisted — it is a real SPA
         // route that the shell must render.
         navigateFallbackDenylist: [/^\/api\//, /^\/auth\/authelia\//],
+        // Web push (push + notificationclick handlers) lives in public/ and
+        // is importScripts()-ed into the generated SW: keeps generateSW (and
+        // its precache + offline-replay behaviour) instead of injectManifest.
+        importScripts: ["push-sw.js"],
         // Precache the IBM Plex woff2 files too, not just JS/CSS/HTML/icons —
         // otherwise every lazy route works offline after one visit but text
         // renders in a fallback font (woff2-only: legacy .woff is never
