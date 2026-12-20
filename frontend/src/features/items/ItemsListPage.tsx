@@ -27,6 +27,7 @@ import { InventoryScopeTabs } from "./components/InventoryScopeTabs";
 import { ItemsBulkBar } from "./components/ItemsBulkBar";
 import { DeleteItemDialog } from "./components/DeleteItemDialog";
 import { BulkDeleteItemsDialog } from "./components/BulkDeleteItemsDialog";
+import { MoveCategoryDialog } from "./components/MoveCategoryDialog";
 
 const SAVED_VIEWS_KEY = "items-list-views/v2";
 const LEGACY_FILTERS_KEY = "items-list-filters/v1";
@@ -52,7 +53,7 @@ export function ItemsListPage() {
   const [, setSearchParams] = useSearchParams();
 
   const { data, isLoading, isError, state } = useItemsQuery();
-  const { archive, restore, del } = useItemMutations();
+  const { archive, restore, del, setCategory } = useItemMutations();
   // RQ v5 returns a NEW mutation object each render, but the `.mutate` function
   // identity is stable. Depend on the stable mutate fns (NOT the wrapper
   // objects) so the shortcut-binding memos below don't churn the registry into
@@ -60,6 +61,7 @@ export function ItemsListPage() {
   const archiveItem = archive.mutate;
   const restoreItem = restore.mutate;
   const deleteItem = del.mutate;
+  const setItemsCategory = setCategory.mutate;
   const favorites = useFavoriteItems();
 
   const items = useMemo(() => data?.items ?? [], [data]);
@@ -77,18 +79,22 @@ export function ItemsListPage() {
     () => new Map(categoryRows.map((c) => [c.id, c.name])),
     [categoryRows],
   );
+  const categoryOptions = useMemo(
+    () => flattenCategoryTree(categoryTree),
+    [categoryTree],
+  );
   const filterDefs = useMemo<FilterDef[]>(
     () => [
       {
         key: "category",
         label: t`Category`,
         kind: "enum",
-        options: flattenCategoryTree(categoryTree),
+        options: categoryOptions,
       },
       { key: "insured", label: t`Insured`, kind: "boolean" },
       { key: "needs_review", label: t`Needs review`, kind: "boolean" },
     ],
-    [categoryTree, t],
+    [categoryOptions, t],
   );
   // ── URL-backed filters + saved views (design 1c), bundled by useListViews.
   const { filters, viewBar } = useListViews(filterDefs, {
@@ -165,17 +171,37 @@ export function ItemsListPage() {
   // Labels via the `t` macro directly; memo keys on the resolved strings
   // (stable within a locale, re-run on language switch) so the register effect
   // never loops.
+  const [moveOpen, setMoveOpen] = useState(false);
+  const openMove = useCallback(() => setMoveOpen(true), []);
+  const confirmMove = useCallback(
+    (categoryId: string) => {
+      setItemsCategory({ ids: selectedItems.map((i) => i.id), categoryId });
+      clearSelection();
+    },
+    [selectedItems, setItemsCategory, clearSelection],
+  );
+
   const archiveLabel = t`Archive ${selectedCount} selected`;
+  const moveLabel = t`Move ${selectedCount} to category`;
   const deleteLabel = t`Delete ${selectedCount} selected`;
   const bulkActions = useMemo(
     () =>
       selectedCount > 0
         ? [
             { key: "A", label: archiveLabel, action: bulkArchive },
+            { key: "C", label: moveLabel, action: openMove },
             { key: "X", label: deleteLabel, action: bulkDelete, danger: true },
           ]
         : [],
-    [selectedCount, bulkArchive, bulkDelete, archiveLabel, deleteLabel],
+    [
+      selectedCount,
+      bulkArchive,
+      openMove,
+      bulkDelete,
+      archiveLabel,
+      moveLabel,
+      deleteLabel,
+    ],
   );
   useShortcuts("bulk-actions", bulkActions);
 
@@ -278,6 +304,7 @@ export function ItemsListPage() {
           allSelectedArchived={allSelectedArchived}
           onClear={clearSelection}
           onArchive={bulkArchive}
+          onMove={openMove}
           onDelete={bulkDelete}
         />
 
@@ -331,6 +358,15 @@ export function ItemsListPage() {
           setPendingDelete(null);
           setConfirmName("");
         }}
+      />
+
+      {/* Bulk move-to-category (F8). */}
+      <MoveCategoryDialog
+        open={moveOpen}
+        count={selectedCount}
+        options={categoryOptions}
+        onConfirm={confirmMove}
+        onClose={() => setMoveOpen(false)}
       />
 
       {/* Count-to-confirm bulk delete (A1) — no more silent delete loop. */}

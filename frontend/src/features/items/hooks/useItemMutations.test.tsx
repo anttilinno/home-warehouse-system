@@ -121,4 +121,33 @@ describe("useItemMutations", () => {
     });
     await waitFor(() => expect(result.current.archive.isError).toBe(true));
   });
+  it("setCategory PATCHes each id and splits done / pending approval / failed", async () => {
+    setWsId("ws-A");
+    const { client, wrapper } = makeHarness();
+    const spy = vi.spyOn(client, "invalidateQueries");
+    server.use(
+      http.patch("/api/workspaces/:wsId/items/:id", ({ params }) => {
+        if (params.id === "it-2") {
+          return HttpResponse.json(
+            { status: "pending_approval", pending_change_id: "pc-1" },
+            { status: 202 },
+          );
+        }
+        if (params.id === "it-3") {
+          return HttpResponse.json({ message: "boom" }, { status: 500 });
+        }
+        return HttpResponse.json({ id: params.id });
+      }),
+    );
+    const { result } = renderHook(() => useItemMutations(), { wrapper });
+    let summary: unknown;
+    await act(async () => {
+      summary = await result.current.setCategory.mutateAsync({
+        ids: ["it-1", "it-2", "it-3"],
+        categoryId: "cat-1",
+      });
+    });
+    expect(summary).toEqual({ done: 1, pending: 1, failed: 1 });
+    expect(spy).toHaveBeenCalledWith({ queryKey: ["items", "ws-A"] });
+  });
 });

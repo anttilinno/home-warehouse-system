@@ -11,12 +11,14 @@ export function ItemsBulkBar({
   allSelectedArchived,
   onClear,
   onArchive,
+  onMove,
   onDelete,
 }: Readonly<{
   selectedCount: number;
   allSelectedArchived: boolean;
   onClear: () => void;
   onArchive: () => void;
+  onMove: () => void;
   onDelete: () => void;
 }>) {
   if (selectedCount === 0) return null;
@@ -43,6 +45,9 @@ export function ItemsBulkBar({
       >
         <BevelButton onClick={onArchive}>
           <Trans>ARCHIVE</Trans>
+        </BevelButton>
+        <BevelButton onClick={onMove}>
+          <Trans>CATEGORY</Trans>
         </BevelButton>
       </BulkActionBar>
     </div>

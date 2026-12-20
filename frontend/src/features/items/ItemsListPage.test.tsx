@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -478,5 +478,49 @@ describe("ItemsListPage", () => {
       expect(body).toEqual({ favorite_type: "ITEM", target_id: "it-1" }),
     );
     expect(screen.queryByText("DETAIL PAGE")).not.toBeInTheDocument();
+  });
+
+  it("bulk CATEGORY moves every selected item to the chosen category", async () => {
+    const user = userEvent.setup();
+    const patched: Record<string, unknown> = {};
+    server.use(
+      http.get("/api/workspaces/:wsId/items", () =>
+        HttpResponse.json(listOf([makeItem(1), makeItem(2), makeItem(3)])),
+      ),
+      http.get("/api/workspaces/:wsId/categories", () =>
+        HttpResponse.json({
+          items: [{ id: "cat-tools", name: "Tools", workspace_id: "ws-A" }],
+        }),
+      ),
+      http.patch(
+        "/api/workspaces/:wsId/items/:id",
+        async ({ params, request }) => {
+          patched[params.id as string] = await request.json();
+          return HttpResponse.json(makeItem(1));
+        },
+      ),
+    );
+    renderPage();
+    await screen.findByText("Item 1");
+    await user.click(screen.getByRole("checkbox", { name: "Item 1" }));
+    await user.click(screen.getByRole("checkbox", { name: "Item 3" }));
+    await waitFor(() => expect(shortcutKeys).toContain("C"));
+
+    await user.click(screen.getByRole("button", { name: /^category$/i }));
+    const dialog = await screen.findByRole("dialog");
+    const move = within(dialog).getByRole("button", { name: /^move$/i });
+    expect(move).toBeDisabled();
+    await user.selectOptions(
+      within(dialog).getByRole("combobox", { name: /category/i }),
+      "cat-tools",
+    );
+    await user.click(move);
+
+    await waitFor(() =>
+      expect(patched).toEqual({
+        "it-1": { category_id: "cat-tools" },
+        "it-3": { category_id: "cat-tools" },
+      }),
+    );
   });
 });

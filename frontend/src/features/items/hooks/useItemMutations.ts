@@ -6,6 +6,12 @@ import { PendingApprovalError } from "@/lib/api";
 import { toastWriteError, toastPendingApproval } from "@/lib/formError";
 import { useWorkspace } from "@/features/workspace/useWorkspace";
 
+/** Bulk set-category arg (F8). */
+export interface SetCategoryArg {
+  ids: string[];
+  categoryId: string;
+}
+
 /** Delete arg: the id plus its archived state (the defensive guard reads it). */
 export interface DeleteItemArg {
   id: string;
@@ -64,5 +70,33 @@ export function useItemMutations() {
     },
   });
 
-  return { archive, restore, del };
+  // F8 bulk move-to-category: one PATCH per item (no batch item-update route),
+  // settled together so one summary toast covers the whole selection. A
+  // member's PATCH comes back as a queued approval, not a failure.
+  const setCategory = useMutation({
+    mutationFn: async ({ ids, categoryId }: SetCategoryArg) => {
+      const results = await Promise.allSettled(
+        ids.map((id) =>
+          itemsApi.update(wsId as string, id, { category_id: categoryId }),
+        ),
+      );
+      const rejected = results.flatMap((r) =>
+        r.status === "rejected" ? [r.reason] : [],
+      );
+      const pending = rejected.filter((e) => e instanceof PendingApprovalError);
+      return {
+        done: results.length - rejected.length,
+        pending: pending.length,
+        failed: rejected.length - pending.length,
+      };
+    },
+    onSuccess: ({ done, pending, failed }) => {
+      invalidateItems();
+      if (done > 0) retroToast.success(t`Moved ${done} items.`);
+      if (pending > 0) toastPendingApproval();
+      if (failed > 0) retroToast.error(t`Couldn't move ${failed} items.`);
+    },
+  });
+
+  return { archive, restore, del, setCategory };
 }
