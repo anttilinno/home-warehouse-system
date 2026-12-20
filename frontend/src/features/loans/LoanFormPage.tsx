@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useSearchParams } from "react-router";
@@ -21,7 +21,11 @@ import {
   type LoanFormInput,
   type LoanFormValues,
 } from "./schema";
-import { useLoanPickerOptions } from "./hooks/useLoanPickerOptions";
+import {
+  useLoanPickerOptions,
+  type LoanPickerOption,
+} from "./hooks/useLoanPickerOptions";
+import { SearchPicker } from "@/features/taxonomy/components/SearchPicker";
 import { formErrorMessage, toastWriteError } from "@/lib/formError";
 
 // Phase 8 Plan 03 — the /loans/new create-loan form (LOAN-02). The ONLY way to
@@ -29,13 +33,15 @@ import { formErrorMessage, toastWriteError } from "@/lib/formError";
 // (/loans/new?itemId=).
 //
 // One blue Window (NEW LOAN), centered max-w-[560px], RHF + zod — mirrors
-// InventoryFormPage. Pickers are NATIVE RetroSelects from useLoanPickerOptions
-// (inventory entries + borrowers, both clamped to limit=100). An empty source
-// list disables the select with the add-one-first hint.
+// InventoryFormPage. The inventory-entry and borrower pickers are type-ahead
+// SearchPickers (the inventory form's pattern): useLoanPickerOptions supplies
+// the first-page baseline, typing searches the whole workspace. An empty
+// baseline disables the picker with the add-one-first hint.
 //
 // The wire field is inventory_id, NEVER item_id (Pitfall 1 / override 1): the
 // form posts the selected inventory ENTRY's id. ?itemId= PRE-FILTERS the
-// inventory picker to that item's entries (FROM ITEM badge + locked hint) and
+// inventory picker to that item's entries — a native select, the list is short —
+// (FROM ITEM badge + locked hint) and
 // auto-selects when exactly one entry matches — it does NOT preselect/lock an
 // item field; with multiple matches the user still chooses the entry.
 //
@@ -43,6 +49,9 @@ import { formErrorMessage, toastWriteError } from "@/lib/formError";
 // inventory-form guard pattern — useBlocker is unavailable in declarative-router
 // mode). On success → retroToast + invalidate ["loans", wsId] (+ the item's
 // by-item key when created from ?itemId), then navigate.
+
+const toComboOptions = (opts: LoanPickerOption[]) =>
+  opts.map((o) => ({ value: o.id, label: o.label }));
 
 const EMPTY_DEFAULTS: LoanFormInput = {
   inventory_id: "",
@@ -71,6 +80,15 @@ export function LoanFormPage() {
 
   const { inventoryOptions, borrowerOptions, isLoading } = useLoanPickerOptions(
     fromItem ? itemIdFilter : undefined,
+  );
+
+  const inventoryCombo = useMemo(
+    () => toComboOptions(inventoryOptions),
+    [inventoryOptions],
+  );
+  const borrowerCombo = useMemo(
+    () => toComboOptions(borrowerOptions),
+    [borrowerOptions],
   );
 
   const {
@@ -188,32 +206,45 @@ export function LoanFormPage() {
             <Controller
               control={control}
               name="inventory_id"
-              render={({ field }) => (
-                <RetroSelect
-                  label={
-                    <span className="inline-flex items-center gap-sp-2">
-                      <Trans>Inventory entry</Trans>
-                      {fromItem && (
-                        <RetroBadge variant="info">
-                          <Trans>From item</Trans>
-                        </RetroBadge>
-                      )}
-                    </span>
-                  }
-                  required
-                  aria-required="true"
-                  error={errors.inventory_id?.message}
-                  disabled={inventoryEmpty}
-                  {...field}
-                >
-                  <option value="">{t`— Select an inventory entry`}</option>
-                  {inventoryOptions.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </RetroSelect>
-              )}
+              render={({ field }) =>
+                fromItem ? (
+                  <RetroSelect
+                    label={
+                      <span className="inline-flex items-center gap-sp-2">
+                        <Trans>Inventory entry</Trans>
+                        {fromItem && (
+                          <RetroBadge variant="info">
+                            <Trans>From item</Trans>
+                          </RetroBadge>
+                        )}
+                      </span>
+                    }
+                    required
+                    aria-required="true"
+                    error={errors.inventory_id?.message}
+                    disabled={inventoryEmpty}
+                    {...field}
+                  >
+                    <option value="">{t`— Select an inventory entry`}</option>
+                    {inventoryOptions.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </RetroSelect>
+                ) : (
+                  <SearchPicker
+                    label={<Trans>Inventory entry</Trans>}
+                    domain="inventory"
+                    value={field.value}
+                    onChange={field.onChange}
+                    fallbackOptions={inventoryCombo}
+                    error={errors.inventory_id?.message}
+                    disabled={inventoryEmpty}
+                    placeholder={t`Type an item or location…`}
+                  />
+                )
+              }
             />
             {inventoryEmpty && (
               <p className="text-12 text-fg-muted">
@@ -227,28 +258,22 @@ export function LoanFormPage() {
             )}
           </div>
 
-          {/* Borrower picker (required). Auto-focus when created from ?itemId. */}
+          {/* Borrower picker (required). */}
           <div className="flex flex-col gap-sp-2">
             <Controller
               control={control}
               name="borrower_id"
               render={({ field }) => (
-                <RetroSelect
+                <SearchPicker
                   label={<Trans>Borrower</Trans>}
-                  required
-                  aria-required="true"
+                  domain="borrowers"
+                  value={field.value}
+                  onChange={field.onChange}
+                  fallbackOptions={borrowerCombo}
                   error={errors.borrower_id?.message}
                   disabled={borrowersEmpty}
-                  autoFocus={fromItem}
-                  {...field}
-                >
-                  <option value="">{t`— Select a borrower`}</option>
-                  {borrowerOptions.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </RetroSelect>
+                  placeholder={t`Type a name…`}
+                />
               )}
             />
             {borrowersEmpty && (

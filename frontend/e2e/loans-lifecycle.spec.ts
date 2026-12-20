@@ -134,18 +134,24 @@ test("loan lifecycle: create via UI → Active → return → History", async ({
     expect(entryId).toBeTruthy();
 
     // ── CREATE the loan through the /loans/new UI (LOAN-02 — the only create
-    // surface). The pickers are NATIVE RetroSelects: select the inventory entry
-    // by its option label (which contains the seeded item name) and the borrower
-    // by its unique name, then submit. On success the form navigates to the
-    // Active tab.
+    // surface). The pickers are type-ahead RetroComboboxes (role=combobox +
+    // role=option, the taxonomy.spec idiom), NOT native selects: type the unique
+    // item name (searches GET /inventory?q, so the entry is reachable however
+    // many entries the workspace has) and click our entry's option, then the
+    // same for the borrower. On success the form navigates to the Active tab.
     await page.goto("/loans/new");
     await expect(page.getByRole("heading", { name: /new loan/i })).toBeVisible();
 
-    // Select by option VALUE (entry id / borrower id) — Playwright's
-    // selectOption `label` expects an exact string, not a RegExp; the wire
-    // value is the stable id captured at seed time.
-    await page.getByLabel(/inventory entry/i).selectOption(entryId!);
-    await page.getByLabel(/^borrower$/i).selectOption(borrowerId);
+    // The entry option label is "{item} — {location} · qty {n}".
+    const entryPicker = page.getByRole("combobox", { name: /inventory entry/i });
+    await entryPicker.click();
+    await entryPicker.fill(itemName);
+    await page.getByRole("option", { name: new RegExp(itemName) }).click();
+
+    const borrowerPicker = page.getByRole("combobox", { name: /borrower/i });
+    await borrowerPicker.click();
+    await borrowerPicker.fill(borrowerName);
+    await page.getByRole("option", { name: new RegExp(borrowerName) }).click();
 
     await page.getByRole("button", { name: /create loan/i }).click();
 
