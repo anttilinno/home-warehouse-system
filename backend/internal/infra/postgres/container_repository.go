@@ -155,9 +155,10 @@ func (r *ContainerRepository) ShortCodeExists(ctx context.Context, shortCode str
 
 func (r *ContainerRepository) Search(ctx context.Context, workspaceID uuid.UUID, query string, limit int) ([]*container.Container, error) {
 	rows, err := r.queries.SearchContainers(ctx, queries.SearchContainersParams{
-		WorkspaceID:    workspaceID,
-		PlaintoTsquery: query,
-		Limit:          int32(limit),
+		WorkspaceID: workspaceID,
+		Query:       query,
+		PrefixQuery: prefixTSQuery(query),
+		RowLimit:    int32(limit),
 	})
 	if err != nil {
 		return nil, err

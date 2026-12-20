@@ -819,19 +819,28 @@ const searchItems = `-- name: SearchItems :many
 SELECT id, workspace_id, sku, name, description, category_id, brand, model, image_url, serial_number, manufacturer, barcode, is_insured, is_archived, needs_review, lifetime_warranty, warranty_details, purchased_from, min_stock_level, short_code, obsidian_vault_path, obsidian_note_path, search_vector, created_at, updated_at FROM warehouse.items
 WHERE workspace_id = $1
   AND is_archived = false
-  AND search_vector @@ plainto_tsquery('english', $2)
-ORDER BY ts_rank(search_vector, plainto_tsquery('english', $2)) DESC
-LIMIT $3
+  AND (search_vector @@ plainto_tsquery('english', $2::text)
+       OR search_vector @@ to_tsquery('english', $3::text))
+ORDER BY ts_rank(search_vector, to_tsquery('english', $3::text)) DESC
+LIMIT $4
 `
 
 type SearchItemsParams struct {
-	WorkspaceID    uuid.UUID `json:"workspace_id"`
-	PlaintoTsquery string    `json:"plainto_tsquery"`
-	Limit          int32     `json:"limit"`
+	WorkspaceID uuid.UUID `json:"workspace_id"`
+	Query       string    `json:"query"`
+	PrefixQuery string    `json:"prefix_query"`
+	RowLimit    int32     `json:"row_limit"`
 }
 
+// Typeahead: whole words (plainto_tsquery) OR the prefix form built by
+// postgres.prefixTSQuery ("dril" → 'dril':*), so a partly typed word matches.
 func (q *Queries) SearchItems(ctx context.Context, arg SearchItemsParams) ([]WarehouseItem, error) {
-	rows, err := q.db.Query(ctx, searchItems, arg.WorkspaceID, arg.PlaintoTsquery, arg.Limit)
+	rows, err := q.db.Query(ctx, searchItems,
+		arg.WorkspaceID,
+		arg.Query,
+		arg.PrefixQuery,
+		arg.RowLimit,
+	)
 	if err != nil {
 		return nil, err
 	}
