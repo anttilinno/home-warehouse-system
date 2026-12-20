@@ -6,6 +6,15 @@ import { describe, expect, it } from "vitest";
 // package root (vitest cwd) — import.meta.url is http-scheme under jsdom.
 const css = readFileSync(join(process.cwd(), "src/styles/globals.css"), "utf8");
 
+describe("Russian display face", () => {
+  it("swaps Silkscreen (latin-only) for IBM Plex Mono under :lang(ru) only", () => {
+    expect(css).toMatch(
+      /:lang\(ru\) \.font-display \{\s*font-family: var\(--font-mono\)/,
+    );
+    expect(css).not.toMatch(/:lang\(et\)/);
+  });
+});
+
 describe("RetroTable card rows below md", () => {
   const mobile = css.slice(css.indexOf("@media (max-width: 767px)"));
 

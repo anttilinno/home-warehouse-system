@@ -57,6 +57,20 @@ body {
   line-height: 1.5;
 }
 
+/* Silkscreen is latin-only: Russian display text fell back to the system
+   monospace. Under ru (<html lang> follows the active locale, lib/i18n.ts) the
+   display face swaps to IBM Plex Mono, which ships cyrillic — still uppercase,
+   per-element tracking (tracking-2) kept. Unlayered so it beats the
+   font-display utility; et keeps Silkscreen (its glyphs are latin-ext). */
+:lang(ru) {
+  --font-display: var(--font-mono);
+}
+:lang(ru) .font-display {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 /* Square-corners reset (design hard rule 4: "Radii 0 everywhere except
    badges 2px"). tokens.css zeroes Tailwind's default --radius-* scale so the
    rounded-* utilities collapse to 0; this catches raw border-radius set
