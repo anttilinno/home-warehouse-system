@@ -166,7 +166,7 @@ func TestRedirect_SingleLocationMatch(t *testing.T) {
 
 	rec := doRequest(t, h, "LOCXYZ", validTokenFor(t, svc))
 
-	want := "/taxonomy?focus=" + id.String() + "&tab=locations&ws=" + wsID.String()
+	want := "/locations/" + id.String() + "?ws=" + wsID.String()
 	if got := rec.Header().Get("Location"); got != want {
 		t.Fatalf("Location = %q, want %q", got, want)
 	}

@@ -144,9 +144,9 @@ func claimPath(code string) string {
 }
 
 // entityPath maps a single match to its destination in the v3 route table
-// (frontend/src/routes/index.tsx). Containers and locations have no detail
-// route (the taxonomy tabs are list-only), so they deep-link via the tab's
-// ?focus= param; items have a real detail route.
+// (frontend/src/routes/index.tsx). Containers have no detail route (the
+// taxonomy tab is list-only), so they deep-link via the tab's ?focus= param;
+// items and locations have real detail routes.
 //
 // These were v2.1 Next.js paths ("/{locale}/dashboard/...") until the v3 SPA
 // replaced them — every scanned label 302'd into a 404. v3 has no locale path
@@ -165,9 +165,7 @@ func entityPath(m Match) string {
 		q.Set("focus", m.ID.String())
 		return "/taxonomy?" + q.Encode()
 	case TypeLocation:
-		q.Set("tab", "locations")
-		q.Set("focus", m.ID.String())
-		return "/taxonomy?" + q.Encode()
+		return "/locations/" + m.ID.String() + "?" + q.Encode()
 	default:
 		// Unknown type should never happen (repo emits only the three tags);
 		// fall back to the claim wizard rather than a broken link.

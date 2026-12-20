@@ -38,6 +38,22 @@ const LOCATION = {
   updated_at: "2026-06-13T00:00:00Z",
 };
 
+describe("locationApi.breadcrumb", () => {
+  it("unwraps { breadcrumb } to the root-first trail", async () => {
+    const trail = [
+      { id: "loc-0", name: "House", short_code: "HOUSE" },
+      { id: "loc-1", name: "Garage", short_code: "GA" },
+    ];
+    fetchMock.mockResolvedValueOnce(jsonResponse({ breadcrumb: trail }));
+
+    const res = await locationApi.breadcrumb("ws-1", "loc-1");
+
+    const url = fetchMock.mock.calls[0][0] as string;
+    expect(url).toContain("/workspaces/ws-1/locations/loc-1/breadcrumb");
+    expect(res).toEqual(trail);
+  });
+});
+
 describe("locationApi.list (paginated envelope)", () => {
   it("builds /workspaces/{ws}/locations?page=&limit= and returns the envelope", async () => {
     fetchMock.mockResolvedValueOnce(
