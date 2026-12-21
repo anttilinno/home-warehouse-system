@@ -1,10 +1,8 @@
 # ============================================================================
 # Browser-level E2E for the full frontend/e2e/ suite, run against a REAL stack:
-# postgres service + go backend + vite preview. All specs gate the merge
-# EXCEPT the axe a11y sweep, which stays `continue-on-error: true` (flaky
-# against third-party component internals we don't control). Every other
-# spec (auth, items, inventory, loans, offline-replay, scan-lookup, etc.) is
-# a hard gate.
+# postgres service + go backend + vite preview. Every spec is a hard merge
+# gate, including the axe a11y sweep (promoted from continue-on-error on
+# 2026-12-21 once the label-in-name fixes made it fully green).
 #
 # Does NOT touch lint-frontend.yml (17-01 owns it).
 # ============================================================================
@@ -138,15 +136,10 @@ jobs:
       # --- playwright: install chromium, run all specs --------------------------
       - name: Install Playwright chromium
         run: cd frontend && bunx playwright install --with-deps chromium
-      - name: Run a11y sweep (best-effort)
-        continue-on-error: true # flaky against third-party component internals
+      - name: Run E2E suite (incl. a11y sweep)
         run: |
           cd frontend
-          bun run test:e2e --project=chromium e2e/a11y-sweep.spec.ts
-      - name: Run E2E suite
-        run: |
-          cd frontend
-          bun run test:e2e --project=chromium $(ls e2e/*.spec.ts | grep -v a11y-sweep.spec.ts)
+          bun run test:e2e --project=chromium
 
       - name: Upload Playwright report
         if: always()

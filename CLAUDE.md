@@ -11,9 +11,10 @@ items, keyboard-nav, loans-lifecycle, login-dashboard, offline-replay,
 repairs-maintenance, responsive, scan-lookup, settings, sse-online,
 system-group, taxonomy. `.github/workflows/e2e-frontend.yml` runs all of
 them against a real backend + Postgres + vite preview build on every
-push/PR touching `frontend/**`; every spec is a hard merge gate except
-`a11y-sweep.spec.ts`, which stays `continue-on-error: true` (flaky against
-third-party component internals).
+push/PR touching `frontend/**`; every spec is a hard merge gate, including
+`a11y-sweep.spec.ts` (axe serious/critical on every route; promoted from
+`continue-on-error` 2026-12-21). A new axe violation now fails CI. Fix it
+rather than re-softening the gate.
 
 `login-dashboard.spec.ts` (2026-06-11, retro-os sample screens) is the
 foundational one: real `/login → / dashboard` flow against the real
