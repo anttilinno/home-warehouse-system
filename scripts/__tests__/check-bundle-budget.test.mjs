@@ -29,7 +29,7 @@ function run(dir) {
 }
 
 // Ceilings (mirror frontend2/bundle-budget.json):
-//   main 215000, charts 120000, scanner 65000, palette 20000, messages 22000
+//   messages 26100 (the other ceilings: see the json)
 
 test("all chunks under budget -> exit 0 with an OK summary", () => {
   const dir = tree({
@@ -62,8 +62,8 @@ test("one chunk over budget -> exit 1, names the chunk and shows a positive delt
   assert.match(r.stderr + r.stdout, /main:.*\(\+\d+\)/);
 });
 
-test("messages bucket is per-locale (largest single), NOT additive -> three catalogs each under 22000 pass", () => {
-  // 18000 + 16000 + 15000 = 49000 which would BLOW a 22000 budget if summed;
+test("messages bucket is per-locale (largest single), NOT additive -> three catalogs each under 26100 pass", () => {
+  // 18000 + 16000 + 15000 = 49000 which would BLOW a 26100 budget if summed;
   // per-locale (max = 18000) it is comfortably under.
   const dir = tree({
     "index-abc.js": 180000,
@@ -75,10 +75,10 @@ test("messages bucket is per-locale (largest single), NOT additive -> three cata
   assert.equal(r.status, 0, `expected exit 0 (per-locale, not sum). stderr=${r.stderr}`);
 });
 
-test("messages: bumping ONE locale over 22000 -> exit 1 (proves per-locale ceiling)", () => {
+test("messages: bumping ONE locale over 26100 -> exit 1 (proves per-locale ceiling)", () => {
   const dir = tree({
     "index-abc.js": 180000,
-    "messages-en-abc.js": 26000, // > 22000
+    "messages-en-abc.js": 30000, // > 26100
     "messages-et-abc.js": 16000,
     "messages-ru-abc.js": 15000,
   });
