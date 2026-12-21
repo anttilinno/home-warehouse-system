@@ -5063,22 +5063,28 @@ msgstr "SKU can't be changed after an item is created."
 msgid "Something went wrong. Try again."
 msgstr "Something went wrong. Try again."
 
+#. placeholder {0}: String(label)
 #. placeholder {0}: col.label
+#: src/features/inventory/components/InventoryResults.tsx
 #: src/features/items/components/ItemsResults.tsx
 msgid "Sort by {0}"
 msgstr "Sort by {0}"
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by condition"
-msgstr "Sort by condition"
+#~ msgid "Sort by {label}"
+#~ msgstr "Sort by {label}"
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by quantity"
-msgstr "Sort by quantity"
+#~ msgid "Sort by condition"
+#~ msgstr "Sort by condition"
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by status"
-msgstr "Sort by status"
+#~ msgid "Sort by quantity"
+#~ msgstr "Sort by quantity"
+
+#: src/features/inventory/components/InventoryResults.tsx
+#~ msgid "Sort by status"
+#~ msgstr "Sort by status"
 
 #: src/features/repairs/components/RepairPhotoPanel.tsx
 msgid "Stage"

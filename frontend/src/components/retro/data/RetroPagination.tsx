@@ -44,15 +44,15 @@ export function RetroPagination({
       className="flex flex-wrap items-center gap-sp-2 border-t-2 border-border-ink bg-bg-panel-2 p-sp-3"
     >
       <BevelButton
-        aria-label={t`Previous page`}
         title={t`Previous page`}
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
-        {/* Icon-only below sm so the whole pager fits one row on mobile;
-            the PREV/NEXT labels return from sm up. aria-label carries the name. */}
+        {/* Icon-only below sm so the whole pager fits one row on mobile; the
+            PREV/NEXT text stays in the a11y tree there (sr-only) and IS the
+            accessible name, so name and visible label always agree (WCAG 2.5.3). */}
         <PixelIcon name="chevron-left" size={16} />
-        <span className="hidden sm:inline"> {t`PREV`}</span>
+        <span className="max-sm:sr-only"> {t`PREV`}</span>
       </BevelButton>
 
       <div className="flex flex-wrap items-center gap-sp-1">
@@ -73,12 +73,11 @@ export function RetroPagination({
       </div>
 
       <BevelButton
-        aria-label={t`Next page`}
         title={t`Next page`}
         disabled={page >= pageCount}
         onClick={() => onPageChange(page + 1)}
       >
-        <span className="hidden sm:inline">{t`NEXT`} </span>
+        <span className="max-sm:sr-only">{t`NEXT`} </span>
         <PixelIcon name="chevron-right" size={16} />
       </BevelButton>
 

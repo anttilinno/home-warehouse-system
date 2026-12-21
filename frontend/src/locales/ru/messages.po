@@ -5063,22 +5063,28 @@ msgstr "Артикул нельзя изменить после создания
 msgid "Something went wrong. Try again."
 msgstr "Что-то пошло не так. Попробуйте снова."
 
+#. placeholder {0}: String(label)
 #. placeholder {0}: col.label
+#: src/features/inventory/components/InventoryResults.tsx
 #: src/features/items/components/ItemsResults.tsx
 msgid "Sort by {0}"
 msgstr "Сортировать по {0}"
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by condition"
-msgstr "Сортировать по состоянию"
+#~ msgid "Sort by {label}"
+#~ msgstr ""
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by quantity"
-msgstr "Сортировать по количеству"
+#~ msgid "Sort by condition"
+#~ msgstr "Сортировать по состоянию"
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by status"
-msgstr "Сортировать по статусу"
+#~ msgid "Sort by quantity"
+#~ msgstr "Сортировать по количеству"
+
+#: src/features/inventory/components/InventoryResults.tsx
+#~ msgid "Sort by status"
+#~ msgstr "Сортировать по статусу"
 
 #: src/features/repairs/components/RepairPhotoPanel.tsx
 msgid "Stage"
