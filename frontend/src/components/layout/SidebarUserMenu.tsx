@@ -59,7 +59,9 @@ export function SidebarUserMenu({
         data-testid="sidebar-user-menu"
         aria-haspopup="menu"
         aria-expanded={menuOpen}
-        aria-label={user.full_name || user.email || "Account menu"}
+        // The visible name + email are the accessible name; an aria-label that
+        // repeats only the name fails WCAG 2.5.3 (label-in-name).
+        aria-label={user.full_name || user.email ? undefined : "Account menu"}
         onClick={() => setMenuOpen((v) => !v)}
         className={`flex w-full items-center gap-sp-2 border-2 border-border-ink bg-bg-panel p-sp-2 text-left bevel-raised-ink hover:brightness-103 active:bevel-pressed ${FOCUS_RING}`}
       >

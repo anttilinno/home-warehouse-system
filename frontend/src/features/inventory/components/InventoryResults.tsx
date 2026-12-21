@@ -33,23 +33,23 @@ export interface InventoryRowActions {
 function SortableTh({
   sortKey,
   label,
-  ariaLabel,
   align,
   onSort,
   sortGlyph,
 }: Readonly<{
   sortKey: SortKey;
   label: string;
-  ariaLabel: string;
   align?: "right";
   onSort: (key: SortKey) => void;
   sortGlyph: (key: SortKey) => string;
 }>) {
+  const { t } = useLingui();
   return (
     <th className={align === "right" ? "text-right" : undefined}>
       <button
         type="button"
-        aria-label={ariaLabel}
+        // String() makes lingui emit the positional {0}, reusing ItemsResults' "Sort by {0}" msgid.
+        aria-label={t`Sort by ${String(label)}`}
         onClick={() => onSort(sortKey)}
         className="relative cursor-pointer font-bold uppercase tracking-7 before:absolute before:inset-x-0 before:-inset-y-[4px] before:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink"
       >
@@ -158,7 +158,6 @@ export function InventoryResults({
             <SortableTh
               sortKey="qty"
               label={t`Qty`}
-              ariaLabel={t`Sort by quantity`}
               align="right"
               onSort={onSort}
               sortGlyph={sortGlyph}
@@ -166,14 +165,12 @@ export function InventoryResults({
             <SortableTh
               sortKey="status"
               label={t`Status`}
-              ariaLabel={t`Sort by status`}
               onSort={onSort}
               sortGlyph={sortGlyph}
             />
             <SortableTh
               sortKey="condition"
               label={t`Condition`}
-              ariaLabel={t`Sort by condition`}
               onSort={onSort}
               sortGlyph={sortGlyph}
             />

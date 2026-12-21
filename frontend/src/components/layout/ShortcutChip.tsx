@@ -46,15 +46,17 @@ export function ShortcutChip({
   title,
   labelClassName = "",
 }: Readonly<ShortcutChipProps>) {
-  // One source for the human-readable purpose: an explicit `title`, else the
-  // visible `label`. Drives BOTH the hover tooltip AND the accessible name, so a
-  // bare keycap (empty label) still announces "New" rather than just "N".
+  // Hover tooltip: an explicit `title`, else the visible `label`. The label
+  // text itself is the accessible name (keycap is aria-hidden); an aria-label
+  // is only set for a bare keycap, so name and visible text never disagree
+  // (WCAG 2.5.3 label-in-name). A label hidden by the caller must be sr-only,
+  // not display:none, or the chip loses its name.
   const purpose = title ?? (label || undefined);
   return (
     <button
       type="button"
       aria-keyshortcuts={shortcutKey}
-      aria-label={purpose}
+      aria-label={label ? undefined : purpose}
       title={purpose}
       onClick={onActivate}
       className={`inline-flex cursor-pointer items-center gap-sp-1 border-2 border-border-ink px-sp-2 py-[2px] bevel-raised-ink hover:brightness-103 active:translate-x-px active:translate-y-px active:bg-bg-pressed active:bevel-pressed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-ink ${faceClass(
@@ -62,7 +64,11 @@ export function ShortcutChip({
         current,
       )}`}
     >
-      <span className="inline-flex items-center justify-center border border-border-ink bg-bg-panel-2 px-1 font-mono text-12 font-semibold">
+      {/* aria-hidden: aria-keyshortcuts already announces the key. */}
+      <span
+        aria-hidden="true"
+        className="inline-flex items-center justify-center border border-border-ink bg-bg-panel-2 px-1 font-mono text-12 font-semibold"
+      >
         {shortcutKey}
       </span>
       {label && (

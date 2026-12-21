@@ -5063,22 +5063,28 @@ msgstr "SKU-d ei saa pärast eseme loomist muuta."
 msgid "Something went wrong. Try again."
 msgstr "Midagi läks valesti. Proovi uuesti."
 
+#. placeholder {0}: String(label)
 #. placeholder {0}: col.label
+#: src/features/inventory/components/InventoryResults.tsx
 #: src/features/items/components/ItemsResults.tsx
 msgid "Sort by {0}"
 msgstr "Sorteeri: {0}"
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by condition"
-msgstr "Sorteeri seisukorra järgi"
+#~ msgid "Sort by {label}"
+#~ msgstr ""
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by quantity"
-msgstr "Sorteeri koguse järgi"
+#~ msgid "Sort by condition"
+#~ msgstr "Sorteeri seisukorra järgi"
 
 #: src/features/inventory/components/InventoryResults.tsx
-msgid "Sort by status"
-msgstr "Sorteeri oleku järgi"
+#~ msgid "Sort by quantity"
+#~ msgstr "Sorteeri koguse järgi"
+
+#: src/features/inventory/components/InventoryResults.tsx
+#~ msgid "Sort by status"
+#~ msgstr "Sorteeri oleku järgi"
 
 #: src/features/repairs/components/RepairPhotoPanel.tsx
 msgid "Stage"

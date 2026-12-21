@@ -70,10 +70,11 @@ export function Bottombar({ onOpenHelp, onBack }: Readonly<BottombarProps>) {
           shortcutKey={s.key}
           // Inline route chips show their label at lg (where the clock hides and
           // there's room); below lg they stay keycap-only with the name in the
-          // hover tooltip. The full label always shows in the F1 help dialog +
-          // the MORE overflow sheet.
+          // hover tooltip; sr-only (not display:none) keeps the label as the
+          // accessible name there. The full label always shows in the F1 help
+          // dialog + the MORE overflow sheet.
           label={s.label}
-          labelClassName="hidden lg:inline"
+          labelClassName="max-lg:sr-only"
           title={s.label}
           danger={s.danger}
           onActivate={s.action}

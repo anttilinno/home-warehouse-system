@@ -149,7 +149,6 @@ export function InlineEditCell(props: InlineEditCellProps) {
     return (
       <button
         type="button"
-        aria-label={ariaLabel}
         disabled={disabled}
         onClick={enterEdit}
         onKeyDown={(e) => {
@@ -160,6 +159,10 @@ export function InlineEditCell(props: InlineEditCellProps) {
         }}
         className={`relative inline-flex items-center gap-sp-1 before:absolute before:-inset-[2px] before:content-[''] max-md:min-h-[44px] max-md:min-w-[44px] border border-transparent bg-transparent px-[2px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-ink ${cursorClass}`}
       >
+        {/* The purpose rides along as sr-only text instead of an aria-label,
+            so the accessible name still contains the visible value ("3",
+            "AVAILABLE") as WCAG 2.5.3 requires. */}
+        <span className="sr-only">{ariaLabel}: </span>
         {display}
       </button>
     );
